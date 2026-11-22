@@ -41,7 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        app:icon="@drawable/ic_delete_24"
+        app:icon="@drawable/ic_cookie_24"
         tools:text="Consuma 1 unità intera (rimangono 1)" />
 
     <com.google.android.material.divider.MaterialDivider

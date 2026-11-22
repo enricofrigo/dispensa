@@ -17,6 +17,10 @@ public interface PantryDataBridge {
 
     void applyEvent(String action, String payloadJson, long eventTimestamp, int dispensaId) throws Exception;
 
+    default void runInTransaction(Runnable action) {
+        action.run();
+    }
+
     String getPantryName(int dispensaId);
 
     boolean isPantryOwner(int dispensaId, String currentDeviceId);

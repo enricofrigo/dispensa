@@ -39,6 +39,9 @@ public class LocationViewModel extends AndroidViewModel {
             allTab.setId(ALL_PRODUCTS_TAB_ID);
             allTab.setPredefined(true);
             allTab.setName(application.getString(R.string.tab_title_all_products));
+            if (realLocations != null && !realLocations.isEmpty()) {
+                allTab.dispensaId = realLocations.get(0).dispensaId;
+            }
             displayList.add(allTab);
             if (realLocations != null) {
                 displayList.addAll(realLocations);

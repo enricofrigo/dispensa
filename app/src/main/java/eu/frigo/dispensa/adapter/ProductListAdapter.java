@@ -79,6 +79,7 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
         private final OnProductInteractionListener listenerInternal;
         private final ImageButton buttonShoppingCart;
         private final ImageButton buttonConsumeProduct;
+        private final ImageButton buttonDeleteProduct;
         private final LinearProgressIndicator progressRemaining;
         private ProductWithCategoryDefinitions currentProduct;
         private final ImageView imageViewOpenedIcon;
@@ -94,6 +95,7 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
             imageViewOpenedIcon = itemView.findViewById(R.id.imageViewOpenedIcon);
             buttonShoppingCart = itemView.findViewById(R.id.buttonShoppingCart);
             buttonConsumeProduct = itemView.findViewById(R.id.buttonConsumeProduct);
+            buttonDeleteProduct = itemView.findViewById(R.id.buttonDeleteProduct);
             progressRemaining = itemView.findViewById(R.id.progressRemaining);
             itemView.setOnCreateContextMenuListener(this);
         }
@@ -111,7 +113,7 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
             }
 
             if (progressRemaining != null) {
-                if (remaining < 100 || isOpened) {
+                if (remaining < 100) {
                     progressRemaining.setProgressCompat(remaining, false);
                     progressRemaining.setVisibility(View.VISIBLE);
                     int progressColor;
@@ -177,6 +179,14 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
                 buttonConsumeProduct.setOnClickListener(v -> {
                     if (listenerInternal != null && currentProduct != null) {
                         listenerInternal.onProductItemClickedForQuantity(currentProduct);
+                    }
+                });
+            }
+
+            if (buttonDeleteProduct != null) {
+                buttonDeleteProduct.setOnClickListener(v -> {
+                    if (listenerInternal != null && currentProduct != null) {
+                        listenerInternal.onDeleteActionClicked(currentProduct);
                     }
                 });
             }

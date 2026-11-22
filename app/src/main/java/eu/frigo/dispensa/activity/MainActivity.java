@@ -346,12 +346,6 @@ public class MainActivity extends AppCompatActivity
             }
         }).attach();
         observeLocationsForTabs();
-
-        locationViewModel.getAllLocationsSorted().observe(this, newLocations -> {
-            if (newLocations != null) {
-                locationViewPagerAdapter.setLocations(newLocations);
-            }
-        });
         fab = findViewById(R.id.fab);
         fabConsume = findViewById(R.id.fab_consume);
         fabContainer = findViewById(R.id.fab_container);

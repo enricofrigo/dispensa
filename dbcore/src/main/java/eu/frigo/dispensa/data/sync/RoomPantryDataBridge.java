@@ -89,8 +89,46 @@ public class RoomPantryDataBridge implements PantryDataBridge {
         if (snapshot == null) return;
 
         db.runInTransaction(() -> {
+            List<SyncOutbox> pendingChanges = db.syncOutboxDao().getPendingChangesSync(dispensaId);
+            java.util.List<Product> pendingDeletedProducts = new ArrayList<>();
+            java.util.Set<String> pendingDeletedLocationKeys = new java.util.HashSet<>();
+            java.util.Set<String> pendingDeletedShoppingUuids = new java.util.HashSet<>();
+            java.util.Set<String> pendingDeletedShoppingNames = new java.util.HashSet<>();
+
+            if (pendingChanges != null) {
+                for (SyncOutbox entry : pendingChanges) {
+                    if (entry.payload == null) continue;
+                    try {
+                        if (PantryEvent.ACTION_DELETE_PRODUCT.equals(entry.dataType)) {
+                            Product delP = gson.fromJson(entry.payload, Product.class);
+                            if (delP != null) {
+                                pendingDeletedProducts.add(delP);
+                            }
+                        } else if (PantryEvent.ACTION_DELETE_LOCATION.equals(entry.dataType)) {
+                            StorageLocation delL = gson.fromJson(entry.payload, StorageLocation.class);
+                            if (delL != null && delL.internalKey != null) {
+                                pendingDeletedLocationKeys.add(delL.internalKey);
+                            }
+                        } else if (PantryEvent.ACTION_DELETE_SHOPPING_ITEM.equals(entry.dataType)) {
+                            ShoppingItem delS = gson.fromJson(entry.payload, ShoppingItem.class);
+                            if (delS != null) {
+                                if (delS.syncUuid != null && !delS.syncUuid.trim().isEmpty()) {
+                                    pendingDeletedShoppingUuids.add(delS.syncUuid.trim());
+                                }
+                                if (delS.name != null) {
+                                    pendingDeletedShoppingNames.add(delS.name.trim().toLowerCase());
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+
             if (snapshot.locations != null) {
                 for (StorageLocation remote : snapshot.locations) {
+                    if (remote.internalKey != null && pendingDeletedLocationKeys.contains(remote.internalKey)) {
+                        continue;
+                    }
                     remote.dispensaId = dispensaId;
                     StorageLocation local = db.storageLocationDao().getLocationByInternalKeySync(remote.internalKey, dispensaId);
                     if (local == null || remote.lastModified > local.lastModified) {
@@ -101,15 +139,72 @@ public class RoomPantryDataBridge implements PantryDataBridge {
             }
             if (snapshot.products != null) {
                 for (Product p : snapshot.products) {
+                    if (isPendingDeletedProduct(p, pendingDeletedProducts)) {
+                        continue;
+                    }
                     upsertRemoteProduct(p, dispensaId);
                 }
             }
             if (snapshot.shoppingItems != null) {
                 for (ShoppingItem s : snapshot.shoppingItems) {
+                    if ((s.syncUuid != null && pendingDeletedShoppingUuids.contains(s.syncUuid.trim()))
+                            || (s.name != null && pendingDeletedShoppingNames.contains(s.name.trim().toLowerCase()))) {
+                        continue;
+                    }
                     upsertRemoteShoppingItem(s, dispensaId);
                 }
             }
         });
+    }
+
+    private boolean isPendingDeletedProduct(Product remote, List<Product> pendingDeletedProducts) {
+        if (remote == null || pendingDeletedProducts == null) return false;
+        for (Product del : pendingDeletedProducts) {
+            if (isSameProductIdentity(del, remote)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isSameProductIdentity(Product a, Product b) {
+        if (a == null || b == null) return false;
+        boolean aHasUuid = a.syncUuid != null && !a.syncUuid.trim().isEmpty() && !a.syncUuid.startsWith("prod_");
+        boolean bHasUuid = b.syncUuid != null && !b.syncUuid.trim().isEmpty() && !b.syncUuid.startsWith("prod_");
+        if (aHasUuid && bHasUuid) {
+            return a.syncUuid.trim().equals(b.syncUuid.trim());
+        }
+        boolean sameBarcode = java.util.Objects.equals(a.barcode, b.barcode);
+        boolean sameExpiry = java.util.Objects.equals(a.expiryDate, b.expiryDate);
+        boolean sameLocation = java.util.Objects.equals(a.getStorageLocation(), b.getStorageLocation());
+        if (sameBarcode && sameExpiry && sameLocation) {
+            if (b.barcode == null || b.barcode.trim().isEmpty()) {
+                return a.getProductName() != null && b.getProductName() != null
+                        && a.getProductName().equalsIgnoreCase(b.getProductName());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasNewerPendingDeleteForProduct(Product remote, int dispensaId, long remoteEventTimestamp) {
+        List<SyncOutbox> pendingChanges = db.syncOutboxDao().getPendingChangesSync(dispensaId);
+        if (pendingChanges == null) return false;
+        long remoteModified = Math.max(remoteEventTimestamp, remote.lastModified);
+        for (SyncOutbox entry : pendingChanges) {
+            if (PantryEvent.ACTION_DELETE_PRODUCT.equals(entry.dataType) && entry.payload != null) {
+                try {
+                    Product delP = gson.fromJson(entry.payload, Product.class);
+                    if (delP != null && isSameProductIdentity(delP, remote)) {
+                        long delTs = Math.max(entry.timestamp, delP.lastModified);
+                        if (delTs >= remoteModified) {
+                            return true;
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+        return false;
     }
 
     @Override
@@ -120,7 +215,9 @@ public class RoomPantryDataBridge implements PantryDataBridge {
                 case PantryEvent.ACTION_UPSERT_PRODUCT:
                     Product remoteP = gson.fromJson(payloadJson, Product.class);
                     if (remoteP != null) {
-                        upsertRemoteProduct(remoteP, dispensaId);
+                        if (!hasNewerPendingDeleteForProduct(remoteP, dispensaId, eventTimestamp)) {
+                            upsertRemoteProduct(remoteP, dispensaId);
+                        }
                     }
                     break;
                 case PantryEvent.ACTION_DELETE_PRODUCT:
@@ -305,6 +402,11 @@ public class RoomPantryDataBridge implements PantryDataBridge {
         if (!linksToInsert.isEmpty()) {
             db.productCategoryLinkDao().insertAll(linksToInsert);
         }
+    }
+
+    @Override
+    public void runInTransaction(Runnable action) {
+        db.runInTransaction(action);
     }
 
     @Override

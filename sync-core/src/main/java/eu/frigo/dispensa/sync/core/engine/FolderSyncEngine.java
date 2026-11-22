@@ -285,25 +285,64 @@ public class FolderSyncEngine implements SyncEngine {
         long lastSync = cursorStore.getLastSyncTimestamp(dispensaId);
         String lastAppliedSnapshot = cursorStore.getLastAppliedSnapshotId(dispensaId);
 
-        if (manifest.latestSnapshotId != null
-                && (lastSync == 0 || lastAppliedSnapshot == null || !lastAppliedSnapshot.equals(manifest.latestSnapshotId))) {
-            downloadAndApplySnapshot(manifest.latestSnapshotId);
-            cursorStore.updateLastAppliedSnapshotId(manifest.latestSnapshotId, dispensaId);
+        boolean shouldApplySnapshot = manifest.latestSnapshotId != null
+                && (lastSync == 0 || lastAppliedSnapshot == null || !lastAppliedSnapshot.equals(manifest.latestSnapshotId));
+        String snapshotJson = null;
+        if (shouldApplySnapshot) {
+            snapshotJson = downloadSnapshotJson(manifest.latestSnapshotId);
         }
 
         Set<String> appliedEvents = cursorStore.getAppliedEventFiles(dispensaId);
+        List<DownloadedEvent> downloadedEvents = new ArrayList<>();
         if (manifest.activeEventFiles != null) {
             for (String eventFile : manifest.activeEventFiles) {
                 if (eventFile == null || eventFile.isEmpty()) continue;
                 if (!appliedEvents.contains(eventFile)) {
-                    downloadAndApplyEvent(eventFile);
-                    cursorStore.markEventFileApplied(eventFile, dispensaId);
+                    PantryEvent ev = downloadEvent(eventFile);
+                    downloadedEvents.add(new DownloadedEvent(eventFile, ev));
                 }
             }
         }
 
+        final String finalSnapshotJson = snapshotJson;
+        final Exception[] txError = new Exception[1];
+        dataBridge.runInTransaction(() -> {
+            try {
+                if (finalSnapshotJson != null) {
+                    dataBridge.applySnapshotJson(finalSnapshotJson, dispensaId);
+                }
+                for (DownloadedEvent de : downloadedEvents) {
+                    String payloadJson = gson.toJson(de.event.payload);
+                    dataBridge.applyEvent(de.event.action, payloadJson, de.event.timestamp, dispensaId);
+                }
+            } catch (Exception e) {
+                txError[0] = e;
+                throw new RuntimeException(e);
+            }
+        });
+        if (txError[0] != null) {
+            throw txError[0];
+        }
+
+        if (shouldApplySnapshot) {
+            cursorStore.updateLastAppliedSnapshotId(manifest.latestSnapshotId, dispensaId);
+        }
+        for (DownloadedEvent de : downloadedEvents) {
+            cursorStore.markEventFileApplied(de.fileName, dispensaId);
+        }
+
         cursorStore.retainAppliedEventFiles(manifest.activeEventFiles, dispensaId);
         cursorStore.updateLastSyncTimestamp(Math.max(lastSync, manifest.lastGlobalTimestamp), dispensaId);
+    }
+
+    private static class DownloadedEvent {
+        final String fileName;
+        final PantryEvent event;
+
+        DownloadedEvent(String fileName, PantryEvent event) {
+            this.fileName = fileName;
+            this.event = event;
+        }
     }
 
     private void updateDeviceRegistration() {
@@ -419,7 +458,7 @@ public class FolderSyncEngine implements SyncEngine {
         Log.d(TAG, "Snapshot creato e manifest compattato: " + snapshotName);
     }
 
-    private void downloadAndApplySnapshot(String snapshotId) throws IOException {
+    private String downloadSnapshotJson(String snapshotId) throws IOException {
         Log.d(TAG, "Download snapshot: " + snapshotId);
         String snapPath = pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER + snapshotId;
         Boolean exists;
@@ -430,7 +469,7 @@ public class FolderSyncEngine implements SyncEngine {
         }
         if (exists == null || !exists) {
             Log.w(TAG, "Snapshot referenziato dal manifest non presente sullo storage (verrà rigenerato): " + snapshotId);
-            return;
+            return null;
         }
         byte[] data;
         try {
@@ -438,22 +477,17 @@ public class FolderSyncEngine implements SyncEngine {
         } catch (RuntimeException e) {
             if (isFileNotFound(e)) {
                 Log.w(TAG, "Snapshot non trovato durante la lettura: " + snapshotId);
-                return;
+                return null;
             }
             throw unwrapIOException("Impossibile scaricare snapshot: " + snapshotId, e);
         }
         if (data == null || data.length == 0) {
             throw new IOException("Snapshot file vuoto o illeggibile: " + snapshotId);
         }
-        try {
-            String json = new String(data, StandardCharsets.UTF_8);
-            dataBridge.applySnapshotJson(json, dispensaId);
-        } catch (Exception e) {
-            throw new IOException("Errore durante l'applicazione dello snapshot: " + snapshotId, e);
-        }
+        return new String(data, StandardCharsets.UTF_8);
     }
 
-    private void downloadAndApplyEvent(String eventFile) throws IOException {
+    private PantryEvent downloadEvent(String eventFile) throws IOException {
         String fullPath = pantryPath + eventFile;
         byte[] data;
         try {
@@ -469,12 +503,11 @@ public class FolderSyncEngine implements SyncEngine {
             if (event == null || event.payload == null) {
                 throw new IOException("Event JSON non valido o privo di payload: " + eventFile);
             }
-            String payloadJson = gson.toJson(event.payload);
-            dataBridge.applyEvent(event.action, payloadJson, event.timestamp, dispensaId);
+            return event;
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("Errore durante l'applicazione dell'evento: " + eventFile, e);
+            throw new IOException("Errore durante il parsing dell'evento: " + eventFile, e);
         }
     }
 

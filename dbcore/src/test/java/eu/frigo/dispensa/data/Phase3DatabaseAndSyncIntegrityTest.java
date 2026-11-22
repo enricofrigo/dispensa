@@ -318,6 +318,83 @@ public class Phase3DatabaseAndSyncIntegrityTest {
         Assert.assertTrue("Bistecca (oldId=2 -> newId=3) must be linked to en:meat!", meatLinkedCorrectly);
     }
 
+    @Test
+    public void testLocallyDeletedProductDoesNotReappearDuringSnapshotPullBeforePush() {
+        String pantryPath = "pantry-no-zombie-resurrection/";
+        SimpleCursorStore cursorA = new SimpleCursorStore();
+        SimpleCursorStore cursorB = new SimpleCursorStore();
+        FolderSyncEngine engineA = new FolderSyncEngine(sharedStore, new RoomPantryDataBridge(dbA), cursorA, "dev_A", "A", pantryPath, 1);
+        FolderSyncEngine engineB = new FolderSyncEngine(sharedStore, new RoomPantryDataBridge(dbB), cursorB, "dev_B", "B", pantryPath, 1);
+
+        engineA.initializeRemoteStructure().blockingAwait();
+
+        // 1. Device A adds product "Biscotti" and syncs (creates remote snapshot containing Biscotti)
+        Product prod = new Product("800777", 1, 1750000000000L, "Biscotti", null, "pantry", 0L, -1);
+        prod.dispensaId = 1;
+        prod.lastModified = 1000L;
+        prod.id = (int) dbA.productDao().insert(prod);
+        enqueueOutbox(dbA, "e-add-biscotti", "UPSERT_PRODUCT", gson.toJson(prod), 1000L);
+        engineA.performSync(FORCE_POLICY).blockingAwait();
+
+        // 2. Device B pulls initial state
+        engineB.performSync(FORCE_POLICY).blockingAwait();
+        Assert.assertEquals(1, dbB.productDao().getAllProductsListStatic(1).size());
+
+        // 3. Device A forces a new snapshot on server (or cursor lastSync is reset/0) while Device B has NOT pulled it yet
+        try {
+            engineA.forceCompaction();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        // 4. User on Device B deletes "Biscotti" locally (deleted from Room DB, DELETE_PRODUCT pending in outbox)
+        Product bProd = dbB.productDao().getAllProductsListStatic(1).get(0);
+        bProd.lastModified = 2000L;
+        dbB.productDao().delete(bProd);
+        enqueueOutbox(dbB, "e-del-biscotti", "DELETE_PRODUCT", gson.toJson(bProd), 2000L);
+        Assert.assertEquals(0, dbB.productDao().getAllProductsListStatic(1).size());
+
+        // 5. Device B runs sync (which pulls the unapplied snapshot before pushing local outbox)
+        engineB.performSync(FORCE_POLICY).blockingAwait();
+
+        // Verify "Biscotti" was NEVER resurrected into Device B's database by the snapshot pull!
+        Assert.assertEquals("Deleted product must not be resurrected by remote snapshot pull while DELETE_PRODUCT is pending in outbox",
+                0, dbB.productDao().getAllProductsListStatic(1).size());
+
+        // 6. Device A syncs and receives the deletion
+        engineA.performSync(FORCE_POLICY).blockingAwait();
+        Assert.assertEquals(0, dbA.productDao().getAllProductsListStatic(1).size());
+    }
+
+    @Test
+    public void testRemoteSnapshotAndSubsequentDeleteEventAreAppliedAtomicallyWithoutTransientResurrection() throws Exception {
+        String pantryPath = "pantry-atomic-snapshot-and-delete/";
+        SimpleCursorStore cursorA = new SimpleCursorStore();
+        SimpleCursorStore cursorB = new SimpleCursorStore();
+        FolderSyncEngine engineA = new FolderSyncEngine(sharedStore, new RoomPantryDataBridge(dbA), cursorA, "dev_A", "A", pantryPath, 1);
+        FolderSyncEngine engineB = new FolderSyncEngine(sharedStore, new RoomPantryDataBridge(dbB), cursorB, "dev_B", "B", pantryPath, 1);
+
+        engineA.initializeRemoteStructure().blockingAwait();
+
+        // 1. Device A adds product "Yogurt" and creates a remote snapshot containing it
+        Product prod = new Product("800888", 2, 1750000000000L, "Yogurt", null, "fridge", 0L, -1);
+        prod.dispensaId = 1;
+        prod.lastModified = 1000L;
+        prod.id = (int) dbA.productDao().insert(prod);
+        enqueueOutbox(dbA, "e-add-yogurt", "UPSERT_PRODUCT", gson.toJson(prod), 1000L);
+        engineA.performSync(FORCE_POLICY).blockingAwait();
+
+        // 2. Device A deletes "Yogurt" (so server now has a snapshot with Yogurt + an active DELETE_PRODUCT event)
+        prod.lastModified = 2000L;
+        dbA.productDao().delete(prod);
+        enqueueOutbox(dbA, "e-del-yogurt", "DELETE_PRODUCT", gson.toJson(prod), 2000L);
+        engineA.performSync(FORCE_POLICY).blockingAwait();
+
+        // 3. Device B syncs. Both the snapshot and the DELETE_PRODUCT event must be applied inside a single DB transaction
+        engineB.performSync(FORCE_POLICY).blockingAwait();
+        Assert.assertEquals(0, dbB.productDao().getAllProductsListStatic(1).size());
+    }
+
     private void enqueueOutbox(AppDatabase db, String syncId, String dataType, String payload, long ts) {
         SyncOutbox out = new SyncOutbox();
         out.syncId = syncId;
