@@ -6,14 +6,32 @@
   <meta name="description" content="Privacy Policy for the Dispensa Android app." />
   <style>
     :root {
-      --bg: #f6f7f8;
+      --bg: #f8faf7;
       --surface: #ffffff;
-      --text: #1f2937;
-      --muted: #5b6472;
-      --border: #d8dee6;
-      --accent: #0f766e;
-      --accent-soft: #e6f4f1;
+      --text: #191c1a;
+      --muted: #5c6660;
+      --border: #dde5df;
+      --accent: #2e6b4e;
+      --accent-soft: #e8f4ec;
       --max: 900px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111613;
+        --surface: #1a211d;
+        --text: #e1e3df;
+        --muted: #a3aea7;
+        --border: #2e3832;
+        --accent: #95d5b2;
+        --accent-soft: rgba(149, 213, 178, 0.16);
+      }
+      .toc {
+        background: #151c17 !important;
+      }
+      code {
+        background: #25332a !important;
+        color: #e1e3df !important;
+      }
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }

@@ -2,7 +2,7 @@
 
 Applicazione Android nativa, modulare e offline-first per la gestione della dispensa domestica, il tracciamento intelligente delle scadenze alimentari e la sincronizzazione decentralizzata multi-dispositivo crittografata end-to-end.
 
-🌐 **Sito ufficiale e documentazione:** [dispensa-app-frigo.web.app](https://dispensa-app-frigo.web.app/)
+🌐 **Sito ufficiale:** [dispensa-app-frigo.web.app](https://dispensa-app-frigo.web.app/) • ☕ [Ko-fi](https://ko-fi.com/dispensaapp) • 💳 [PayPal](https://paypal.me/EnricoFrigoVr)
 
 ---
 
@@ -135,3 +135,16 @@ Il progetto adotta la flavor dimension `store` per separare la versione distribu
 - **Zero Tracciamento:** nessuna telemetria, nessun servizio di analytics di terze parti o profilazione.
 - **Controllo Totale dei Dati:** il database risiede interamente in locale sul dispositivo.
 - **Crittografia End-to-End:** la sincronizzazione facoltativa cifra i dati localmente prima della trasmissione su storage WebDAV, Google Drive o cartella SAF.
+
+---
+
+## ☕ Sostieni il Progetto / Support the Project
+
+**Dispensa** è un'applicazione libera, 100% gratuita, open source e priva di annunci pubblicitari o profilazione.
+
+Se trovi utile l'app per ridurre gli sprechi e organizzare la tua cucina e vuoi supportarne lo sviluppo continuo, puoi offrire un caffè o fare una donazione libera:
+
+- ☕ **Offri un caffè su Ko-fi:** [ko-fi.com/dispensaapp](https://ko-fi.com/dispensaapp)
+- 💳 **Donazione tramite PayPal:** [paypal.me/EnricoFrigoVr](https://paypal.me/EnricoFrigoVr)
+
+Grazie di cuore per il tuo supporto! ❤️

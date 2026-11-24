@@ -9,22 +9,22 @@
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <style>
     :root {
-      --bg: #f6f8f9;
-      --bg-alt: #edf2f4;
-      --surface: #ffffff;
-      --surface-glass: rgba(255, 255, 255, 0.85);
-      --text: #111827;
-      --text-muted: #4b5563;
-      --border: #dde3ea;
-      --primary: #0f766e;
-      --primary-hover: #0d5f59;
-      --primary-soft: #e6f4f1;
-      --accent-warm: #d97736;
-      --accent-warm-soft: #fef3c7;
-      --accent-purple: #6200ee;
-      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 24px 48px rgba(15, 23, 42, 0.14);
+      --bg: #F8FAF7;
+      --bg-alt: #EEF3EE;
+      --surface: #FFFFFF;
+      --surface-glass: rgba(248, 250, 247, 0.88);
+      --text: #191C1A;
+      --text-muted: #5C6660;
+      --border: #DDE5DF;
+      --primary: #2E6B4E;
+      --primary-hover: #23533C;
+      --primary-soft: #E8F4EC;
+      --accent-warm: #C86D51;
+      --accent-warm-soft: #FCEEE9;
+      --accent-tertiary: #3D6373;
+      --shadow-sm: 0 4px 12px rgba(25, 28, 26, 0.05);
+      --shadow-md: 0 14px 34px rgba(25, 28, 26, 0.08);
+      --shadow-lg: 0 24px 48px rgba(25, 28, 26, 0.12);
       --radius-lg: 24px;
       --radius-md: 16px;
       --radius-sm: 10px;
@@ -32,21 +32,22 @@
     }
 
     [data-theme="dark"] {
-      --bg: #0b1116;
-      --bg-alt: #111a22;
-      --surface: #16212b;
-      --surface-glass: rgba(22, 33, 43, 0.85);
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --border: #253341;
-      --primary: #2dd4bf;
-      --primary-hover: #5eead4;
-      --primary-soft: rgba(45, 212, 191, 0.14);
-      --accent-warm: #f59e0b;
-      --accent-warm-soft: rgba(245, 158, 11, 0.15);
-      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.38);
-      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.55);
+      --bg: #111613;
+      --bg-alt: #18201A;
+      --surface: #1A211D;
+      --surface-glass: rgba(26, 33, 29, 0.88);
+      --text: #E1E3DF;
+      --text-muted: #A3AEA7;
+      --border: #2E3832;
+      --primary: #95D5B2;
+      --primary-hover: #B7E4C7;
+      --primary-soft: rgba(149, 213, 178, 0.16);
+      --accent-warm: #F4A261;
+      --accent-warm-soft: rgba(244, 162, 97, 0.16);
+      --accent-tertiary: #A5CCDF;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.65);
     }
 
     * {
@@ -276,11 +277,12 @@
     .btn-primary {
       background: var(--primary);
       color: #ffffff;
-      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.26);
+      box-shadow: 0 10px 24px rgba(46, 107, 78, 0.28);
     }
 
     [data-theme="dark"] .btn-primary {
-      color: #06221f;
+      color: #003822;
+      box-shadow: 0 10px 24px rgba(149, 213, 178, 0.22);
     }
 
     .btn-secondary {
@@ -517,7 +519,7 @@
     }
 
     [data-theme="dark"] .step-num {
-      color: #06221f;
+      color: #003822;
     }
 
     /* Screenshots Gallery */
@@ -601,6 +603,76 @@
       border-radius: 20px;
       box-shadow: var(--shadow-lg);
       border: 2px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Support Card */
+    .support-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 44px 32px;
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .support-card::before {
+      content: "";
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 380px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-warm-soft) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .support-card h2 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .support-text {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin: 0 auto 28px;
+      line-height: 1.65;
+    }
+
+    .support-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-kofi {
+      background: #ff5e5b;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(255, 94, 91, 0.28);
+    }
+
+    .btn-kofi:hover {
+      background: #e24b48;
+      color: #ffffff;
+    }
+
+    .btn-paypal {
+      background: #0070ba;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(0, 112, 186, 0.28);
+    }
+
+    .btn-paypal:hover {
+      background: #005ea6;
+      color: #ffffff;
     }
 
     /* Footer */
@@ -696,6 +768,7 @@
         <a href="#features" data-i18n="nav_features">Funzionalità</a>
         <a href="#sync" data-i18n="nav_sync">Sincronizzazione</a>
         <a href="#screenshots" data-i18n="nav_screenshots">Screenshot</a>
+        <a href="#support" data-i18n="nav_support">Sostieni</a>
         <a href="https://github.com/enricofrigo/dispensa" target="_blank" rel="noopener">GitHub</a>
       </nav>
 
@@ -925,6 +998,36 @@
         </div>
       </div>
     </section>
+
+    <!-- Support Section -->
+    <section id="support">
+      <div class="container">
+        <div class="support-card">
+          <span class="section-eyebrow" data-i18n="support_eyebrow">Supporto & Donazioni</span>
+          <h2 data-i18n="support_title">Ti piace Dispensa? Sostieni il progetto!</h2>
+          <p class="support-text" data-i18n="support_desc">
+            Dispensa è un'applicazione libera, 100% gratuita, open source e priva di annunci pubblicitari o tracciamenti. Se l'app ti aiuta a ridurre gli sprechi e a organizzare la tua cucina, puoi supportare lo sviluppo continuo con una donazione libera o offrendomi un caffè.
+          </p>
+
+          <div class="support-actions">
+            <a href="https://ko-fi.com/dispensaapp" target="_blank" rel="noopener" class="btn btn-kofi">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23.881 8.948c-.773-4.085-4.859-4.593-4.859-4.593H.723c-.604 0-.679.798-.679.798s-.082 7.324-.022 11.822c.164 2.424 2.586 2.672 2.586 2.672s8.267-.023 11.966-.049c2.438-.426 2.683-2.566 2.658-3.734 4.352.24 7.422-2.831 6.649-6.916zm-11.022 5.093c-.947 1.488-3.415 3.327-3.415 3.327s-2.468-1.839-3.415-3.327c-1.127-1.77-.384-3.799 1.258-4.105 1.55-.29 2.157 1.205 2.157 1.205s.607-1.495 2.157-1.205c1.642.306 2.385 2.335 1.258 4.105zm6.852-2.146c-.347 1.833-2.072 2.052-2.072 2.052v-4.56s1.725-.219 2.072 2.508z"/>
+              </svg>
+              <span data-i18n="btn_kofi">Offri un caffè su Ko-fi</span>
+            </a>
+
+            <a href="https://paypal.me/EnricoFrigoVr" target="_blank" rel="noopener" class="btn btn-paypal">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.789.789 0 0 1 .779-.658h6.425c3.082 0 5.438.835 6.275 3.109.52 1.411.332 3.125-.561 4.417-1.155 1.673-3.082 2.372-5.748 2.372H9.86a.788.788 0 0 0-.779.658l-.946 5.99a.641.641 0 0 1-.633.729z"/>
+                <path d="M19.346 8.004c-.067-.23-.153-.443-.257-.64-.525-1.002-1.474-1.638-2.825-1.895-.496-.094-1.077-.142-1.73-.142h-5.06a.788.788 0 0 0-.779.658l-2.062 13.07a.641.641 0 0 0 .633.74h3.693l.926-5.867a.788.788 0 0 1 .779-.658h2.09c3.279 0 5.845-1.332 6.59-5.266.307-1.623.111-2.92-.006-3.999z" opacity=".25"/>
+              </svg>
+              <span data-i18n="btn_paypal">Dona con PayPal</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Lightbox -->
@@ -939,6 +1042,8 @@
         <strong>📦 Dispensa</strong> — <span data-i18n="footer_copy">Sviluppata da Enrico Frigo. Progetto Open Source.</span>
       </div>
       <div class="footer-links">
+        <a href="https://ko-fi.com/dispensaapp" target="_blank" rel="noopener">☕ Ko-fi</a>
+        <a href="https://paypal.me/EnricoFrigoVr" target="_blank" rel="noopener">💳 PayPal</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html" data-i18n="footer_terms">Termini di Servizio</a>
         <a href="https://github.com/enricofrigo/dispensa" target="_blank" rel="noopener">GitHub</a>
@@ -954,6 +1059,7 @@
         nav_features: "Funzionalità",
         nav_sync: "Sincronizzazione",
         nav_screenshots: "Screenshot",
+        nav_support: "Sostieni",
         theme_dark: "Scuro",
         theme_light: "Chiaro",
         badge_foss: "✨ 100% Gratuita & Open Source",
@@ -997,6 +1103,11 @@
         cap_4: "Dispense Condivise",
         cap_5: "Invito Rapido con QR Code",
         cap_6: "Depositi Personalizzabili",
+        support_eyebrow: "Supporto & Donazioni",
+        support_title: "Ti piace Dispensa? Sostieni il progetto!",
+        support_desc: "Dispensa è un'applicazione libera, 100% gratuita, open source e priva di annunci pubblicitari o tracciamenti. Se l'app ti aiuta a ridurre gli sprechi e a organizzare la tua cucina, puoi supportarne lo sviluppo continuo con una donazione libera o offrendomi un caffè.",
+        btn_kofi: "Offri un caffè su Ko-fi",
+        btn_paypal: "Dona con PayPal",
         footer_copy: "Sviluppata da Enrico Frigo. Progetto Open Source.",
         footer_terms: "Termini di Servizio",
         footer_issues: "Segnala un problema"
@@ -1006,6 +1117,7 @@
         nav_features: "Features",
         nav_sync: "Sync & Sharing",
         nav_screenshots: "Screenshots",
+        nav_support: "Support",
         theme_dark: "Dark",
         theme_light: "Light",
         badge_foss: "✨ 100% Free & Open Source",
@@ -1049,6 +1161,11 @@
         cap_4: "Shared Pantries",
         cap_5: "Quick QR Code Invite",
         cap_6: "Customizable Locations",
+        support_eyebrow: "Support & Donations",
+        support_title: "Enjoying Dispensa? Support the project!",
+        support_desc: "Dispensa is 100% free, open-source, and free of ads or tracking. If the app helps you cut down food waste and organize your kitchen, consider supporting its ongoing development with a donation or buying me a coffee.",
+        btn_kofi: "Buy me a coffee on Ko-fi",
+        btn_paypal: "Donate via PayPal",
         footer_copy: "Developed by Enrico Frigo. Open Source Project.",
         footer_terms: "Terms of Service",
         footer_issues: "Report an Issue"
@@ -1069,6 +1186,7 @@
 
     function setLanguage(lang) {
       currentLang = lang === "en" ? "en" : "it";
+      try { localStorage.setItem("dispensa_lang", currentLang); } catch (e) {}
       document.documentElement.lang = currentLang;
       const dict = translations[currentLang];
       document.title = dict.page_title;
@@ -1099,13 +1217,17 @@
       document.getElementById("theme-label").textContent = isDark ? dict.theme_light : dict.theme_dark;
     }
 
-    function toggleTheme() {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      const nextTheme = isDark ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", nextTheme);
-      currentShotTheme = nextTheme;
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      currentShotTheme = theme;
+      try { localStorage.setItem("dispensa_theme", theme); } catch (e) {}
       updateThemeButtonLabel();
       updateScreenshots();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(isDark ? "light" : "dark");
     }
 
     function openLightbox(card) {
@@ -1126,10 +1248,32 @@
       if (e.key === "Escape") closeLightbox();
     });
 
-    // Auto-detect browser language on first load if non-Italian
-    if (navigator.language && !navigator.language.toLowerCase().startsWith("it")) {
-      setLanguage("en");
+    // Inizializzazione Tema: da localStorage, altrimenti preferenza di sistema
+    let initialTheme = "light";
+    try {
+      const savedTheme = localStorage.getItem("dispensa_theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        initialTheme = savedTheme;
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        initialTheme = "dark";
+      }
+    } catch (e) {}
+    if (initialTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      currentShotTheme = "dark";
     }
+
+    // Inizializzazione Lingua: da localStorage, altrimenti lingua del browser
+    let initialLang = "it";
+    try {
+      const savedLang = localStorage.getItem("dispensa_lang");
+      if (savedLang === "en" || savedLang === "it") {
+        initialLang = savedLang;
+      } else if (navigator.language && !navigator.language.toLowerCase().startsWith("it")) {
+        initialLang = "en";
+      }
+    } catch (e) {}
+    setLanguage(initialLang);
   </script>
 </body>
 </html>
