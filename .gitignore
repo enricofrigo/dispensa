@@ -49,3 +49,6 @@ keystore.properties
 # Fastlane
 fastlane/report.xml
 fastlane/README.md
+
+# Local integration test credentials (never commit)
+webdav-integration.properties

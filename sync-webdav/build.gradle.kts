@@ -15,6 +15,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+
+    testOptions {
+        unitTests.all {
+            it.systemProperty("webdav.live.test", project.findProperty("webdav.live.test")?.toString() ?: "false")
+            it.systemProperty("webdav.live.config", rootProject.file("webdav-integration.properties").absolutePath)
+            it.testLogging {
+                showStandardStreams = project.findProperty("webdav.live.test")?.toString() == "true"
+            }
+        }
+    }
 }
 
 dependencies {
