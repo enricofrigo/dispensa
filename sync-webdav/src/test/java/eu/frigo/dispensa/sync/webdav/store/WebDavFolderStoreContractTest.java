@@ -140,4 +140,307 @@ public class WebDavFolderStoreContractTest {
         Assert.assertTrue(files.contains("dev1.json"));
         Assert.assertTrue(files.contains("dev2.json"));
     }
+
+    @Test
+    public void testEnsureFolderFailsWhenMkcolReturns405AndFolderDoesNotExist() throws IOException {
+        MockWebServer strictServer = new MockWebServer();
+        strictServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                if ("PROPFIND".equals(request.getMethod())) {
+                    return new MockResponse().setResponseCode(404);
+                }
+                if ("MKCOL".equals(request.getMethod())) {
+                    return new MockResponse().setResponseCode(405);
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        strictServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(strictServer.url("/").toString(), "user", "pass"));
+            try {
+                store.ensureFolder("Dispensa/pantry-123/").blockingAwait();
+                Assert.fail("Expected ensureFolder to fail when MKCOL returns 405 and folder does not exist");
+            } catch (RuntimeException expected) {
+                Assert.assertTrue(expected.getCause() instanceof IOException);
+                Assert.assertTrue(expected.getCause().getMessage().contains("405"));
+            }
+        } finally {
+            strictServer.shutdown();
+        }
+    }
+
+    @Test
+    public void testEnsureFolderSucceedsWhenMkcolRequiresTrailingSlash() throws IOException {
+        java.util.Set<String> created = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+        MockWebServer slashServer = new MockWebServer();
+        slashServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                String path = request.getPath() != null ? request.getPath() : "";
+                String normalized = path.startsWith("/") ? path.substring(1) : path;
+                if ("PROPFIND".equals(request.getMethod())) {
+                    String folderPath = normalized.endsWith("/") ? normalized : normalized + "/";
+                    if (created.contains(folderPath)) {
+                        return new MockResponse().setResponseCode(207)
+                                .setBody("<d:multistatus><d:response><d:status>HTTP/1.1 200 OK</d:status></d:response></d:multistatus>");
+                    }
+                    return new MockResponse().setResponseCode(404);
+                }
+                if ("MKCOL".equals(request.getMethod())) {
+                    if (!normalized.endsWith("/")) {
+                        return new MockResponse().setResponseCode(405);
+                    }
+                    created.add(normalized);
+                    return new MockResponse().setResponseCode(201);
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        slashServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(slashServer.url("/").toString(), "user", "pass"));
+            store.ensureFolder("Dispensa/pantry-123/").blockingAwait();
+            Assert.assertTrue(store.exists("Dispensa/pantry-123/").blockingGet());
+        } finally {
+            slashServer.shutdown();
+        }
+    }
+
+    @Test
+    public void testEnsureFolderSucceedsWhenMkcol405DueToConcurrentCreation() throws IOException {
+        java.util.Set<String> created = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+        MockWebServer raceServer = new MockWebServer();
+        raceServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                String path = request.getPath() != null ? request.getPath() : "";
+                String normalized = path.startsWith("/") ? path.substring(1) : path;
+                String folderPath = normalized.endsWith("/") ? normalized : normalized + "/";
+                if ("PROPFIND".equals(request.getMethod())) {
+                    if (created.contains(folderPath)) {
+                        return new MockResponse().setResponseCode(207)
+                                .setBody("<d:multistatus><d:response><d:status>HTTP/1.1 200 OK</d:status></d:response></d:multistatus>");
+                    }
+                    return new MockResponse().setResponseCode(404);
+                }
+                if ("MKCOL".equals(request.getMethod())) {
+                    // Simulate another client creating the folder concurrently
+                    created.add(folderPath);
+                    return new MockResponse().setResponseCode(405);
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        raceServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(raceServer.url("/").toString(), "user", "pass"));
+            store.ensureFolder("Dispensa/pantry-123/").blockingAwait();
+            Assert.assertTrue(store.exists("Dispensa/pantry-123/").blockingGet());
+        } finally {
+            raceServer.shutdown();
+        }
+    }
+
+    @Test
+    public void testEnsureFolderRejectsHtml200OnPropfind() throws IOException {
+        MockWebServer htmlServer = new MockWebServer();
+        htmlServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                return new MockResponse()
+                        .setResponseCode(200)
+                        .setHeader("Content-Type", "text/html; charset=utf-8")
+                        .setBody("<html><body>Login</body></html>");
+            }
+        });
+        htmlServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(htmlServer.url("/").toString(), "user", "pass"));
+            try {
+                store.ensureFolder("Dispensa/").blockingAwait();
+                Assert.fail("Expected ensureFolder to reject HTML 200 response on PROPFIND");
+            } catch (RuntimeException expected) {
+                Assert.assertTrue(expected.getCause() instanceof IOException);
+                Assert.assertTrue(expected.getCause().getMessage().contains("HTML"));
+            }
+        } finally {
+            htmlServer.shutdown();
+        }
+    }
+
+    @Test
+    public void testWriteAtomicRecoversFrom409ByEnsuringParentFolder() throws IOException {
+        Map<String, byte[]> files = new ConcurrentHashMap<>();
+        java.util.Set<String> folders = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+        MockWebServer conflictServer = new MockWebServer();
+        conflictServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                String path = request.getPath() != null ? request.getPath() : "";
+                if (path.startsWith("/")) path = path.substring(1);
+                String method = request.getMethod();
+                if ("PROPFIND".equals(method)) {
+                    String folderPath = path.endsWith("/") ? path : path + "/";
+                    if (folders.contains(folderPath) || files.containsKey(path)) {
+                        return new MockResponse().setResponseCode(207)
+                                .setBody("<d:multistatus><d:response><d:status>HTTP/1.1 200 OK</d:status></d:response></d:multistatus>");
+                    }
+                    return new MockResponse().setResponseCode(404);
+                }
+                if ("MKCOL".equals(method)) {
+                    String folderPath = path.endsWith("/") ? path : path + "/";
+                    folders.add(folderPath);
+                    return new MockResponse().setResponseCode(201);
+                }
+                if ("PUT".equals(method)) {
+                    int lastSlash = path.lastIndexOf('/');
+                    if (lastSlash > 0) {
+                        String parent = path.substring(0, lastSlash + 1);
+                        if (!folders.contains(parent)) {
+                            return new MockResponse().setResponseCode(409);
+                        }
+                    }
+                    files.put(path, request.getBody().readByteArray());
+                    return new MockResponse().setResponseCode(201);
+                }
+                if ("GET".equals(method)) {
+                    byte[] data = files.get(path);
+                    if (data != null) {
+                        return new MockResponse().setResponseCode(200).setBody(new okio.Buffer().write(data));
+                    }
+                    return new MockResponse().setResponseCode(404);
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        conflictServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(conflictServer.url("/").toString(), "user", "pass"));
+            byte[] payload = "{\"version\":3}".getBytes(StandardCharsets.UTF_8);
+            store.writeAtomic("Dispensa/pantry-123/manifest.json", payload, null).blockingAwait();
+
+            Assert.assertTrue(folders.contains("Dispensa/"));
+            Assert.assertTrue(folders.contains("Dispensa/pantry-123/"));
+            Assert.assertArrayEquals(payload, store.read("Dispensa/pantry-123/manifest.json").blockingGet());
+        } finally {
+            conflictServer.shutdown();
+        }
+    }
+
+    @Test
+    public void testPropfind207WithMismatchedHrefTreatsResourceAsMissingAndCreatesFolder() throws IOException {
+        java.util.Set<String> folders = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+        MockWebServer quirkyServer = new MockWebServer();
+        quirkyServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                String path = request.getPath() != null ? request.getPath() : "";
+                if (path.startsWith("/")) path = path.substring(1);
+                String method = request.getMethod();
+                if ("PROPFIND".equals(method)) {
+                    String folderPath = path.endsWith("/") ? path : path + "/";
+                    if (folders.contains(folderPath)) {
+                        return new MockResponse().setResponseCode(207)
+                                .setBody("<d:multistatus><d:response><d:href>/" + folderPath
+                                        + "</d:href><d:propstat><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                    }
+                    // Simulate server returning 207 for the root share instead of 404
+                    return new MockResponse().setResponseCode(207)
+                            .setBody("<d:multistatus><d:response><d:href>/public.php/webdav/</d:href><d:propstat><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                }
+                if ("MKCOL".equals(method)) {
+                    String folderPath = path.endsWith("/") ? path : path + "/";
+                    folders.add(folderPath);
+                    return new MockResponse().setResponseCode(201);
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        quirkyServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(quirkyServer.url("/").toString(), "user", "pass"));
+            Assert.assertFalse(store.exists("Dispensa/").blockingGet());
+            store.ensureFolder("Dispensa/pantry-123/").blockingAwait();
+            Assert.assertTrue(folders.contains("Dispensa/"));
+            Assert.assertTrue(folders.contains("Dispensa/pantry-123/"));
+            Assert.assertTrue(store.exists("Dispensa/pantry-123/").blockingGet());
+        } finally {
+            quirkyServer.shutdown();
+        }
+    }
+
+    @Test
+    public void testPropfind207WithEmptyOrHttp2_404TreatsResourceAsMissing() throws IOException {
+        MockWebServer http2Server = new MockWebServer();
+        http2Server.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                if ("PROPFIND".equals(request.getMethod())) {
+                    return new MockResponse().setResponseCode(207)
+                            .setBody("<d:multistatus><d:response><d:href>/Dispensa/</d:href><d:status>HTTP/2 404 Not Found</d:status></d:response></d:multistatus>");
+                }
+                return new MockResponse().setResponseCode(404);
+            }
+        });
+        http2Server.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(http2Server.url("/").toString(), "user", "pass"));
+            Assert.assertFalse(store.exists("Dispensa/").blockingGet());
+        } finally {
+            http2Server.shutdown();
+        }
+    }
+
+    @Test
+    public void testNextcloudStreaming207NotFoundAndMkcol201WithHtmlContentType() throws IOException {
+        java.util.Set<String> folders = java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
+        MockWebServer nextcloudServer = new MockWebServer();
+        nextcloudServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                String path = request.getPath() != null ? request.getPath() : "";
+                if (path.startsWith("/")) path = path.substring(1);
+                String method = request.getMethod();
+                if ("PROPFIND".equals(method)) {
+                    String folderPath = path.endsWith("/") ? path : path + "/";
+                    if (folders.contains(folderPath)) {
+                        return new MockResponse().setResponseCode(207)
+                                .setBody("<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/public.php/dav/files/token/"
+                                        + folderPath + "</d:href><d:propstat><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                    }
+                    // Nextcloud streaming PROPFIND returning HTTP 207 with mid-stream Sabre\DAV\Exception\NotFound
+                    return new MockResponse().setResponseCode(207)
+                            .setBody("<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\"<?xml version=\"1.0\" encoding=\"utf-8\"?><d:error xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\"><s:exception>Sabre\\DAV\\Exception\\NotFound</s:exception></d:error>");
+                }
+                if ("MKCOL".equals(method)) {
+                    String folderPath = path.endsWith("/") ? path : path + "/";
+                    folders.add(folderPath);
+                    // PHP/Nextcloud returns HTTP 201 with default Content-Type: text/html; charset=UTF-8 and empty body
+                    return new MockResponse()
+                            .setResponseCode(201)
+                            .setHeader("Content-Type", "text/html; charset=UTF-8")
+                            .setBody("");
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        nextcloudServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(nextcloudServer.url("/").toString(), "user", "pass"));
+            store.ensureFolder("Dispensa/pantry-123/events/").blockingAwait();
+            Assert.assertTrue(store.exists("Dispensa/pantry-123/events/").blockingGet());
+        } finally {
+            nextcloudServer.shutdown();
+        }
+    }
 }

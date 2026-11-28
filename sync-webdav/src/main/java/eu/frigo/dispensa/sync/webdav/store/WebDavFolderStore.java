@@ -21,7 +21,9 @@ import okhttp3.Response;
 public class WebDavFolderStore implements SharedFolderStore {
     private static final String TAG = "WebDavFolderStore";
     private static final Pattern STATUS_404_PATTERN =
-            Pattern.compile("<(?:[a-zA-Z0-9_-]+:)?status>\\s*HTTP/\\d\\.\\d\\s+404\\b", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("<(?:[a-zA-Z0-9_-]+:)?status>\\s*HTTP/\\d(?:\\.\\d)?\\s+404\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern STATUS_2XX_PATTERN =
+            Pattern.compile("<(?:[a-zA-Z0-9_-]+:)?status>\\s*HTTP/\\d(?:\\.\\d)?\\s+2\\d\\d\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern RESPONSE_BLOCK_PATTERN =
             Pattern.compile("<(?:[a-zA-Z0-9_-]+:)?response\\b[^>]*>(.*?)</(?:[a-zA-Z0-9_-]+:)?response>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
     private static final Pattern HREF_PATTERN =
@@ -54,47 +56,160 @@ public class WebDavFolderStore implements SharedFolderStore {
 
     @Override
     public Completable ensureFolder(String relativePath) {
-        return Completable.fromAction(() -> {
-            String clean = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
-            if (clean.endsWith("/")) {
-                clean = clean.substring(0, clean.length() - 1);
-            }
-            if (clean.isEmpty()) return;
+        return Completable.fromAction(() -> ensureFolderInternal(relativePath));
+    }
 
-            String[] parts = clean.split("/");
-            StringBuilder currentPath = new StringBuilder();
-            for (String part : parts) {
-                if (part.isEmpty()) continue;
-                if (currentPath.length() > 0) {
-                    currentPath.append("/");
-                }
-                currentPath.append(part);
-                String pathStr = currentPath.toString();
+    private void ensureFolderInternal(String relativePath) throws IOException {
+        if (relativePath == null) return;
+        String clean = relativePath.replaceAll("^/+|/+$", "");
+        if (clean.isEmpty()) return;
 
-                boolean folderExists = checkResourceExists(pathStr + "/", true);
-                if (!folderExists) {
-                    try (Response response = client.mkcol(pathStr)) {
-                        if (!response.isSuccessful() && response.code() != 201 && response.code() != 405) {
-                            throw new IOException("MKCOL " + pathStr + " failed with HTTP " + response.code());
-                        }
-                    }
+        String[] parts = clean.split("/");
+        StringBuilder currentPath = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty()) continue;
+            if (currentPath.length() > 0) {
+                currentPath.append("/");
+            }
+            currentPath.append(part);
+            String pathStr = currentPath.toString();
+
+            boolean folderExists = checkResourceExists(pathStr + "/", true);
+            Log.d(TAG, "ensureFolder segment=" + pathStr + " exists=" + folderExists);
+            if (!folderExists) {
+                createDirectoryWithFallback(pathStr);
+            }
+        }
+    }
+
+    private void createDirectoryWithFallback(String pathStr) throws IOException {
+        int firstCode;
+        String firstMethod;
+        String firstBody;
+        try (Response response = client.mkcol(pathStr)) {
+            firstCode = response.code();
+            firstMethod = response.request().method();
+            if (firstCode == 201 && "MKCOL".equalsIgnoreCase(firstMethod)) {
+                Log.d(TAG, "MKCOL " + pathStr + " -> HTTP 201");
+                return;
+            }
+            firstBody = readSnippet(response);
+            Log.w(TAG, "MKCOL " + pathStr + " -> HTTP " + firstCode + " (finalMethod=" + firstMethod
+                    + ", contentType=" + response.header("Content-Type") + ", body=" + firstBody + ")");
+            if (isValidMkcolSuccess(response, firstBody) && checkResourceExists(pathStr + "/", true)) {
+                return;
+            }
+        }
+
+        if (firstCode == 405 && checkResourceExists(pathStr + "/", true)) {
+            return;
+        }
+
+        boolean shouldRetryWithSlash = firstCode == 405
+                || firstCode == 301 || firstCode == 302 || firstCode == 307 || firstCode == 308
+                || !"MKCOL".equalsIgnoreCase(firstMethod);
+        if (shouldRetryWithSlash) {
+            Log.w(TAG, "Retrying MKCOL with trailing slash: " + pathStr + "/");
+            int retryCode;
+            String retryMethod;
+            String retryBody;
+            try (Response retryResponse = client.mkcol(pathStr + "/")) {
+                retryCode = retryResponse.code();
+                retryMethod = retryResponse.request().method();
+                if (retryCode == 201 && "MKCOL".equalsIgnoreCase(retryMethod)) {
+                    Log.d(TAG, "MKCOL " + pathStr + "/ -> HTTP 201");
+                    return;
+                }
+                retryBody = readSnippet(retryResponse);
+                Log.w(TAG, "MKCOL " + pathStr + "/ -> HTTP " + retryCode + " (finalMethod=" + retryMethod
+                        + ", contentType=" + retryResponse.header("Content-Type") + ", body=" + retryBody + ")");
+                if (isValidMkcolSuccess(retryResponse, retryBody) && checkResourceExists(pathStr + "/", true)) {
+                    return;
                 }
             }
-        });
+            if (retryCode == 405 && checkResourceExists(pathStr + "/", true)) {
+                return;
+            }
+            throw new IOException("MKCOL " + pathStr + " failed (HTTP " + firstCode
+                    + ", retry with trailing slash HTTP " + retryCode + ") and folder does not exist");
+        }
+
+        throw new IOException("MKCOL " + pathStr + " failed with HTTP " + firstCode
+                + (firstBody.isEmpty() ? "" : " (" + firstBody + ")"));
+    }
+
+    private static boolean isValidMkcolSuccess(Response response, String bodySnippet) {
+        if (!"MKCOL".equalsIgnoreCase(response.request().method())) {
+            return false;
+        }
+        if (response.code() == 201) {
+            return true;
+        }
+        if (!response.isSuccessful()) {
+            return false;
+        }
+        // PHP/Nextcloud often sends default Content-Type: text/html with an empty body;
+        // reject only if an HTML page was actually returned.
+        return !(isHtmlResponse(response) && bodySnippet != null && !bodySnippet.isEmpty());
+    }
+
+    private static boolean isHtmlResponse(Response response) {
+        String contentType = response.header("Content-Type");
+        return contentType != null && contentType.toLowerCase(java.util.Locale.ROOT).contains("text/html");
+    }
+
+    private static String readSnippet(Response response) {
+        try {
+            if (response.body() == null) return "";
+            String body = response.body().string().replaceAll("\\s+", " ").trim();
+            return body.length() > 300 ? body.substring(0, 300) + "..." : body;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @Override
     public Completable writeAtomic(String relativePath, byte[] data, @Nullable String expectedEtag) {
         return Completable.fromAction(() -> {
             String path = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
+            int statusCode;
+            String errorBody;
             try (Response response = client.put(path, data, expectedEtag)) {
-                if (!response.isSuccessful()) {
-                    if (response.code() == 412) {
-                        throw new IOException("Concurrency conflict (412 Precondition Failed) on " + path);
+                if (response.isSuccessful()) {
+                    return;
+                }
+                statusCode = response.code();
+                errorBody = readSnippet(response);
+            }
+
+            if (statusCode == 412) {
+                Log.w(TAG, "PUT " + path + " -> HTTP 412 (expectedEtag=" + expectedEtag + ", body=" + errorBody + ")");
+                throw new IOException("Concurrency conflict (412 Precondition Failed) on " + path);
+            }
+
+            if (statusCode == 409) {
+                int lastSlash = path.lastIndexOf('/');
+                if (lastSlash > 0) {
+                    String parentFolder = path.substring(0, lastSlash);
+                    Log.w(TAG, "PUT " + path + " returned HTTP 409 (body=" + errorBody
+                            + "); ensuring parent folder " + parentFolder + " and retrying");
+                    ensureFolderInternal(parentFolder);
+                    try (Response retryResponse = client.put(path, data, expectedEtag)) {
+                        if (retryResponse.isSuccessful()) {
+                            return;
+                        }
+                        String retryBody = readSnippet(retryResponse);
+                        Log.e(TAG, "Retry PUT " + path + " failed -> HTTP " + retryResponse.code() + " (body=" + retryBody + ")");
+                        if (retryResponse.code() == 412) {
+                            throw new IOException("Concurrency conflict (412 Precondition Failed) on " + path);
+                        }
+                        throw new IOException("Failed to write file " + path + " after ensuring parent folder: HTTP " + retryResponse.code());
                     }
-                    throw new IOException("Failed to write file " + path + ": HTTP " + response.code());
                 }
             }
+
+            Log.e(TAG, "PUT " + path + " failed -> HTTP " + statusCode + " (body=" + errorBody + ")");
+            throw new IOException("Failed to write file " + path + ": HTTP " + statusCode);
         });
     }
 
@@ -151,17 +266,63 @@ public class WebDavFolderStore implements SharedFolderStore {
         try (Response response = client.propfind(path, "0")) {
             int code = response.code();
             if (code == 404) {
+                Log.d(TAG, "PROPFIND " + path + " -> HTTP 404 (not found)");
                 return false;
             }
             if (code == 207) {
                 String body = response.body() != null ? response.body().string() : "";
-                return !STATUS_404_PATTERN.matcher(body).find();
+                boolean exists = isResourcePresentInMultistatus(body, path);
+                String snippet = body.replaceAll("\\s+", " ").trim();
+                if (snippet.length() > 300) snippet = snippet.substring(0, 300) + "...";
+                Log.d(TAG, "PROPFIND " + path + " -> HTTP 207 (exists=" + exists + ", body=" + snippet + ")");
+                return exists;
             }
             if (response.isSuccessful()) {
+                if (isHtmlResponse(response)) {
+                    throw new IOException("Unexpected HTML response (HTTP " + code + ") during PROPFIND on " + path + " (isFolder=" + isFolder + ")");
+                }
+                Log.d(TAG, "PROPFIND " + path + " -> HTTP " + code + " (contentType=" + response.header("Content-Type") + ", exists=true)");
                 return true;
             }
             throw new IOException("HTTP " + code + " during PROPFIND on " + path + " (isFolder=" + isFolder + ")");
         }
+    }
+
+    private boolean isResourcePresentInMultistatus(String body, String requestedPath) {
+        if (body == null || body.trim().isEmpty()) {
+            return false;
+        }
+        if (!STATUS_2XX_PATTERN.matcher(body).find()) {
+            return false;
+        }
+        String cleanRequested = requestedPath == null ? "" : requestedPath.replaceAll("^/+|/+$", "");
+        if (cleanRequested.isEmpty()) {
+            return true;
+        }
+        String expectedName = cleanRequested.contains("/")
+                ? cleanRequested.substring(cleanRequested.lastIndexOf('/') + 1)
+                : cleanRequested;
+
+        Matcher hrefMatcher = HREF_PATTERN.matcher(body);
+        boolean foundAnyHref = false;
+        while (hrefMatcher.find()) {
+            foundAnyHref = true;
+            String rawHref = hrefMatcher.group(1);
+            if (rawHref == null) continue;
+            try {
+                String decoded = java.net.URLDecoder.decode(rawHref, "UTF-8").replaceAll("/+$", "");
+                if (decoded.equals(expectedName) || decoded.endsWith("/" + expectedName)) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+                String trimmed = rawHref.replaceAll("/+$", "");
+                if (trimmed.equals(expectedName) || trimmed.endsWith("/" + expectedName)) {
+                    return true;
+                }
+            }
+        }
+        // If no <href> element was present in the multistatus body, fall back to status check
+        return !foundAnyHref;
     }
 
     @Override
