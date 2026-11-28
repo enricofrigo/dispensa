@@ -22,7 +22,7 @@ public class InMemorySharedFolderStore implements SharedFolderStore {
     private boolean available = true;
 
     public InMemorySharedFolderStore() {
-        this("in_memory", new ConcurrentHashMap<>(), new HashSet<>());
+        this("in_memory", new ConcurrentHashMap<>(), ConcurrentHashMap.newKeySet());
     }
 
     public InMemorySharedFolderStore(String providerId, Map<String, byte[]> sharedStorage, Set<String> sharedFolders) {
@@ -52,13 +52,15 @@ public class InMemorySharedFolderStore implements SharedFolderStore {
             if (!path.isEmpty()) {
                 String[] parts = path.split("/");
                 StringBuilder current = new StringBuilder();
-                for (String part : parts) {
-                    if (part.isEmpty()) continue;
-                    if (current.length() > 0) {
-                        current.append("/");
+                synchronized (folders) {
+                    for (String part : parts) {
+                        if (part.isEmpty()) continue;
+                        if (current.length() > 0) {
+                            current.append("/");
+                        }
+                        current.append(part);
+                        folders.add(current.toString() + "/");
                     }
-                    current.append(part);
-                    folders.add(current.toString() + "/");
                 }
             }
         });
@@ -113,7 +115,11 @@ public class InMemorySharedFolderStore implements SharedFolderStore {
         return Single.fromCallable(() -> {
             String path = normalizePath(relativePath);
             if (path.isEmpty()) return true;
-            return storage.containsKey(path) || folders.contains(path.endsWith("/") ? path : path + "/");
+            if (storage.containsKey(path)) return true;
+            String folderKey = path.endsWith("/") ? path : path + "/";
+            synchronized (folders) {
+                return folders.contains(folderKey);
+            }
         });
     }
 
@@ -158,7 +164,9 @@ public class InMemorySharedFolderStore implements SharedFolderStore {
             }
             final String finalFolder = folder;
             synchronized (storage) {
-                folders.remove(finalFolder);
+                synchronized (folders) {
+                    folders.remove(finalFolder);
+                }
                 storage.keySet().removeIf(k -> k.startsWith(finalFolder));
                 etags.keySet().removeIf(k -> k.startsWith(finalFolder));
             }
