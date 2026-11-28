@@ -1,0 +1,5 @@
+• add live tests for webdav
+• fix 412 generazione QR code
+• fix QR and check in parallelo
+• fix webdav
+• sites with new palette add support sites

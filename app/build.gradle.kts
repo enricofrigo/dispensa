@@ -24,8 +24,8 @@ android {
         applicationId = "eu.frigo.dispensa"
         minSdk = 27
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.1.19"
+        versionCode = 30
+        versionName = "0.1.20"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
