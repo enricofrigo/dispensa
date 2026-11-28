@@ -185,20 +185,6 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 AppDatabase.getDatabase(this).dispensaDao().update(disp);
             }
 
-            String pantryPath = PantrySharingService.getInstance().getPantryPath(this, disp, null);
-            SharedFolderStore store = PantrySharingService.getInstance().createStore(this, disp, null);
-            FolderSyncEngine ownerEngine = new FolderSyncEngine(
-                    store,
-                    new RoomPantryDataBridge(AppDatabase.getDatabase(this)),
-                    new SyncCursorStoreImpl(this, disp.id),
-                    deviceId,
-                    deviceName,
-                    pantryPath,
-                    disp.id
-            );
-            ownerEngine.initializeRemoteStructure().blockingAwait();
-            ownerEngine.forceCompaction();
-
             String plainPass = CredentialCipher.decryptIfNeeded(pass);
             WebDavConfig webDavConfig = new WebDavConfig(url, user, plainPass, path, pantryKey, disp.getName(), ownerDeviceId, remoteId, isShared);
             PairingPayload payload = WebDavPairingHandler.createPayload(deviceName, webDavConfig);
@@ -232,7 +218,36 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                     startActivity(shareIntent);
                 });
             }
-            SyncCoordinatorImpl.getInstance(this).triggerManualSync();
+
+            // Prepara/verifica la struttura remota e lo snapshot in background senza bloccare la visualizzazione del QR
+            io.reactivex.rxjava3.core.Completable.fromAction(() -> {
+                String deviceId = InstallationIdProvider.getOrCreateInstallationId(this);
+                String deviceName = prefs.getString(SyncManager.KEY_DEVICE_NAME, android.os.Build.MODEL);
+                String pantryPath = PantrySharingService.getInstance().getPantryPath(this, disp, null);
+                SharedFolderStore store = PantrySharingService.getInstance().createStore(this, disp, null);
+                FolderSyncEngine ownerEngine = new FolderSyncEngine(
+                        store,
+                        new RoomPantryDataBridge(AppDatabase.getDatabase(this)),
+                        new SyncCursorStoreImpl(this, disp.id),
+                        deviceId,
+                        deviceName,
+                        pantryPath,
+                        disp.id
+                );
+                ownerEngine.initializeRemoteStructure().blockingAwait();
+                ownerEngine.ensureCompactedForShare();
+            })
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                    () -> SyncCoordinatorImpl.getInstance(this).triggerManualSync(),
+                    throwable -> {
+                        Log.e("SyncOnboarding", "Errore preparazione remota per QR", throwable);
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(this, "Errore preparazione sync: " + throwable.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+            );
         }, throwable -> {
             Log.e("SyncOnboarding", "Errore generazione QR", throwable);
             Toast.makeText(this, "Errore generazione QR: " + throwable.getMessage(), Toast.LENGTH_SHORT).show();

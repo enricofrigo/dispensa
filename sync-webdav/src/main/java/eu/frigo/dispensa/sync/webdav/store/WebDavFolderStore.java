@@ -64,17 +64,35 @@ public class WebDavFolderStore implements SharedFolderStore {
         String clean = relativePath.replaceAll("^/+|/+$", "");
         if (clean.isEmpty()) return;
 
-        String[] parts = clean.split("/");
+        String[] rawParts = clean.split("/");
+        List<String> parts = new ArrayList<>(rawParts.length);
+        for (String part : rawParts) {
+            if (!part.isEmpty()) {
+                parts.add(part);
+            }
+        }
+        if (parts.isEmpty()) return;
+
+        // Fast-path: for nested paths, check the full target folder first in 1 round-trip
+        boolean targetKnownMissing = false;
+        if (parts.size() > 1) {
+            if (checkResourceExists(clean + "/", true)) {
+                Log.d(TAG, "ensureFolder fast-path target=" + clean + " exists=true");
+                return;
+            }
+            targetKnownMissing = true;
+        }
+
         StringBuilder currentPath = new StringBuilder();
-        for (String part : parts) {
-            if (part.isEmpty()) continue;
+        for (int i = 0; i < parts.size(); i++) {
             if (currentPath.length() > 0) {
                 currentPath.append("/");
             }
-            currentPath.append(part);
+            currentPath.append(parts.get(i));
             String pathStr = currentPath.toString();
 
-            boolean folderExists = checkResourceExists(pathStr + "/", true);
+            boolean isLast = (i == parts.size() - 1);
+            boolean folderExists = !(isLast && targetKnownMissing) && checkResourceExists(pathStr + "/", true);
             Log.d(TAG, "ensureFolder segment=" + pathStr + " exists=" + folderExists);
             if (!folderExists) {
                 createDirectoryWithFallback(pathStr);

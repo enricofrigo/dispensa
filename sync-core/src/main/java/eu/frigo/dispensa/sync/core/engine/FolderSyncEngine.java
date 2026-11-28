@@ -23,6 +23,8 @@ import eu.frigo.dispensa.sync.core.policy.SyncPolicy;
 import eu.frigo.dispensa.sync.core.store.SharedFolderStore;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStore;
 import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
  * Universal sync engine operating over any SharedFolderStore implementation.
@@ -93,26 +95,30 @@ public class FolderSyncEngine implements SyncEngine {
             // 0. Verify remote folders & manifest exist (fail if missing or deleted; throws IOException on network error)
             verifyRemoteStructureExists();
 
-            // 0b. Version and migration check (Big Bang V3 owner-only migration)
-            if (!checkVersionAndMigrate()) {
+            // 0b. Fetch manifest once and run version/migration check (Big Bang V3 owner-only migration)
+            PantryManifest manifest = fetchManifest();
+            MigrationResult migrationResult = checkVersionAndMigrate(manifest);
+            if (!migrationResult.canContinue) {
                 Log.w(TAG, "Sincronizzazione interrotta per incompatibilità di versione.");
                 return;
             }
+            manifest = migrationResult.manifest;
 
             // 1. Pull
-            PantryManifest manifest = fetchManifest();
             if (manifest != null) {
                 processRemoteChanges(manifest);
             }
 
             // 2. Push local events
-            pushLocalChanges();
+            boolean pushed = pushLocalChanges();
 
             // 2b. Update device registration
             updateDeviceRegistration();
 
-            // 3. Reload manifest post-push (throws IOException on transient failure instead of resetting manifest)
-            manifest = fetchManifest();
+            // 3. Reload manifest post-push only if we actually pushed or had no manifest
+            if (pushed || manifest == null) {
+                manifest = fetchManifest();
+            }
             if (manifest == null) {
                 throw new IOException("Manifest unexpectedly missing after push on " + pantryPath);
             }
@@ -136,8 +142,17 @@ public class FolderSyncEngine implements SyncEngine {
         });
     }
 
-    private boolean checkVersionAndMigrate() throws Exception {
-        PantryManifest currentManifest = fetchManifest();
+    private static class MigrationResult {
+        final boolean canContinue;
+        final PantryManifest manifest;
+
+        MigrationResult(boolean canContinue, PantryManifest manifest) {
+            this.canContinue = canContinue;
+            this.manifest = manifest;
+        }
+    }
+
+    private MigrationResult checkVersionAndMigrate(PantryManifest currentManifest) throws Exception {
         if (currentManifest != null) {
             if (currentManifest.version < SyncManager.CURRENT_SYNC_VERSION) {
                 boolean isOwner = (currentManifest.createdByDevice != null && deviceId.equals(currentManifest.createdByDevice.trim()))
@@ -171,17 +186,18 @@ public class FolderSyncEngine implements SyncEngine {
                     cursorStore.retainAppliedEventFiles(Collections.emptyList(), dispensaId);
                     cursorStore.updateLastAppliedSnapshotId(snapshotName, dispensaId);
                     cursorStore.updateLastSyncTimestamp(now, dispensaId);
+                    return new MigrationResult(true, fetchManifest());
                 } else {
                     SyncBus.getInstance().post(new SyncEvent.VersionMismatch(SyncManager.CURRENT_SYNC_VERSION, currentManifest.version, false));
-                    return false;
+                    return new MigrationResult(false, currentManifest);
                 }
             } else if (currentManifest.version > SyncManager.CURRENT_SYNC_VERSION) {
                 Log.e(TAG, "Versione remota superiore alla locale (" + currentManifest.version + " > " + SyncManager.CURRENT_SYNC_VERSION + ")");
                 SyncBus.getInstance().post(new SyncEvent.VersionMismatch(SyncManager.CURRENT_SYNC_VERSION, currentManifest.version, false));
-                return false;
+                return new MigrationResult(false, currentManifest);
             }
         }
-        return true;
+        return new MigrationResult(true, currentManifest);
     }
 
     private void wipeRemoteFolderContents(String folderPath) {
@@ -207,16 +223,6 @@ public class FolderSyncEngine implements SyncEngine {
      */
     public PantryManifest fetchManifest() throws IOException {
         String manifestPath = pantryPath + SyncManager.MANIFEST_JSON;
-        Boolean exists;
-        try {
-            exists = store.exists(manifestPath).blockingGet();
-        } catch (RuntimeException e) {
-            throw unwrapIOException("Error checking manifest existence: " + manifestPath, e);
-        }
-        if (exists == null || !exists) {
-            return null;
-        }
-
         SharedFolderStore.FileContent meta;
         try {
             meta = store.readWithMeta(manifestPath).blockingGet();
@@ -357,9 +363,9 @@ public class FolderSyncEngine implements SyncEngine {
         }
     }
 
-    private void pushLocalChanges() throws Exception {
+    private boolean pushLocalChanges() throws Exception {
         List<PantryOutboxItem> pending = dataBridge.getPendingOutboxEvents(dispensaId);
-        if (pending == null || pending.isEmpty()) return;
+        if (pending == null || pending.isEmpty()) return false;
 
         Log.d(TAG, "Push di " + pending.size() + " eventi locali...");
 
@@ -403,10 +409,24 @@ public class FolderSyncEngine implements SyncEngine {
             cursorStore.markEventFileApplied(file, dispensaId);
         }
         dataBridge.markEventsAsSynced(syncedIds);
+        return true;
     }
 
     public void forceCompaction() throws Exception {
         performCompaction();
+    }
+
+    public void ensureCompactedForShare() throws Exception {
+        PantryManifest manifest = fetchManifest();
+        List<PantryOutboxItem> pending = dataBridge.getPendingOutboxEvents(dispensaId);
+        boolean hasPendingOutbox = pending != null && !pending.isEmpty();
+        boolean hasActiveEvents = manifest != null && manifest.activeEventFiles != null && !manifest.activeEventFiles.isEmpty();
+        boolean hasSnapshot = manifest != null && manifest.latestSnapshotId != null && !manifest.latestSnapshotId.trim().isEmpty();
+        if (!hasSnapshot || hasActiveEvents || hasPendingOutbox) {
+            performCompaction();
+        } else {
+            Log.d(TAG, "Snapshot già aggiornato per condivisione QR: " + manifest.latestSnapshotId);
+        }
     }
 
     private void performCompaction() throws Exception {
@@ -461,22 +481,12 @@ public class FolderSyncEngine implements SyncEngine {
     private String downloadSnapshotJson(String snapshotId) throws IOException {
         Log.d(TAG, "Download snapshot: " + snapshotId);
         String snapPath = pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER + snapshotId;
-        Boolean exists;
-        try {
-            exists = store.exists(snapPath).blockingGet();
-        } catch (RuntimeException e) {
-            throw unwrapIOException("Errore verifica esistenza snapshot: " + snapshotId, e);
-        }
-        if (exists == null || !exists) {
-            Log.w(TAG, "Snapshot referenziato dal manifest non presente sullo storage (verrà rigenerato): " + snapshotId);
-            return null;
-        }
         byte[] data;
         try {
             data = store.read(snapPath).blockingGet();
         } catch (RuntimeException e) {
             if (isFileNotFound(e)) {
-                Log.w(TAG, "Snapshot non trovato durante la lettura: " + snapshotId);
+                Log.w(TAG, "Snapshot non trovato durante la lettura (verrà rigenerato): " + snapshotId);
                 return null;
             }
             throw unwrapIOException("Impossibile scaricare snapshot: " + snapshotId, e);
@@ -516,11 +526,13 @@ public class FolderSyncEngine implements SyncEngine {
         return Completable.fromAction(() -> {
             Log.i(TAG, "Inizializzazione struttura remota per: " + pantryPath);
 
-            // 1. Folders
+            // 1. Folders (root first, then sibling subfolders in parallel)
             store.ensureFolder(pantryPath).blockingAwait();
-            store.ensureFolder(pantryPath + SyncManager.DEFAULT_EVENTS_FOLDER).blockingAwait();
-            store.ensureFolder(pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER).blockingAwait();
-            store.ensureFolder(pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER).blockingAwait();
+            Completable.mergeArray(
+                    store.ensureFolder(pantryPath + SyncManager.DEFAULT_EVENTS_FOLDER).subscribeOn(Schedulers.io()),
+                    store.ensureFolder(pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER).subscribeOn(Schedulers.io()),
+                    store.ensureFolder(pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER).subscribeOn(Schedulers.io())
+            ).blockingAwait();
 
             // 2. Manifest check & init
             PantryManifest manifest = fetchManifest();
@@ -544,31 +556,20 @@ public class FolderSyncEngine implements SyncEngine {
 
     public boolean isRemoteStructureComplete() throws IOException {
         try {
-            // 1. Pantry root folder
-            Boolean pantryExists = store.exists(pantryPath).blockingGet();
-            if (pantryExists == null || !pantryExists) return false;
-
-            // 2. Devices subfolder
-            String devicesFolder = pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER;
-            Boolean devicesExists = store.exists(devicesFolder).blockingGet();
-            if (devicesExists == null || !devicesExists) return false;
-
-            // 3. Events subfolder
-            String eventsFolder = pantryPath + SyncManager.DEFAULT_EVENTS_FOLDER;
-            Boolean eventsExists = store.exists(eventsFolder).blockingGet();
-            if (eventsExists == null || !eventsExists) return false;
-
-            // 4. Snapshots subfolder
-            String snapshotsFolder = pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER;
-            Boolean snapshotsExists = store.exists(snapshotsFolder).blockingGet();
-            if (snapshotsExists == null || !snapshotsExists) return false;
-
-            // 5. Manifest file
-            String manifestPath = pantryPath + SyncManager.MANIFEST_JSON;
-            Boolean manifestExists = store.exists(manifestPath).blockingGet();
-            if (manifestExists == null || !manifestExists) return false;
-
-            return true;
+            Boolean allExist = Single.zip(
+                    store.exists(pantryPath).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.DEFAULT_EVENTS_FOLDER).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.MANIFEST_JSON).subscribeOn(Schedulers.io()),
+                    (pantry, devices, events, snapshots, manifest) ->
+                            Boolean.TRUE.equals(pantry)
+                                    && Boolean.TRUE.equals(devices)
+                                    && Boolean.TRUE.equals(events)
+                                    && Boolean.TRUE.equals(snapshots)
+                                    && Boolean.TRUE.equals(manifest)
+            ).blockingGet();
+            return Boolean.TRUE.equals(allExist);
         } catch (RuntimeException e) {
             throw unwrapIOException("Network or storage error verifying remote structure for " + pantryPath, e);
         }
