@@ -251,8 +251,8 @@ public class FolderSyncEngine implements SyncEngine {
     }
 
     private void updateManifest(java.util.function.Consumer<PantryManifest> updater) throws Exception {
-        int retries = 5;
-        while (retries > 0) {
+        int maxAttempts = 5;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
                 PantryManifest manifest = fetchManifest();
                 String expectedEtag = null;
@@ -275,14 +275,23 @@ public class FolderSyncEngine implements SyncEngine {
                 Log.d(TAG, "Manifest salvato con successo.");
                 return;
             } catch (Exception e) {
-                retries--;
-                if (retries == 0) {
+                int remaining = maxAttempts - attempt;
+                if (remaining == 0) {
                     if (e instanceof RuntimeException && e.getCause() instanceof Exception) {
                         throw (Exception) e.getCause();
                     }
                     throw e;
                 }
-                Log.w(TAG, "Riprovo salvataggio manifest (tentativi rimasti: " + retries + ")", e);
+                long baseDelayMs = Math.min(1000L, 100L * (1L << (attempt - 1)));
+                long jitterMs = java.util.concurrent.ThreadLocalRandom.current().nextLong(50L, 150L);
+                long backoffMs = baseDelayMs + jitterMs;
+                Log.w(TAG, "Riprovo salvataggio manifest tra " + backoffMs + "ms (tentativi rimasti: " + remaining + ")", e);
+                try {
+                    Thread.sleep(backoffMs);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
             }
         }
     }

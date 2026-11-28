@@ -28,6 +28,8 @@ public class WebDavClient {
         Request request = new Request.Builder()
                 .url(baseUrl + path)
                 .header("Authorization", authHeader)
+                // Evita che server/reverse proxy applichino gzip modificando l'ETag (causa tipica di 412 su If-Match)
+                .header("Accept-Encoding", "identity")
                 .get()
                 .build();
         return okHttpClient.newCall(request).execute();
@@ -39,12 +41,22 @@ public class WebDavClient {
                 .header("Authorization", authHeader)
                 .put(RequestBody.create(content, MediaType.parse("application/json")));
 
-        if (eTag != null) {
-            //fix per weak ETag
-            builder.header("If-Match", eTag.replace("W/", ""));
+        String normalizedEtag = normalizeIfMatchEtag(eTag);
+        if (normalizedEtag != null) {
+            builder.header("If-Match", normalizedEtag);
         }
 
         return okHttpClient.newCall(builder.build()).execute();
+    }
+
+    public static String normalizeIfMatchEtag(String eTag) {
+        if (eTag == null) return null;
+        String normalized = eTag.trim();
+        if (normalized.startsWith("W/") || normalized.startsWith("w/")) {
+            normalized = normalized.substring(2).trim();
+        }
+        normalized = normalized.replace("-gzip\"", "\"");
+        return normalized.isEmpty() ? null : normalized;
     }
 
     public Response head(String path) throws IOException {

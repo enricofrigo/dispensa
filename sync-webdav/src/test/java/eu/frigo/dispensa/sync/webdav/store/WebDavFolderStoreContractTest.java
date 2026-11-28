@@ -443,4 +443,40 @@ public class WebDavFolderStoreContractTest {
             nextcloudServer.shutdown();
         }
     }
+
+    @Test
+    public void testGetRequestsIdentityEncodingAndPutNormalizesGzipWeakEtag() throws IOException {
+        final String[] capturedAcceptEncoding = new String[1];
+        final String[] capturedIfMatch = new String[1];
+        MockWebServer etagServer = new MockWebServer();
+        etagServer.setDispatcher(new Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                if ("GET".equals(request.getMethod())) {
+                    capturedAcceptEncoding[0] = request.getHeader("Accept-Encoding");
+                    return new MockResponse()
+                            .setResponseCode(200)
+                            .setHeader("ETag", "W/\"abc123-gzip\"")
+                            .setBody("{\"version\":3}");
+                }
+                if ("PUT".equals(request.getMethod())) {
+                    capturedIfMatch[0] = request.getHeader("If-Match");
+                    return new MockResponse().setResponseCode(200);
+                }
+                return new MockResponse().setResponseCode(400);
+            }
+        });
+        etagServer.start();
+        try {
+            WebDavFolderStore store = new WebDavFolderStore(
+                    new WebDavClient(etagServer.url("/").toString(), "user", "pass"));
+            WebDavFolderStore.FileContent content = store.readWithMeta("manifest.json").blockingGet();
+            Assert.assertEquals("identity", capturedAcceptEncoding[0]);
+
+            store.writeAtomic("manifest.json", content.data, content.etag).blockingAwait();
+            Assert.assertEquals("\"abc123\"", capturedIfMatch[0]);
+        } finally {
+            etagServer.shutdown();
+        }
+    }
 }
