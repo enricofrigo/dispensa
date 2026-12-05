@@ -341,4 +341,8 @@
     <string name="action_add_to_cart">Добавить</string>
     <string name="opened_and_split_success">1 единица открыта на %1$d%%. Осталось %2$d запечатанных.</string>
     <string name="quantity_label_with_percentage">Количество: %1$d (%2$d%%)</string>
+
+    <string name="language_greek">Греческий</string>
+    <string name="language_portuguese_br">Португальский (Бразилия)</string>
+    
 </resources>
