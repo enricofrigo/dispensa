@@ -344,5 +344,6 @@
 
     <string name="language_greek">Греческий</string>
     <string name="language_portuguese_br">Португальский (Бразилия)</string>
-    
+    <string name="language_russian">Русский</string>
+
 </resources>

@@ -344,4 +344,5 @@
     <string name="action_add_to_cart">Adicionar</string>
     <string name="opened_and_split_success">1 unidade aberta com %1$d%%. %2$d lacradas restantes.</string>
     <string name="quantity_label_with_percentage">Quantidade: %1$d (%2$d%%)</string>
+    <string name="language_russian">Russo</string>
 </resources>

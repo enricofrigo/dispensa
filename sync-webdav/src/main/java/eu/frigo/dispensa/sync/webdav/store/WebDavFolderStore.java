@@ -61,7 +61,7 @@ public class WebDavFolderStore implements SharedFolderStore {
 
     private void ensureFolderInternal(String relativePath) throws IOException {
         if (relativePath == null) return;
-        String clean = relativePath.replaceAll("^/+|/+$", "");
+        String clean = trimSlashes(relativePath);
         if (clean.isEmpty()) return;
 
         String[] rawParts = clean.split("/");
@@ -313,7 +313,7 @@ public class WebDavFolderStore implements SharedFolderStore {
         if (!STATUS_2XX_PATTERN.matcher(body).find()) {
             return false;
         }
-        String cleanRequested = requestedPath == null ? "" : requestedPath.replaceAll("^/+|/+$", "");
+        String cleanRequested = trimSlashes(requestedPath);
         if (cleanRequested.isEmpty()) {
             return true;
         }
@@ -328,12 +328,12 @@ public class WebDavFolderStore implements SharedFolderStore {
             String rawHref = hrefMatcher.group(1);
             if (rawHref == null) continue;
             try {
-                String decoded = java.net.URLDecoder.decode(rawHref, "UTF-8").replaceAll("/+$", "");
+                String decoded = trimTrailingSlashes(java.net.URLDecoder.decode(rawHref, "UTF-8"));
                 if (decoded.equals(expectedName) || decoded.endsWith("/" + expectedName)) {
                     return true;
                 }
             } catch (Exception ignored) {
-                String trimmed = rawHref.replaceAll("/+$", "");
+                String trimmed = trimTrailingSlashes(rawHref);
                 if (trimmed.equals(expectedName) || trimmed.endsWith("/" + expectedName)) {
                     return true;
                 }
@@ -341,6 +341,32 @@ public class WebDavFolderStore implements SharedFolderStore {
         }
         // If no <href> element was present in the multistatus body, fall back to status check
         return !foundAnyHref;
+    }
+
+    private static String trimSlashes(@Nullable String path) {
+        if (path == null || path.isEmpty()) {
+            return "";
+        }
+        int start = 0;
+        int end = path.length();
+        while (start < end && path.charAt(start) == '/') {
+            start++;
+        }
+        while (end > start && path.charAt(end - 1) == '/') {
+            end--;
+        }
+        return path.substring(start, end);
+    }
+
+    private static String trimTrailingSlashes(@Nullable String path) {
+        if (path == null || path.isEmpty()) {
+            return "";
+        }
+        int end = path.length();
+        while (end > 0 && path.charAt(end - 1) == '/') {
+            end--;
+        }
+        return path.substring(0, end);
     }
 
     @Override

@@ -59,13 +59,9 @@ public class Repository {
     private final LiveData<String> currentDispensaName;
     private final LiveData<List<ProductWithCategoryDefinitions>> allProducts;
 
-    public static Repository getInstance(Application application) {
+    public static synchronized Repository getInstance(Application application) {
         if (INSTANCE == null) {
-            synchronized (Repository.class) {
-                if (INSTANCE == null) {
-                    INSTANCE = new Repository(application);
-                }
-            }
+            INSTANCE = new Repository(application);
         }
         return INSTANCE;
     }

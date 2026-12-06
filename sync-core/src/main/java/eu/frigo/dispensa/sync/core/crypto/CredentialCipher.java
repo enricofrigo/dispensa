@@ -11,11 +11,10 @@ import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Encrypts and decrypts credentials at rest using AndroidKeyStore AES-GCM.
- * Includes a deterministic in-memory fallback when running under JVM/Robolectric tests
+ * Includes an ephemeral in-memory fallback when running under JVM/Robolectric tests
  * where AndroidKeyStore hardware provider is unavailable.
  */
 public final class CredentialCipher {
@@ -100,8 +99,9 @@ public final class CredentialCipher {
         } catch (Exception keystoreUnavailable) {
             // JVM / Robolectric unit test fallback
             if (fallbackTestKey == null) {
-                byte[] raw = "DispensaTestFallbackKey_32Bytes!".getBytes(StandardCharsets.UTF_8);
-                fallbackTestKey = new SecretKeySpec(raw, "AES");
+                KeyGenerator fallbackGenerator = KeyGenerator.getInstance("AES");
+                fallbackGenerator.init(256);
+                fallbackTestKey = fallbackGenerator.generateKey();
             }
             return fallbackTestKey;
         }
