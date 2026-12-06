@@ -277,8 +277,8 @@ public class Repository {
                 String path = android.net.Uri.parse(imageUrl).getPath();
                 if (path != null) {
                     java.io.File file = new java.io.File(path);
-                    if (file.exists()) {
-                        file.delete();
+                    if (file.exists() && !file.delete()) {
+                        Log.w("Repository", "Failed to delete image file: " + path);
                     }
                 }
             } catch (Exception e) {

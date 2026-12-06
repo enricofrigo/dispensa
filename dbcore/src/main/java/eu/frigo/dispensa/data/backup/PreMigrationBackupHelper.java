@@ -119,7 +119,9 @@ public class PreMigrationBackupHelper {
             Arrays.sort(files, Comparator.comparingLong(File::lastModified).thenComparing(File::getName));
             int toDelete = files.length - MAX_BACKUP_FILES;
             for (int i = 0; i < toDelete; i++) {
-                files[i].delete();
+                if (!files[i].delete()) {
+                    Log.w(TAG, "Failed to delete old backup file: " + files[i].getName());
+                }
             }
         }
     }

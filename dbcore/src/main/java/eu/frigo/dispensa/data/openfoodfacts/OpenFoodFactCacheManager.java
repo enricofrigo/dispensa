@@ -73,7 +73,9 @@ public class OpenFoodFactCacheManager {
             File[] files = dir.listFiles();
             if (files != null) {
                 for (File f : files) {
-                    f.delete();
+                    if (!f.delete()) {
+                        Log.w("OpenFoodFactCacheManager", "Failed to delete cached file: " + f.getName());
+                    }
                 }
             }
         }
@@ -82,8 +84,8 @@ public class OpenFoodFactCacheManager {
     private static void deleteImageFile(String path) {
         if (path != null && !path.isEmpty()) {
             File f = new File(path);
-            if (f.exists()) {
-                f.delete();
+            if (f.exists() && !f.delete()) {
+                Log.w("OpenFoodFactCacheManager", "Failed to delete cached image: " + path);
             }
         }
     }
@@ -156,8 +158,8 @@ public class OpenFoodFactCacheManager {
             if (connection != null) {
                 connection.disconnect();
             }
-            if (!success && imageFile != null && imageFile.exists()) {
-                imageFile.delete();
+            if (!success && imageFile != null && imageFile.exists() && !imageFile.delete()) {
+                Log.w("OpenFoodFactCacheManager", "Failed to delete partial image file: " + imageFile.getName());
             }
         }
     }
