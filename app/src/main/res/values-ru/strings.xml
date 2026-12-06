@@ -1,0 +1,348 @@
+<resources>
+    <string name="app_name">Dispensa</string>
+
+    <!-- Toolbar -->
+    <string name="tab_title_all_products">Все</string>
+    <string name="product_image_description">Изображение</string>
+    <string name="add_new_product">Добавить продукт</string>
+    <string name="action_search">Поиск</string>
+    <string name="action_search_hint">Поиск продукта…</string>
+    <string name="action_toggle_layout">Изменить вид</string>
+    <string name="drag_handle_description">Переместить</string>
+    <string name="action_settings">Настройки</string>
+    <string name="layout_grid_title">Сетка</string>
+    <string name="layout_list_title">Список</string>
+
+    <!-- Permissions -->
+    <string name="notify_permission_title">Требуется разрешение на уведомления</string>
+    <string name="notify_permission_description">Приложению нужно разрешение, чтобы отправлять уведомления о продуктах с истекающим сроком годности.</string>
+    <string name="notify_permission_accpeted">Разрешение на уведомления предоставлено</string>
+    <string name="notify_permission_denied">Разрешение на уведомления отклонено. Невозможно отправлять уведомления.</string>
+    <string name="camera_permission_accepted">Разрешение на камеру предоставлено</string>
+    <string name="camera_permission_denied">Разрешение на камеру отклонено. Невозможно сканировать.</string>
+
+    <!-- Products -->
+    <string name="add_product">Добавить продукт</string>
+    <string name="edit_product">Изменить продукт</string>
+    <string name="update_product">Обновить продукт</string>
+    <string name="barcode_hint">Штрихкод</string>
+    <string name="scan_barcode_description">Сканирование штрихкода</string>
+    <string name="scan_barcode_error">Сканирование штрихкода не удалось или было отменено</string>
+    <string name="no_barcode_in_image">Штрихкод не найден.</string>
+    <string name="err_load_image">Ошибка загрузки изображения.</string>
+    <string name="quantity_hint">Количество</string>
+    <string name="quantity_mandatory">Укажите количество</string>
+    <string name="err_quantity_zero">Количество должно быть больше нуля</string>
+    <string name="err_quantity_valid">Введите корректное количество</string>
+    <string name="expiry_date_hint">Срок годности</string>
+    <string name="save_product_button">Сохранить продукт</string>
+    <string name="btn_save_and_add_another_expiry">+ Ещё срок годности</string>
+    <string name="batch_saved_snackbar">Партия %1$d сохранена для «%2$s»! Введите следующий срок годности.</string>
+    <string name="filter_all_count">Все (%d)</string>
+    <string name="filter_expiring_soon_count">Скоро истечёт срок (%d)</string>
+    <string name="filter_expired_count">Просрочено (%d)</string>
+    <string name="action_consume">Использовать 1 единицу</string>
+    <string name="no_products_matching_filter">Нет продуктов, соответствующих выбранному фильтру</string>
+    <string name="quantity_label">Количество: %d</string>
+    <string name="expiry_date_label">Срок годности: %s</string>
+    <string name="expiry_date_mandatory">Укажите срок годности</string>
+    <string name="add_product_title">Добавить продукт</string>
+    <string name="exp_date">Срок годности: %s</string>
+    <string name="not_defined">н/д</string>
+    <string name="notify_load_product">Загрузка данных о продукте…</string>
+    <string name="err_load_product">Ошибка загрузки продукта для редактирования.</string>
+    <string name="err_camera">Ошибка запуска камеры</string>
+    <string name="err_barcode">Неверный штрихкод</string>
+    <string name="notify_loaded_product">Данные загружены</string>
+    <string name="notify_update_product">Продукт обновлён: %s</string>
+    <string name="notify_add_product">Продукт добавлен: %s</string>
+    <string name="notify_add_new_product">Добавлен новый продукт</string>
+    <string name="delete_product_title">Подтвердите удаление</string>
+    <string name="delete_product_descritpion">Вы уверены, что хотите удалить продукт: %s?</string>
+    <string name="notify_delete_product">Продукт удалён: %s</string>
+    <string name="notify_used">""%s" deleted."</string>
+
+    <!-- Open/close -->
+    <string name="open">Открыть</string>
+    <string name="open_date_nd">Открыт: н/д</string>
+    <string name="open_date">Открыт: %s</string>
+    <string name="product_opened_icon_description">открыт</string>
+    <string name="days_opened">Годен после вскрытия (дней)</string>
+    <string name="close">Закрыть</string>
+    <string name="err_days">Введите корректное число</string>
+
+    <!-- Buttons -->
+    <string name="add">Добавить</string>
+    <string name="delete">Удалить</string>
+    <string name="reomve">Убрать</string>
+    <string name="edit">Изменить</string>
+    <string name="use">Использовать</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
+    <string name="move">Переместить</string>
+
+    <!-- Messages -->
+    <string name="notify_saved">Успешно сохранено</string>
+    <string name="not_find">Не найдено</string>
+    <string name="err_network">Ошибка сети</string>
+    <string name="canceled">Отменено</string>
+
+    <!-- Tags -->
+    <string name="button_add_tag">Добавить</string>
+    <string name="hint_product_name">Название продукта</string>
+    <string name="product_name_mandatory">Укажите название продукта, если штрихкод не указан</string>
+    <string name="hint_product_image">Изображение продукта</string>
+    <string name="hint_product_notes">Заметки</string>
+    <string name="hint_category_tags">Метки</string>
+    <string name="hint_category_new">новая метка (например, en:dairy)</string>
+
+    <!-- Location -->
+    <string name="hint_store_location">Место хранения</string>
+    <string name="edit_location">Изменить место хранения</string>
+    <string name="delete_location">Удалить место хранения</string>
+    <string name="add_new_location">Добавить новое место хранения</string>
+    <string name="title_manage_locations">Управление местами хранения</string>
+    <string name="location_management_description">Измените порядок мест хранения или выберите место по умолчанию при запуске приложения</string>
+    <string name="error_empty_location">Название не может быть пустым</string>
+    <string name="error_empty_item_name">Название элемента не может быть пустым</string>
+    <string name="notify_add_location">Место хранения «%s» добавлено</string>
+    <string name="notify_update_location">Место хранения обновлено</string>
+    <string name="error_delete_default_location">Места хранения по умолчанию нельзя удалить.</string>
+    <string name="delete_location_confirmation_title">Подтвердите удаление</string>
+    <string name="error_delete_location_confirmation">Вы уверены что хотите удалить место храения \'%s\'?\nПродукты в этом месте хранения должны быть перенесены.</string>
+    <string name="notify_delete_location">Место хранения «%s» удалено</string>
+    <string name="err_location_select">Выберите место хранения</string>
+    <string name="add_product_camera_preview_hint">Отсканируйте штрихкод или срок годности, чтобы добавить продукт</string>
+
+    <!-- Version -->
+    <string name="version_format_detailed">Версия: %1$s (сборка: %2$s)</string>
+    <string name="version_not_available">Версия: н/д</string>
+    <string name="loading_version">Версия: загрузка…</string>
+
+    <!-- Notifiche -->
+    <string name="expiry_notification_channel_name">Уведомление Dispensa о сроках годности</string>
+    <string name="expiring_products_notification_title">Продукты с истекающим сроком: %d</string>
+
+    <!-- Preferences -->
+    <string name="pref_cat_general_title">Внешний вид и общие</string>
+    <string name="pref_cat_expiry_title">Сроки годности и уведомления</string>
+    <string name="pref_cat_device_title">Устройство</string>
+    <string name="pref_device_name_title">Название устройства</string>
+    <string name="pref_device_name_summary">Название этого устройства для совместного доступа</string>
+    <string name="pref_exp_days_title">Дней до истечения срока</string>
+    <string name="pref_exp_days_summary">За сколько дней до истечения срока получать уведомление.</string>
+    <string name="pref_key_exp_days">pref_expiry_days_before</string>
+    <string name="pref_key_exp_time">pref_notification_time</string>
+    <string name="pref_key_exp_time_title">Время уведомления</string>
+    <string name="pref_key_exp_summary">Выберите время для уведомления.</string>
+    <string name="pref_default_shelf_life_title">Срок хранения после вскрытия по умолчанию (дней)</string>
+    <string name="pref_default_shelf_life_summary">Количество дней по умолчанию при добавлении нового продукта</string>
+    <string name="pref_default_expiry_days_title">Срок годности по умолчанию (дней)</string>
+    <string name="pref_default_expiry_days_summary">Подставлять срок годности: сегодня плюс это количество дней</string>
+    <string name="pref_exp_days_error">Введите корректное число дней от 0 до 365.</string>
+
+    <string name="pref_key_location">manage_locations</string>
+    <string name="pref_predefined_tab_style_icon">Показывать стандартные вкладки как значки</string>
+
+    <string name="pref_key_theme">theme_preference</string>
+    <string name="pref_theme_title">Тема приложения</string>
+    <string name="pref_theme_dark_entry">Тёмная</string>
+    <string name="pref_theme_light_entry">Светлая</string>
+    <string name="pref_theme_system_entry">Системная</string>
+    <string name="pref_theme_dark">dark</string>
+    <string name="pref_theme_light">light</string>
+    <string name="pref_theme_system">system</string>
+
+    <string name="pref_cat_title_language">Язык</string>
+    <string name="language_english">Английский</string>
+    <string name="language_italian">Итальянский</string>
+
+    <string name="pref_cat_data_title">Данные и дополнительные</string>
+    <string name="pref_off_title">Включить API Open Food Facts</string>
+    <string name="pref_off_summary">Разрешить приложению загружать данные из Open Food Facts</string>
+    <string name="notify_clean_images_done">Удалено %d неиспользуемых изображений</string>
+    <string name="err_api">Не удалось загрузить данные из API. Включите Open Food Facts!</string>
+
+    <!-- Cache Settings -->
+    <string name="pref_off_cache_limit_title">Лимит офлайн-кэша</string>
+    <string name="pref_off_cache_limit_summary">Максимальное число продуктов в кэше (по умолчанию 100)</string>
+    <string name="pref_off_cache_ttl_title">Срок жизни кэша (дней)</string>
+    <string name="pref_off_cache_ttl_summary">Срок хранения записей кэша (по умолчанию 30 дней)</string>
+    <string name="pref_off_cache_clear_title">Очистить кэш</string>
+    <string name="pref_off_cache_clear_summary">Удалить все офлайн-данные и изображения</string>
+    <string name="notify_cache_cleared">Кэш очищен</string>
+    <string name="pref_installation_id_title">Идентификатор установки</string>
+    <string name="installation_id_copied">Идентификатор установки скопирован в буфер обмена</string>
+    <string name="notify_loaded_from_cache">Загружено из офлайн-кэша</string>
+
+    <string name="default_location_pantry_entry">Кладовая</string>
+    <string name="default_location_freezer_entry">Морозильник</string>
+    <string name="default_location_fridge_entry">Холодильник</string>
+
+    <string name="move_product_to_title">Переместить в «%s»</string>
+    <string name="product_moved_toast">«%1$s» перемещён в «%2$s»</string>
+    <string name="product_count_footer_simple">Продукты: %d</string>
+    <string name="product_count_footer">Продукты: %1$d Просрочено: %2$d Скоро истечёт: %3$d</string>
+
+    <string name="off_banner_text">Open Food Facts отключено.</string>
+    <string name="off_banner_button">Настройки</string>
+    <string name="exp_date_del_rescan">Удалить и повторно отсканировать срок годности</string>
+    <string name="add_product_scan">Сканировать</string>
+    <string name="add_product_image">Выбрать изображение</string>
+    <string name="pick_product_image_gallery">Выбрать из галереи</string>
+    <string name="take_product_photo">Сделать фото</string>
+    <string name="err_create_photo_file">Не удалось создать файл фотографии</string>
+    <string name="image_changed">Изображение обновлено</string>
+
+    <string name="action_export">Экспортировать данные</string>
+    <string name="action_import">Импортировать данные</string>
+    <string name="export_success">Данные экспортированы</string>
+    <string name="export_error">Ошибка при экспорте данных: %s</string>
+    <string name="import_success">Данные успешно импортированы. Перезапуск…</string>
+    <string name="import_error">Ошибка при импорте данных: %s</string>
+    <string name="import_confirm_title">Подтверждение импорта</string>
+    <string name="import_confirm_message">Эта операция перезапишет все текущие данные данными из выбранного файла. Продолжить?</string>
+    <string name="set_as_default">Сделать по умолчанию</string>
+
+    <!-- Tooltips -->
+    <string name="hint_add_product">Добавьте здесь свой первый продукт</string>
+    <string name="hint_consume_product">Отсканируйте продукт, чтобы отметить использование</string>
+    <string name="hint_manage_locations">Нажмите здесь, чтобы управлять местами хранения</string>
+    <string name="hint_manage_settings">Нажмите здесь, чтобы импортировать/экспортировать продукты или изменить настройки</string>
+
+    <!-- Consume Scanner -->
+    <string name="consume_product_not_found">Для этого штрихкода продукт не найден</string>
+    <string name="consume_product_confirm">Использовать 1 единицу «%1$s» (срок годности: %2$s)?</string>
+    <string name="consume_duplicate_title">Найдено несколько продуктов. Выберите, какой использовать:</string>
+    <string name="consume_success">Продукт успешно использован</string>
+    <string name="consume_scan_description">Отсканируйте продукт, чтобы отметить использование</string>
+    <string name="language_german">Немецкий</string>
+
+    <!-- Shopping List -->
+    <string name="shopping_list_title">Список покупок</string>
+    <string name="shopping_list_empty">Ваш список покупок пуст</string>
+    <string name="shopping_list_add">Добавить в список покупок</string>
+    <string name="shopping_list_remove">Убрать из списка покупок</string>
+    <string name="shopping_list_clear_checked">Очистить купленные позиции</string>
+    <string name="shopping_list_clear_confirm">Удалить все купленные позиции из списка?</string>
+    <string name="shopping_list_quantity">x%d</string>
+    <string name="action_share">Поделиться</string>
+    <string name="share_shopping_list_title">Мой список покупок</string>
+
+    <!-- Sync -->
+    <string name="pref_cat_sync_title">Синхронизация и общий доступ</string>
+    <string name="pref_sync_enabled_title">Включить облачную синхронизацию</string>
+    <string name="pref_sync_enabled_summary">Синхронизируйте кладовую между устройствами</string>
+    <string name="pref_sync_provider_title">Сервис синхронизации</string>
+    <string name="pref_sync_now_title">Синхронизировать сейчас</string>
+    <string name="pref_sync_status_title">Статус синхронизации</string>
+    <string name="sync_status_connected">Подключено как %s</string>
+    <string name="sync_status_disconnected">Отключено</string>
+    <string name="sync_last_time">Последняя синхронизация: %s</string>
+    <string name="share_pantry">Поделиться кладовой</string>
+    <string name="share_pantry_dialog_title">Поделиться кладовой</string>
+    <string name="provider_webdav">WebDAV</string>
+    <string name="provider_local_saf">Локальная общая папка (SAF)</string>
+    <string name="provider_gdrive">Google Диск</string>
+    <string name="sync_gdrive_config_title">Настройка Google Диска</string>
+    <string name="sync_gdrive_sign_in">Войти через Google</string>
+    <string name="sync_gdrive_sign_out">Выйти из Google Диска</string>
+    <string name="sync_gdrive_connected_as">Подключено как: %s</string>
+    <string name="sync_gdrive_not_connected">Нет подключения к Google Диску</string>
+    <string name="sync_gdrive_share_with_title">Поделиться через аккаунт Google</string>
+    <string name="sync_gdrive_share_with_desc">Введите Gmail-адрес получателя или выберите его из контактов, чтобы поделиться этой кладовой.</string>
+    <string name="sync_gdrive_email_hint">Адрес электронной почты Google</string>
+    <string name="sync_gdrive_pick_contact">Выбрать из контактов</string>
+    <string name="sync_gdrive_share_action">Поделиться и показать QR-код</string>
+    <string name="sync_gdrive_sharing_in_progress">Открываем доступ к папке на Google Диске…</string>
+    <string name="sync_gdrive_shared_with">Открыт доступ для: %s</string>
+    <string name="sync_gdrive_share_another">Поделиться с другим аккаунтом</string>
+    <string name="sync_gdrive_invalid_email">Введите корректный адрес Gmail</string>
+    <string name="sync_gdrive_no_email_in_contact">В выбранном контакте не найден адрес электронной почты</string>
+    <string name="sync_gdrive_contacts_not_available">Приложение «Контакты» недоступно</string>
+    <string name="preparing_sync_server">Подготовка удалённой синхронизации…</string>
+    <string name="sync_setup_error">Не удалось настроить общий доступ: %s</string>
+    <string name="sync_remote_delete_error">Ошибка удалённого удаления: %s. Локальное удаление будет продолжено.</string>
+    <string name="join_pantry">Присоединиться к кладовой</string>
+    <string name="pairing_code_hint">Введите код (например, AB-CDEF)</string>
+    <string name="sync_setup_title">Настройка синхронизации</string>
+    <string name="sync_webdav_url">URL WebDAV</string>
+    <string name="sync_webdav_user">Имя пользователя</string>
+    <string name="sync_webdav_pass">Пароль / токен приложения</string>
+    <string name="sync_webdav_path">Путь к удалённой папке</string>
+    <string name="sync_webdav_shared_mode">Общая папка (только пароль)</string>
+    <string name="sync_pairing_success">Кладовая успешно подключена!</string>
+    <string name="sync_pairing_error">Неверный код сопряжения или данные QR-кода</string>
+    <string name="action_manage_devices">Управление устройствами</string>
+    <string name="title_manage_devices">Зарегистрированные устройства</string>
+    <string name="no_devices_found">Устройства не найдены</string>
+    <string name="warn_mandatory_fields">Заполните все обязательные поля</string>
+    <string name="sync_setup_saved">Настройки успешно сохранены</string>
+    <string name="sync_device_delete_confirm">Вы уверены, что хотите удалить устройство «%s»? Оно не сможет синхронизироваться, пока не будет добавлено снова.</string>
+    <string name="sync_device_delete_success">Устройство успешно удалено</string>
+    <string name="sync_delete_device_err">Ошибка при удалении: %s</string>
+    <string name="sync_not_configured">Синхронизация не настроена</string>
+    <string name="sync_not_active_for_pantry">Синхронизация не активна для этой кладовой</string>
+    <string name="sync_preparing_server">Подготовка сервера…</string>
+    <string name="sync_pairing_expired">Срок действия QR-кода истёк (10 минут). Создайте новый.</string>
+    <string name="sync_owner_delete_warning">Вы удаляете владельца этого общего доступа. Это НАВСЕГДА удалит всю папку удалённой синхронизации и отключит все другие устройства. Продолжить?</string>
+    <string name="sync_pantry_deleted_success">Общая удалённая папка успешно удалена</string>
+
+    <!-- Dispensa Management -->
+    <string name="manage_dispense_title">Управление кладовыми</string>
+    <string name="add_dispensa">Добавить кладовую</string>
+    <string name="import_pantry">Импортировать из файла</string>
+    <string name="edit_dispensa">Изменить кладовую</string>
+    <string name="delete_dispensa_title">Удалить кладовую</string>
+    <string name="delete_dispensa_message">Вы уверены, что хотите удалить эту кладовую? Все связанные с ней продукты и места хранения будут потеряны.</string>
+    <string name="name_required">Укажите название</string>
+    <string name="cannot_delete_default_dispensa">Нельзя удалить кладовую по умолчанию</string>
+    <string name="dispensa_name">Название кладовой</string>
+    <string name="pantry_owner_format">Владелец: %s</string>
+
+    <!-- Shared Pantries & Provider Config -->
+    <string name="title_shared_dispense">Общие кладовые</string>
+    <string name="subtitle_shared_dispense">Управляйте кладовыми, синхронизируемыми через различные сервисы</string>
+    <string name="no_shared_dispense">Нет общих кладовых</string>
+    <string name="no_shared_dispense_desc">Вы ещё не поделились и не подключили ни одной кладовой.</string>
+    <string name="sync_local_saf_config_title">Настройка локальной папки (SAF)</string>
+    <string name="sync_local_saf_desc">Выберите папку на устройстве, SD-карте или в сетевой папке для хранения и синхронизации кладовых.</string>
+    <string name="sync_local_saf_select_folder">Выбрать папку</string>
+    <string name="sync_local_saf_selected_folder">Выбранная папка: %s</string>
+    <string name="sync_local_saf_no_folder">Папка не выбрана</string>
+    <string name="sync_local_saf_test_permissions">Проверить разрешения</string>
+    <string name="sync_local_saf_clear_folder">Очистить папку</string>
+    <string name="sync_local_saf_permission_ok">Разрешения на чтение и запись успешно проверены</string>
+    <string name="sync_local_saf_permission_err">Ошибка разрешений: %s</string>
+    <string name="action_configure_provider">Настроить сервисы</string>
+    <string name="action_stop_sharing">Прекратить общий доступ</string>
+    <string name="stop_sharing_confirm_title">Прекратить общий доступ?</string>
+    <string name="stop_sharing_confirm_message">Вы уверены, что хотите прекратить синхронизацию «%1$s» с %2$s?</string>
+    <string name="provider_not_configured_prompt">Сервис «%s» ещё не настроен. Настроить его сейчас?</string>
+    <string name="pref_shared_pantries_title">Общие кладовые</string>
+    <string name="pref_shared_pantries_summary">Управление синхронизируемыми кладовыми</string>
+    <string name="pref_providers_title">Сервисы синхронизации</string>
+    <string name="pref_providers_summary">Настроить сервисы</string>
+    <string name="action_change_provider">Сменить сервис</string>
+    <string name="show_pairing_qr">Показать код сопряжения / QR-код</string>
+    <string name="pantry_status_owner">Владелец: вы</string>
+    <string name="pantry_status_guest">Открыл доступ: %s</string>
+    <string name="not_configured_badge">(Не настроено)</string>
+
+    <!-- Modulo 5 -->
+    <string name="consume_dialog_title">Использовать продукт</string>
+    <string name="consume_whole_unit">Использовать 1 полную единицу (осталось %d)</string>
+    <string name="consume_percentage_label">Процент остатка упаковки</string>
+    <string name="consume_remaining_format">Осталось %d%%</string>
+    <string name="consume_split_info">1 единица будет открыта на %1$d%%. Остальные %2$d останутся запечатанными (100%%).</string>
+    <string name="consume_confirm_button">Подтвердить использование</string>
+    <string name="product_almost_finished_snackbar">«%s» почти закончился! Добавить в список покупок?</string>
+    <string name="action_add_to_cart">Добавить</string>
+    <string name="opened_and_split_success">1 единица открыта на %1$d%%. Осталось %2$d запечатанных.</string>
+    <string name="quantity_label_with_percentage">Количество: %1$d (%2$d%%)</string>
+
+    <string name="language_greek">Греческий</string>
+    <string name="language_portuguese_br">Португальский (Бразилия)</string>
+    
+</resources>
