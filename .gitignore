@@ -52,3 +52,4 @@ fastlane/README.md
 
 # Local integration test credentials (never commit)
 webdav-integration.properties
+/.firebase/hosting.ZG9jcw.cache
