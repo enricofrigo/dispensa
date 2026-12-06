@@ -1,0 +1,2 @@
+• Adicionado suporte completo ao idioma russo, agora disponível nas configurações do app
+• Melhorias internas de estabilidade, confiabilidade e qualidade do código

@@ -1,0 +1,2 @@
+• Added full Russian language support, now available in the app language selector
+• Internal stability, reliability, and code quality improvements

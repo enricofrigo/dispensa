@@ -1,0 +1,2 @@
+• Vollständige Unterstützung für die russische Sprache hinzugefügt, jetzt in den Einstellungen wählbar
+• Interne Verbesserungen bei Stabilität, Zuverlässigkeit und Codequalität
