@@ -1,0 +1,39 @@
+Mantenha sempre o controle do que você tem na cozinha, reduza o desperdício de alimentos e economize tempo no supermercado com o Dispensa!
+
+O Dispensa é o assistente gratuito, sem anúncios e de código aberto criado para organizar sua geladeira, freezer e despensa em segundos — sozinho ou sincronizado com toda a família.
+
+🚀 ADICIONE PRODUTOS EM SEGUNDOS
+• Leitor de Código de Barras: escaneie qualquer código de barras para buscar automaticamente o nome e a foto do produto via Open Food Facts.
+• Leitura OCR de Validade: escaneie a data de validade diretamente da embalagem com a câmera em vez de digitar manualmente.
+• Consumo Rápido: use o leitor dedicado para diminuir rapidamente as quantidades conforme consome os produtos.
+
+🔔 NUNCA MAIS DESPERDICE ALIMENTOS
+• Lembretes Inteligentes: receba notificações antes que seus alimentos vençam.
+• Controle de Embalagem Aberta: defina os dias de validade após abrir (ex.: leite para consumir em até 3 dias) e deixe o app recalcular a validade automaticamente.
+• Status Visual Claro: cartões com cores intuitivas facilitam identificar itens frescos, prestes a vencer (amarelo) ou vencidos (vermelho).
+
+🗄️ ORGANIZAÇÃO SOB MEDIDA
+• Locais Personalizáveis: organize alimentos entre Despensa, Geladeira, Freezer, Adega ou crie seus próprios espaços.
+• Categorias e Tags: rotule seus itens (ex.: Laticínios, Orgânico, Sem Glúten) e filtre ou pesquise em um instante.
+
+🛒 LISTA DE COMPRAS INTEGRADA
+• Acabou um ingrediente? Mova-o para a lista de compras com um único toque.
+• Marque os itens enquanto faz compras e compartilhe sua lista com quem quiser.
+
+🔄 SINCRONIZAÇÃO EM FAMÍLIA (SEM SERVIDORES PROPRIETÁRIOS)
+Compartilhe uma ou várias despensas entre dispositivos mantendo total controle sobre onde seus dados ficam:
+• Google Drive
+• Servidores WebDAV (Nextcloud, ownCloud, etc.)
+• Pasta Local / Syncthing (SAF)
+Convide familiares em segundos simplesmente escaneando um QR Code criptografado!
+
+🔒 PRIVACIDADE EM PRIMEIRO LUGAR & 100% GRATUITO
+• Funciona totalmente offline: seus dados ficam no seu dispositivo.
+• Sem conta obrigatória, sem rastreamento, sem anúncios e sem assinaturas.
+• Backups completos: exporte e restaure seu banco de dados quando quiser.
+• Idiomas suportados: Português (Brasil), Inglês, Italiano, Alemão, Grego e Russo.
+
+🤝 CÓDIGO ABERTO & SUPORTE
+O Dispensa é um projeto open-source em constante evolução!
+Encontrou um bug, tem uma sugestão ou quer contribuir?
+Relate no GitHub: github.com/enricofrigo/dispensa/issues

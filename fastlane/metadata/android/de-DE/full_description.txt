@@ -1,0 +1,39 @@
+Behalte immer den Überblick über deine Vorräte, reduziere Lebensmittelverschwendung und spare Zeit beim Einkaufen mit Dispensa!
+
+Dispensa ist der kostenlose, werbefreie Open-Source-Assistent, mit dem du Kühlschrank, Gefrierfach und Vorratskammer in Sekunden organisierst — allein oder synchronisiert mit der ganzen Familie.
+
+🚀 PRODUKTE IN SEKUNDEN HINZUFÜGEN
+• Barcode-Scanner: Scanne Barcodes, um Produktnamen und Fotos automatisch über Open Food Facts abzurufen.
+• MHD-OCR-Scanner: Scanne das Mindesthaltbarkeitsdatum direkt von der Verpackung mit der Kamera, statt es abzutippen.
+• Schnellverbrauch-Scanner: Reduziere Mengen blitzschnell, sobald du ein Produkt aufgebraucht hast.
+
+🔔 NIE WIEDER ABGELAUFENE LEBENSMITTEL
+• Intelligente Erinnerungen: Erhalte Benachrichtigungen, bevor Lebensmittel ablaufen.
+• Geöffnete Verpackungen: Lege die Haltbarkeit nach dem Öffnen fest (z. B. Milch innerhalb von 3 Tagen verbrauchen) und lass das Ablaufdatum automatisch neu berechnen.
+• Klare Übersicht: Farbcodierte Karten zeigen auf einen Blick frische, bald ablaufende (gelb) und abgelaufene (rot) Artikel.
+
+🗄️ MASSGESCHNEIDERTE ORGANISATION
+• Anpassbare Lagerorte: Sortiere Vorräte nach Vorratskammer, Kühlschrank, Gefrierfach, Keller oder eigenen Orten.
+• Kategorien & Tags: Kennzeichne Produkte (z. B. Milchprodukte, Bio, Glutenfrei) und finde sie sofort per Suche oder Filter.
+
+🛒 INTEGRIERTE EINKAUFSLISTE
+• Etwas ist leer? Verschiebe es mit einem Tipp auf deine Einkaufsliste.
+• Hake Artikel beim Einkaufen ab und teile deine Liste mit anderen.
+
+🔄 FAMILIEN-SYNC (OHNE PROPRIETÄRE SERVER)
+Teile eine oder mehrere Vorratskammern geräteübergreifend und behalte die volle Kontrolle über deine Daten:
+• Google Drive
+• WebDAV-Server (Nextcloud, ownCloud usw.)
+• Lokaler Ordner / Syncthing (SAF)
+Lade Familienmitglieder in Sekunden per verschlüsseltem QR-Code ein!
+
+🔒 PRIVATSPHÄRE ZUERST & 100 % KOSTENLOS
+• Funktioniert komplett offline: Deine Daten bleiben auf deinem Gerät.
+• Kein Konto nötig, kein Tracking, keine Werbung und keine Abos.
+• Vollständige Backups: Exportiere und importiere deine Datenbank jederzeit.
+• Unterstützte Sprachen: Deutsch, Englisch, Italienisch, Griechisch, Brasilianisches Portugiesisch und Russisch.
+
+🤝 OPEN SOURCE & SUPPORT
+Dispensa ist ein aktives Open-Source-Projekt!
+Fehler gefunden, Funktionswunsch oder Lust mitzuhelfen?
+Melde dich auf GitHub: github.com/enricofrigo/dispensa/issues

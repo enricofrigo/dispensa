@@ -31,7 +31,7 @@ Invita i tuoi familiari in un attimo facendo semplicemente inquadrare un QR Code
 • Funziona completamente offline: i tuoi dati restano sul tuo dispositivo.
 • Nessun account obbligatorio, nessun tracciamento, nessuna pubblicità e nessun abbonamento.
 • Backup completi: esporta e importa il tuo database quando vuoi.
-• Lingue supportate: Italiano, Inglese e Tedesco.
+• Lingue supportate: Italiano, Inglese, Tedesco, Greco, Portoghese Brasiliano e Russo.
 
 🤝 OPEN SOURCE & SUPPORTO
 Dispensa è un progetto open-source in continua evoluzione!

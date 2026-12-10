@@ -31,7 +31,7 @@ Invite family members in seconds simply by scanning an encrypted QR Code!
 • Works completely offline: your data stays on your device.
 • No mandatory accounts, no tracking, no ads, and no subscriptions.
 • Full Backups: export and restore your database whenever you want.
-• Supported languages: English, Italian, and German.
+• Supported languages: English, Italian, German, Greek, Brazilian Portuguese, and Russian.
 
 🤝 OPEN SOURCE & SUPPORT
 Dispensa is an evolving open-source project!
