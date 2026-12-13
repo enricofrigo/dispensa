@@ -795,7 +795,8 @@ public class AddProductActivity extends AppCompatActivity {
                 currentImageUrlFromApi = productBeingEdited.product.getImageUrl();
                 currentProductNameFromApi = productBeingEdited.product.getProductName();
 
-                if (productBeingEdited.product.getExpiryDate() != 0) {
+                if (productBeingEdited.product.getExpiryDate() != null
+                        && productBeingEdited.product.getExpiryDate() != 0) {
                     calendar.setTimeInMillis(productBeingEdited.product.getExpiryDate());
                     updateLabel();
                 }
@@ -915,6 +916,13 @@ public class AddProductActivity extends AppCompatActivity {
     private void fetchProductDetailsFromApi(String barcode) {
         if (barcode == null || barcode.trim().isEmpty()) {
             Toast.makeText(this, getString(R.string.err_barcode), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator.isSynthetic(barcode)) {
+            Log.d("OpenFoodFacts", "Skipping Open Food Facts lookup for synthetic barcode: " + barcode);
+            return;
+        }
+        if (!OpenFoodFactsRetrofitClient.canFetchFromApi(this, barcode)) {
             return;
         }
 

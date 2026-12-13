@@ -341,4 +341,19 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="action_add_to_cart">Aggiungi</string>
     <string name="opened_and_split_success">1 confezione aperta al %1$d%%. %2$d rimaste chiuse.</string>
     <string name="quantity_label_with_percentage">Quantità: %1$d (%2$d%%)</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Aggiungi prodotto</string>
+    <string name="shortcut_scan_in_long">Aggiungi prodotto</string>
+    <string name="shortcut_scan_out_short">Togli prodotto</string>
+    <string name="shortcut_scan_out_long">Togli prodotto</string>
+    <string name="shortcut_shopping_short">Lista della spesa</string>
+    <string name="shortcut_shopping_long">Mostra lista della spesa</string>
+    <string name="deeplink_shopping_added">Aggiunto \"%s\" alla lista della spesa</string>
+    <string name="deeplink_consume_not_found">Nessun prodotto trovato per \"%s\"</string>
+    <string name="deeplink_disambiguation_title">Quale prodotto vuoi scaricare?</string>
+    <string name="deeplink_disambiguation_subtitle">Più prodotti corrispondono a \"%s\". Tocca quello da scaricare:</string>
+    <string name="deeplink_manual_added">Aggiunto \"%1$s\" in %2$s</string>
+    <string name="deeplink_manual_added_invalid_expiry">Aggiunto \"%1$s\" in %2$s (scadenza non valida ignorata)</string>
+    <string name="deeplink_invalid_parameters">Parametri del collegamento non validi</string>
 </resources>

@@ -17,6 +17,8 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
+
 import java.util.List;
 
 import eu.frigo.dispensa.R;
@@ -28,10 +30,15 @@ import eu.frigo.dispensa.viewmodel.ShoppingListViewModel;
 public class ShoppingListActivity extends AppCompatActivity
         implements ShoppingListAdapter.OnShoppingItemInteractionListener {
 
+    public static final String EXTRA_ADDED_ITEM_NAME = "EXTRA_ADDED_ITEM_NAME";
+    public static final String EXTRA_ADDED_ITEM_QTY = "EXTRA_ADDED_ITEM_QTY";
+
     private ShoppingListViewModel shoppingListViewModel;
     private ShoppingListAdapter adapter;
     private TextView textViewEmpty;
     private List<ShoppingItem> currentItems;
+    private View coordinatorLayout;
+    private View cardInput;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -43,6 +50,8 @@ public class ShoppingListActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         LocaleHelper.applyLocaleOnCreate(this);
         setContentView(R.layout.activity_shopping_list);
+        coordinatorLayout = findViewById(R.id.shopping_list_coordinator);
+        cardInput = findViewById(R.id.cardInput);
 
         Toolbar toolbar = findViewById(R.id.toolbar_shopping_list);
         toolbar.setTitle(R.string.shopping_list_title);
@@ -95,6 +104,43 @@ public class ShoppingListActivity extends AppCompatActivity
             editTextQuantity.setText("1");
             editTextName.requestFocus();
         });
+
+        if (savedInstanceState == null) {
+            handleDeepLinkAddedItemFeedback(getIntent());
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleDeepLinkAddedItemFeedback(intent);
+    }
+
+    private void handleDeepLinkAddedItemFeedback(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_ADDED_ITEM_NAME)) {
+            return;
+        }
+        String addedName = intent.getStringExtra(EXTRA_ADDED_ITEM_NAME);
+        intent.removeExtra(EXTRA_ADDED_ITEM_NAME);
+        intent.removeExtra(EXTRA_ADDED_ITEM_QTY);
+        if (addedName == null || addedName.trim().isEmpty()) {
+            return;
+        }
+        View anchorRoot = coordinatorLayout != null ? coordinatorLayout : findViewById(android.R.id.content);
+        if (anchorRoot != null) {
+            Snackbar snackbar = Snackbar.make(
+                    anchorRoot,
+                    getString(R.string.deeplink_shopping_added, addedName),
+                    Snackbar.LENGTH_LONG
+            );
+            if (cardInput != null) {
+                snackbar.setAnchorView(cardInput);
+            }
+            snackbar.setAction(getString(R.string.cancel).toUpperCase(),
+                    v -> shoppingListViewModel.removeItem(addedName));
+            snackbar.show();
+        }
     }
 
     @Override

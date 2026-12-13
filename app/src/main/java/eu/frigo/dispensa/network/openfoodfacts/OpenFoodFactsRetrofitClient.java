@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheManager;
+import eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator;
 import eu.frigo.dispensa.ui.SettingsFragment;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -57,6 +58,20 @@ public class OpenFoodFactsRetrofitClient {
         }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getBoolean(SettingsFragment.KEY_PREF_ENABLE_OFF_API, true);
+    }
+
+    /**
+     * Centralized guard preventing synthetic/local barcodes (e.g. {@code LOCAL_*})
+     * or blank barcodes from ever triggering an Open Food Facts API or cache lookup.
+     */
+    public static boolean canFetchFromApi(Context context, String barcode) {
+        if (barcode == null || barcode.trim().isEmpty()) {
+            return false;
+        }
+        if (SyntheticBarcodeGenerator.isSynthetic(barcode)) {
+            return false;
+        }
+        return isOpenFoodFactsApiEnabled(context);
     }
 
     public static OpenFoodFactsApiService getApiService(Context context) {

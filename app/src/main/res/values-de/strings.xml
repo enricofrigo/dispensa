@@ -337,4 +337,19 @@
     <string name="action_add_to_cart">Hinzufügen</string>
     <string name="opened_and_split_success">1 Einheit zu %1$d%% geöffnet. %2$d verbleiben verschlossen.</string>
     <string name="quantity_label_with_percentage">Menge: %1$d (%2$d%%)</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Produkt hinzufügen</string>
+    <string name="shortcut_scan_in_long">Produkt hinzufügen</string>
+    <string name="shortcut_scan_out_short">Produkt entfernen</string>
+    <string name="shortcut_scan_out_long">Produkt entfernen</string>
+    <string name="shortcut_shopping_short">Einkaufsliste</string>
+    <string name="shortcut_shopping_long">Einkaufsliste anzeigen</string>
+    <string name="deeplink_shopping_added">\"%s\" zur Einkaufsliste hinzugefügt</string>
+    <string name="deeplink_consume_not_found">Kein Produkt gefunden für \"%s\"</string>
+    <string name="deeplink_disambiguation_title">Welches Produkt wurde verbraucht?</string>
+    <string name="deeplink_disambiguation_subtitle">Mehrere Produkte passen zu \"%s\". Zum Verbrauchen antippen:</string>
+    <string name="deeplink_manual_added">\"%1$s\" zu %2$s hinzugefügt</string>
+    <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" zu %2$s hinzugefügt (ungültiges Ablaufdatum ignoriert)</string>
+    <string name="deeplink_invalid_parameters">Ungültige Link-Parameter</string>
 </resources>

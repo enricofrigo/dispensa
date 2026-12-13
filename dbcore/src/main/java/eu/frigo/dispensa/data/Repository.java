@@ -737,4 +737,119 @@ public class Repository {
             });
         });
     }
+
+    // ---- Deep Link & Voice Assistant Helpers ----
+
+    public static class ManualInsertResult {
+        public final Product savedProduct;
+        public final Product previousProduct;
+        public final boolean wasIncremented;
+        public final String resolvedLocationKey;
+
+        public ManualInsertResult(Product savedProduct, Product previousProduct, boolean wasIncremented, String resolvedLocationKey) {
+            this.savedProduct = savedProduct;
+            this.previousProduct = previousProduct;
+            this.wasIncremented = wasIncremented;
+            this.resolvedLocationKey = resolvedLocationKey;
+        }
+    }
+
+    /**
+     * Searches active products ({@code quantity > 0}) in the current pantry matching {@code rawQuery}
+     * using accent- and case-insensitive normalization. Results are ordered by relevance
+     * (exact match → startsWith → contains) and then by earliest expiry date.
+     */
+    public void findActiveProductsByQueryAsync(String rawQuery, java.util.function.Consumer<List<Product>> callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            String normalizedQuery = eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator.normalizeName(rawQuery);
+            List<Product> results = new ArrayList<>();
+            if (!normalizedQuery.isEmpty()) {
+                int dispensaId = resolveEffectiveDispensaId();
+                List<Product> activeProducts = productDao.getActiveProductsByDispensaSync(dispensaId);
+                List<Product> exactMatches = new ArrayList<>();
+                List<Product> prefixMatches = new ArrayList<>();
+                List<Product> containsMatches = new ArrayList<>();
+                if (activeProducts != null) {
+                    for (Product p : activeProducts) {
+                        String normalizedProduct = eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator.normalizeName(p.getProductName());
+                        if (normalizedProduct.isEmpty()) {
+                            continue;
+                        }
+                        if (normalizedProduct.equals(normalizedQuery)) {
+                            exactMatches.add(p);
+                        } else if (normalizedProduct.startsWith(normalizedQuery)) {
+                            prefixMatches.add(p);
+                        } else if (normalizedProduct.contains(normalizedQuery)) {
+                            containsMatches.add(p);
+                        }
+                    }
+                }
+                results.addAll(exactMatches);
+                results.addAll(prefixMatches);
+                results.addAll(containsMatches);
+            }
+            if (callback != null) {
+                callback.accept(results);
+            }
+        });
+    }
+
+    /**
+     * Resolves the target storage location for the current pantry, then either increments an
+     * existing identical lot ({@code barcode + expiryDate + storageLocation}) or inserts a new
+     * manual product, recording the corresponding {@code UPSERT_PRODUCT} sync outbox event.
+     */
+    public void insertOrIncrementManualProductAsync(
+            String productName,
+            String syntheticBarcode,
+            Long expiryDate,
+            int quantity,
+            java.util.function.Function<List<StorageLocation>, String> locationKeyResolver,
+            java.util.function.Consumer<ManualInsertResult> callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            final ManualInsertResult[] holder = new ManualInsertResult[1];
+            db.runInTransaction(() -> {
+                int dispensaId = resolveEffectiveDispensaId();
+                List<StorageLocation> locations = storageLocationDao.getAllLocationsSortedSync(dispensaId);
+                String resolvedLocationKey = locationKeyResolver != null ? locationKeyResolver.apply(locations) : null;
+                if (resolvedLocationKey == null || resolvedLocationKey.trim().isEmpty()) {
+                    StorageLocation def = storageLocationDao.getDefaultLocationSync(dispensaId);
+                    resolvedLocationKey = def != null ? def.getInternalKey() : PredefinedData.LOCATION_PANTRY;
+                }
+
+                int safeQuantity = Math.max(1, quantity);
+                Long normalizedExpiry = expiryDate != null ? expiryDate : 0L;
+                long now = System.currentTimeMillis();
+                Product existing = productDao.getProductByLotKeySync(syntheticBarcode, normalizedExpiry, resolvedLocationKey, dispensaId);
+                if (existing != null) {
+                    Product beforeSnapshot = existing.copyWithNewQuantity(existing.getQuantity());
+                    existing.setQuantity(existing.getQuantity() + safeQuantity);
+                    existing.lastModified = now;
+                    productDao.update(existing);
+                    recordSyncEvent("UPSERT_PRODUCT", existing);
+                    holder[0] = new ManualInsertResult(existing, beforeSnapshot, true, resolvedLocationKey);
+                } else {
+                    Product newProduct = new Product(
+                            syntheticBarcode,
+                            safeQuantity,
+                            normalizedExpiry,
+                            productName,
+                            null,
+                            resolvedLocationKey,
+                            0L,
+                            -1
+                    );
+                    newProduct.dispensaId = dispensaId;
+                    newProduct.lastModified = now;
+                    long insertedId = productDao.insert(newProduct);
+                    newProduct.setId((int) insertedId);
+                    recordSyncEvent("UPSERT_PRODUCT", newProduct);
+                    holder[0] = new ManualInsertResult(newProduct, null, false, resolvedLocationKey);
+                }
+            });
+            if (callback != null) {
+                callback.accept(holder[0]);
+            }
+        });
+    }
 }

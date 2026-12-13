@@ -345,4 +345,19 @@
     <string name="opened_and_split_success">1 unidade aberta com %1$d%%. %2$d lacradas restantes.</string>
     <string name="quantity_label_with_percentage">Quantidade: %1$d (%2$d%%)</string>
     <string name="language_russian">Russo</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Adicionar produto</string>
+    <string name="shortcut_scan_in_long">Adicionar produto</string>
+    <string name="shortcut_scan_out_short">Remover produto</string>
+    <string name="shortcut_scan_out_long">Remover produto</string>
+    <string name="shortcut_shopping_short">Lista de compras</string>
+    <string name="shortcut_shopping_long">Mostrar lista de compras</string>
+    <string name="deeplink_shopping_added">\"%s\" adicionado à lista de compras</string>
+    <string name="deeplink_consume_not_found">Nenhum produto encontrado para \"%s\"</string>
+    <string name="deeplink_disambiguation_title">Qual produto você consumiu?</string>
+    <string name="deeplink_disambiguation_subtitle">Vários produtos correspondem a \"%s\". Toque em um para consumir:</string>
+    <string name="deeplink_manual_added">\"%1$s\" adicionado em %2$s</string>
+    <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" adicionado em %2$s (validade inválida ignorada)</string>
+    <string name="deeplink_invalid_parameters">Parâmetros de link inválidos</string>
 </resources>

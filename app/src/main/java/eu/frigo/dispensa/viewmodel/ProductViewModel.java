@@ -62,4 +62,25 @@ public class ProductViewModel extends AndroidViewModel {
             }
         });
     }
+
+    public void findActiveProductsByQueryAsync(String query, java.util.function.Consumer<List<Product>> callback) {
+        repository.findActiveProductsByQueryAsync(query, callback);
+    }
+
+    public void insertOrIncrementManualProductAsync(
+            String productName,
+            String syntheticBarcode,
+            Long expiryDate,
+            int quantity,
+            java.util.function.Function<List<eu.frigo.dispensa.data.storage.StorageLocation>, String> locationKeyResolver,
+            java.util.function.Consumer<Repository.ManualInsertResult> callback) {
+        repository.insertOrIncrementManualProductAsync(
+                productName,
+                syntheticBarcode,
+                expiryDate,
+                quantity,
+                locationKeyResolver,
+                callback
+        );
+    }
 }
