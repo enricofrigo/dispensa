@@ -1,0 +1,2 @@
+• Sincronização e compartilhamento com o Google Drive aprimorados.
+• Correções de erros e melhorias gerais de estabilidade.

@@ -1,0 +1,2 @@
+• Migliorata la sincronizzazione e la condivisione con Google Drive.
+• Correzioni di bug e miglioramenti generali di stabilità.
