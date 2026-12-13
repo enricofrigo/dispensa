@@ -344,8 +344,22 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
                     .setPositiveButton(R.string.delete, (dialog, which) -> {
                         if (isSynced) {
                             removePantryFromSync(dispensa.id, prefs, syncedIds);
+                            PantrySharingService.getInstance().removeCurrentDeviceFromRemote(this, dispensa)
+                                    .subscribeOn(Schedulers.io())
+                                    .observeOn(AndroidSchedulers.mainThread())
+                                    .subscribe(
+                                            () -> {
+                                                dispensaViewModel.delete(dispensa);
+                                                SyncManager.getInstance().reloadProvider(this).subscribe(p -> {}, err -> {});
+                                            },
+                                            err -> {
+                                                dispensaViewModel.delete(dispensa);
+                                                SyncManager.getInstance().reloadProvider(this).subscribe(p -> {}, err2 -> {});
+                                            }
+                                    );
+                        } else {
+                            dispensaViewModel.delete(dispensa);
                         }
-                        dispensaViewModel.delete(dispensa);
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();
@@ -366,12 +380,14 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
                 .subscribe(() -> {
                     progressDialog.dismiss();
                     dispensaViewModel.delete(dispensa);
+                    SyncManager.getInstance().reloadProvider(this).subscribe(p -> {}, err -> {});
                     Toast.makeText(this, R.string.sync_pantry_deleted_success, Toast.LENGTH_SHORT).show();
                 }, throwable -> {
                     progressDialog.dismiss();
                     Log.e("DispensaManager", "Remote delete failed", throwable);
                     Toast.makeText(this, getString(R.string.sync_remote_delete_error, throwable.getMessage()), Toast.LENGTH_LONG).show();
                     dispensaViewModel.delete(dispensa);
+                    SyncManager.getInstance().reloadProvider(this).subscribe(p -> {}, err -> {});
                 });
     }
 

@@ -52,7 +52,10 @@ public class GDriveSyncProviderLoader implements SyncProviderLoader {
 
                             if (config != null && "gdrive".equals(config.providerId)) {
                                 Dispensa disp = db.dispensaDao().getDispensaByIdSync(id);
-                                String remoteId = (disp != null && disp.remoteId != null && !disp.remoteId.trim().isEmpty())
+                                if (disp == null) {
+                                    continue;
+                                }
+                                String remoteId = (disp.remoteId != null && !disp.remoteId.trim().isEmpty())
                                         ? disp.remoteId.trim()
                                         : (config.remotePantryId != null ? config.remotePantryId : String.valueOf(id));
                                 String rootFolderId = (config.url != null && !config.url.isEmpty()) ? config.url : "root";

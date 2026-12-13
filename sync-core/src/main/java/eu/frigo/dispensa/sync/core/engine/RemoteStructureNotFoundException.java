@@ -17,4 +17,15 @@ public class RemoteStructureNotFoundException extends IOException {
     public String getMissingPath() {
         return missingPath;
     }
+
+    public static boolean isOrCausedBy(Throwable t) {
+        Throwable curr = t;
+        while (curr != null) {
+            if (curr instanceof RemoteStructureNotFoundException) {
+                return true;
+            }
+            curr = curr.getCause();
+        }
+        return false;
+    }
 }

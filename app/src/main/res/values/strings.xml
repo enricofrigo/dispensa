@@ -286,6 +286,14 @@
     <string name="sync_not_active_for_pantry">Sync is not active for this pantry</string>
     <string name="sync_preparing_server">Preparing server…</string>
     <string name="sync_pairing_expired">The QR code has expired (10-minute validity). Please generate a new one.</string>
+    <string name="sync_join_device_already_registered">This device is already registered in this pantry.</string>
+    <string name="sync_join_folder_inaccessible">Cannot access the shared folder. Check that the correct account is connected or ask the owner to share again.</string>
+    <string name="sync_join_manifest_not_found">Remote pantry configuration not found. Ask the owner to generate a new share link.</string>
+    <string name="sync_join_version_mismatch">Version Mismatch: The remote pantry is not compatible with this app version.</string>
+    <string name="sync_gdrive_signin_cancelled">Google Sign-In cancelled.</string>
+    <string name="sync_gdrive_wrong_account_title">Different Google Account</string>
+    <string name="sync_gdrive_wrong_account_message">This pantry was shared with %1$s, but you are signed in as %2$s. Do you want to switch Google account?</string>
+    <string name="sync_gdrive_switch_account">Switch account</string>
     <string name="sync_owner_delete_warning">You are deleting the owner of this share. This will PERMANENTLY DELETE the entire remote sync folder and disconnect all other devices. Do you want to continue?</string>
     <string name="sync_pantry_deleted_success">Remote sharing folder deleted successfully</string>
 

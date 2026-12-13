@@ -286,6 +286,14 @@
     <string name="sync_not_active_for_pantry">Синхронизация не активна для этой кладовой</string>
     <string name="sync_preparing_server">Подготовка сервера…</string>
     <string name="sync_pairing_expired">Срок действия QR-кода истёк (10 минут). Создайте новый.</string>
+    <string name="sync_join_device_already_registered">Это устройство уже зарегистрировано в этой кладовой.</string>
+    <string name="sync_join_folder_inaccessible">Не удалось получить доступ к общей папке. Проверьте, подключён ли нужный аккаунт, или попросите владельца поделиться снова.</string>
+    <string name="sync_join_manifest_not_found">Удалённая конфигурация кладовой не найдена. Попросите владельца создать новое приглашение.</string>
+    <string name="sync_join_version_mismatch">Несовместимость версий: удалённая кладовая несовместима с этой версией приложения.</string>
+    <string name="sync_gdrive_signin_cancelled">Вход в Google отменён.</string>
+    <string name="sync_gdrive_wrong_account_title">Другой аккаунт Google</string>
+    <string name="sync_gdrive_wrong_account_message">Этой кладовой поделились с %1$s, но вы вошли как %2$s. Хотите сменить аккаунт Google?</string>
+    <string name="sync_gdrive_switch_account">Сменить аккаунт</string>
     <string name="sync_owner_delete_warning">Вы удаляете владельца этого общего доступа. Это НАВСЕГДА удалит всю папку удалённой синхронизации и отключит все другие устройства. Продолжить?</string>
     <string name="sync_pantry_deleted_success">Общая удалённая папка успешно удалена</string>
 

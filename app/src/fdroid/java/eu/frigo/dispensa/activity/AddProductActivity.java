@@ -1287,6 +1287,14 @@ public class AddProductActivity extends AppCompatActivity {
         List<String> tagsToSave = new ArrayList<>(currentProductTagsSet);
         if (isEditMode) {
             product.setId(currentProductId);
+            if (productBeingEdited != null && productBeingEdited.product != null) {
+                if (productBeingEdited.product.syncUuid != null && !productBeingEdited.product.syncUuid.trim().isEmpty()) {
+                    product.syncUuid = productBeingEdited.product.syncUuid;
+                }
+                if (productBeingEdited.product.dispensaId > 0) {
+                    product.dispensaId = productBeingEdited.product.dispensaId;
+                }
+            }
             addProductViewModel.update(product, tagsToSave);
         } else {
             addProductViewModel.insert(product, tagsToSave);

@@ -173,7 +173,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
             DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
             float dpWidth = displayMetrics.widthPixels / displayMetrics.density;
             int desiredColumnWidthDp = 180;
-            int spanCount = Math.max(1, (int) (dpWidth / desiredColumnWidthDp));
+            int spanCount = Math.max(2, (int) (dpWidth / desiredColumnWidthDp));
             recyclerView.setLayoutManager(new GridLayoutManager(getContext(), spanCount));
         } else {
             recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));

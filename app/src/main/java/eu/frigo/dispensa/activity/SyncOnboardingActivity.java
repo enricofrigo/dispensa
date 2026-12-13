@@ -37,6 +37,7 @@ import eu.frigo.dispensa.sync.core.model.PantryManifest;
 import eu.frigo.dispensa.sync.core.pairing.OnboardingCoordinator;
 import eu.frigo.dispensa.sync.core.pairing.PairingPayload;
 import eu.frigo.dispensa.sync.core.pairing.PairingPayloadCodecImpl;
+import eu.frigo.dispensa.sync.core.pairing.RemoteManifestValidator;
 import eu.frigo.dispensa.sync.core.store.SharedFolderStore;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStoreImpl;
 import eu.frigo.dispensa.sync.sharing.PantrySharingService;
@@ -54,6 +55,8 @@ public class SyncOnboardingActivity extends AppCompatActivity {
     public static final String MODE_SHARE = "share";
     public static final String MODE_JOIN = "join";
     public static final String VERSION_MISMATCH = "VERSION_MISMATCH";
+    public static final String FOLDER_INACCESSIBLE = "FOLDER_INACCESSIBLE";
+    public static final String MANIFEST_NOT_FOUND = "MANIFEST_NOT_FOUND";
     public static final String DEVICE_ALREADY_REGISTERED = "DEVICE_ALREADY_REGISTERED";
     public static final String PAIRING_EXPIRED = "PAIRING_EXPIRED";
 
@@ -294,6 +297,14 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                     Toast.makeText(this, R.string.sync_pairing_error, Toast.LENGTH_SHORT).show();
                     return;
                 }
+                if (etPin != null) {
+                    etPin.clearFocus();
+                    android.view.inputmethod.InputMethodManager imm =
+                            (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(etPin.getWindowToken(), 0);
+                    }
+                }
                 processScannedData(enteredPin);
             });
         }
@@ -317,15 +328,21 @@ public class SyncOnboardingActivity extends AppCompatActivity {
 
                 String providerId = payload.providerId != null ? payload.providerId : payload.data.get("providerId");
                 if ("webdav".equals(providerId)) {
-                    return checkVersionCompatibility(payload)
-                            .flatMap(compatible -> {
-                                if (!compatible) {
+                    return validateWebDavManifest(payload)
+                            .flatMap(result -> {
+                                if (result.status == RemoteManifestValidator.Status.FOLDER_INACCESSIBLE_OR_DELETED) {
+                                    return Single.error(new IllegalStateException(FOLDER_INACCESSIBLE));
+                                }
+                                if (result.status == RemoteManifestValidator.Status.MANIFEST_NOT_FOUND) {
+                                    return Single.error(new IllegalStateException(MANIFEST_NOT_FOUND));
+                                }
+                                if (result.status == RemoteManifestValidator.Status.VERSION_MISMATCH) {
                                     return Single.error(new IllegalStateException(VERSION_MISMATCH));
                                 }
                                 return checkDeviceAlreadyRegistered(payload);
                             })
                             .flatMap(exists -> {
-                                if (exists) {
+                                if (exists && isPantryAlreadyJoinedLocally(payload.data.get("remoteId"), null)) {
                                     return Single.error(new IllegalStateException(DEVICE_ALREADY_REGISTERED));
                                 }
                                 return registerDevice(payload).map(success -> payload);
@@ -421,9 +438,13 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 if (PAIRING_EXPIRED.equals(throwable.getMessage())) {
                     Toast.makeText(this, R.string.sync_pairing_expired, Toast.LENGTH_LONG).show();
                 } else if (DEVICE_ALREADY_REGISTERED.equals(throwable.getMessage())) {
-                    Toast.makeText(this, "Questo dispositivo è già registrato in questa dispensa.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.sync_join_device_already_registered, Toast.LENGTH_LONG).show();
+                } else if (FOLDER_INACCESSIBLE.equals(throwable.getMessage())) {
+                    Toast.makeText(this, R.string.sync_join_folder_inaccessible, Toast.LENGTH_LONG).show();
+                } else if (MANIFEST_NOT_FOUND.equals(throwable.getMessage())) {
+                    Toast.makeText(this, R.string.sync_join_manifest_not_found, Toast.LENGTH_LONG).show();
                 } else if (VERSION_MISMATCH.equals(throwable.getMessage())) {
-                    Toast.makeText(this, "Incompatibilità Versione: La dispensa remota non è compatibile con questa app.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.sync_join_version_mismatch, Toast.LENGTH_LONG).show();
                 } else {
                     Toast.makeText(this, throwable.getMessage() != null ? throwable.getMessage() : getString(R.string.sync_pairing_error), Toast.LENGTH_LONG).show();
                 }
@@ -453,31 +474,41 @@ public class SyncOnboardingActivity extends AppCompatActivity {
         return new WebDavFolderStore(client);
     }
 
-    private Single<Boolean> checkVersionCompatibility(PairingPayload payload) {
+    private Single<RemoteManifestValidator.Result> validateWebDavManifest(PairingPayload payload) {
         return Single.fromCallable(() -> {
             String url = payload.data.get("url");
             String pass = payload.data.get("pass");
-            if (url == null || pass == null) return false;
+            if (url == null || pass == null) {
+                return new RemoteManifestValidator.Result(RemoteManifestValidator.Status.FOLDER_INACCESSIBLE_OR_DELETED, null, -1);
+            }
 
             String pantryPath = getWebDavPantryPath(payload);
             SharedFolderStore store = getWebDavStore(payload);
-            String manifestPath = pantryPath + SyncManager.MANIFEST_JSON;
-
-            Boolean exists = store.exists(manifestPath).blockingGet();
-            if (exists == null || !exists) return false;
-
-            byte[] data = store.read(manifestPath).blockingGet();
-            if (data == null || data.length == 0) return false;
-
-            PantryManifest manifest = new com.google.gson.Gson().fromJson(new String(data, StandardCharsets.UTF_8), PantryManifest.class);
-            if (manifest != null) {
-                if (payload.data.get("ownerDeviceId") == null && manifest.createdByDevice != null && !manifest.createdByDevice.trim().isEmpty()) {
-                    payload.data.put("ownerDeviceId", manifest.createdByDevice.trim());
+            RemoteManifestValidator.Result result = RemoteManifestValidator.validate(store, pantryPath);
+            if (result.status == RemoteManifestValidator.Status.COMPATIBLE && result.manifest != null) {
+                if (payload.data.get("ownerDeviceId") == null
+                        && result.manifest.createdByDevice != null
+                        && !result.manifest.createdByDevice.trim().isEmpty()) {
+                    payload.data.put("ownerDeviceId", result.manifest.createdByDevice.trim());
                 }
-                return manifest.version == SyncManager.CURRENT_SYNC_VERSION;
             }
-            return false;
+            return result;
         });
+    }
+
+    public boolean isPantryAlreadyJoinedLocally(String remoteId, String folderId) {
+        AppDatabase db = AppDatabase.getDatabase(this);
+        java.util.List<JoinedPantryConfig> configs = db.joinedPantryConfigDao().getAllConfigs();
+        if (configs == null) return false;
+        for (JoinedPantryConfig cfg : configs) {
+            if (cfg == null) continue;
+            boolean matchesFolder = folderId != null && !folderId.trim().isEmpty() && folderId.equals(cfg.url);
+            boolean matchesRemote = remoteId != null && !remoteId.trim().isEmpty() && remoteId.equals(cfg.remotePantryId);
+            if ((matchesFolder || matchesRemote) && db.dispensaDao().getDispensaByIdSync(cfg.dispensaId) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Single<Boolean> checkDeviceAlreadyRegistered(PairingPayload payload) {

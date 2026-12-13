@@ -289,6 +289,14 @@
     <string name="sync_not_active_for_pantry">A sincronização não está ativa para esta despensa</string>
     <string name="sync_preparing_server">Preparando servidor…</string>
     <string name="sync_pairing_expired">O código QR expirou (validade de 10 minutos). Gere um novo.</string>
+    <string name="sync_join_device_already_registered">Este dispositivo já está registrado nesta despensa.</string>
+    <string name="sync_join_folder_inaccessible">Não foi possível acessar a pasta compartilhada. Verifique se a conta correta está conectada ou peça ao proprietário para compartilhar novamente.</string>
+    <string name="sync_join_manifest_not_found">Configuração remota da despensa não encontrada. Peça ao proprietário para gerar um novo convite.</string>
+    <string name="sync_join_version_mismatch">Incompatibilidade de Versão: A despensa remota não é compatível com esta versão do aplicativo.</string>
+    <string name="sync_gdrive_signin_cancelled">Login com Google cancelado.</string>
+    <string name="sync_gdrive_wrong_account_title">Conta Google diferente</string>
+    <string name="sync_gdrive_wrong_account_message">Esta despensa foi compartilhada com %1$s, mas você está conectado como %2$s. Deseja trocar de conta Google?</string>
+    <string name="sync_gdrive_switch_account">Trocar conta</string>
     <string name="sync_owner_delete_warning">Você está excluindo o proprietário deste compartilhamento. Isso EXCLUIRÁ PERMANENTEMENTE toda a pasta de sincronização remota e desconectará todos os outros dispositivos. Deseja continuar?</string>
     <string name="sync_pantry_deleted_success">Pasta de compartilhamento remota excluída com sucesso</string>
 

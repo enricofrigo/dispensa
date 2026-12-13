@@ -2,6 +2,7 @@ package eu.frigo.dispensa.sync;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -9,6 +10,7 @@ import android.graphics.Bitmap;
 import android.util.Log;
 import android.util.Size;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -17,6 +19,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
@@ -25,6 +28,11 @@ import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
+
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
@@ -56,6 +64,7 @@ import eu.frigo.dispensa.sync.core.model.PantryManifest;
 import eu.frigo.dispensa.sync.core.pairing.OnboardingCoordinator;
 import eu.frigo.dispensa.sync.core.pairing.PairingPayload;
 import eu.frigo.dispensa.sync.core.pairing.PairingPayloadCodecImpl;
+import eu.frigo.dispensa.sync.core.pairing.RemoteManifestValidator;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStoreImpl;
 import eu.frigo.dispensa.sync.gdrive.auth.GDriveAuthManager;
 import eu.frigo.dispensa.sync.gdrive.client.GDriveClient;
@@ -76,7 +85,25 @@ public class SyncOnboardingFlavorDelegate {
     private boolean isCameraPermissionGranted = false;
     private Runnable pendingAuthAction;
 
+    static final class GDriveSignInRequiredException extends IllegalStateException {
+        GDriveSignInRequiredException() {
+            super("GDRIVE_SIGN_IN_REQUIRED");
+        }
+    }
+
+    static final class GDriveWrongAccountException extends IllegalStateException {
+        final String expectedEmail;
+        final String actualEmail;
+
+        GDriveWrongAccountException(String expectedEmail, String actualEmail) {
+            super("GDRIVE_WRONG_ACCOUNT");
+            this.expectedEmail = expectedEmail;
+            this.actualEmail = actualEmail;
+        }
+    }
+
     private final ActivityResultLauncher<String> requestPermissionLauncher;
+    private final ActivityResultLauncher<Intent> signInLauncher;
     private final ActivityResultLauncher<Intent> consentLauncher;
     private final ActivityResultLauncher<Intent> contactPickerLauncher;
 
@@ -95,6 +122,31 @@ public class SyncOnboardingFlavorDelegate {
                     }
                 });
 
+        this.signInLauncher = activity.registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
+                        try {
+                            GoogleSignInAccount account = task.getResult(ApiException.class);
+                            if (account != null) {
+                                new GDriveAuthManager(activity).saveAccountEmail(account.getEmail());
+                                if (pendingAuthAction != null) {
+                                    Runnable action = pendingAuthAction;
+                                    pendingAuthAction = null;
+                                    action.run();
+                                }
+                                return;
+                            }
+                        } catch (ApiException e) {
+                            Log.e("SyncOnboarding", "Google sign in inline fallito", e);
+                        }
+                    }
+                    pendingAuthAction = null;
+                    reEnableConfirmButton();
+                    Toast.makeText(activity, R.string.sync_gdrive_signin_cancelled, Toast.LENGTH_LONG).show();
+                });
+
         this.consentLauncher = activity.registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -108,6 +160,7 @@ public class SyncOnboardingFlavorDelegate {
                         }
                     } else {
                         pendingAuthAction = null;
+                        reEnableConfirmButton();
                         Toast.makeText(activity, "Consenso Google Drive non concesso", Toast.LENGTH_LONG).show();
                     }
                 });
@@ -324,6 +377,7 @@ public class SyncOnboardingFlavorDelegate {
                     return;
                 }
                 if (tilEmail != null) tilEmail.setError(null);
+                hideKeyboard(etEmail != null ? etEmail : v);
 
                 if (pbSharing != null) pbSharing.setVisibility(View.VISIBLE);
                 btnShareAction.setEnabled(false);
@@ -349,6 +403,18 @@ public class SyncOnboardingFlavorDelegate {
                             : null;
 
                     GDriveFolderStore rootStore = new GDriveFolderStore(client, "root");
+                    if (folderId != null) {
+                        try {
+                            GDriveClient.DriveFile existingFolder = client.getFile(folderId);
+                            if (existingFolder == null || Boolean.TRUE.equals(existingFolder.trashed)) {
+                                Log.w("SyncOnboarding", "Cartella GDrive precedente assente o nel cestino (" + folderId + "); ricreazione in corso.");
+                                folderId = null;
+                            }
+                        } catch (Exception e) {
+                            Log.w("SyncOnboarding", "Verifica cartella GDrive precedente fallita (" + folderId + "); ricreazione in corso.", e);
+                            folderId = null;
+                        }
+                    }
                     if (folderId == null) {
                         folderId = rootStore.getOrCreateFolderId(pantryPath);
                         if (currentConfig != null) {
@@ -475,25 +541,73 @@ public class SyncOnboardingFlavorDelegate {
         }
     }
 
+    static void checkGDriveAccountPreconditions(boolean isSignedIn, String actualEmail, String expectedRecipientEmail) {
+        if (!isSignedIn) {
+            throw new GDriveSignInRequiredException();
+        }
+        String expected = expectedRecipientEmail != null ? expectedRecipientEmail.trim() : "";
+        String actual = actualEmail != null ? actualEmail.trim() : "";
+        if (!expected.isEmpty() && !actual.isEmpty() && !expected.equalsIgnoreCase(actual)) {
+            throw new GDriveWrongAccountException(expected, actual);
+        }
+    }
+
+    private void hideKeyboard(View view) {
+        if (view != null) {
+            view.clearFocus();
+            InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            }
+        }
+    }
+
+    private void reEnableConfirmButton() {
+        View btnConfirm = activity.findViewById(R.id.btn_confirm_onboarding);
+        if (btnConfirm != null) {
+            btnConfirm.setEnabled(true);
+        }
+    }
+
+    private static <T extends Throwable> T findThrowableInChain(Throwable t, Class<T> targetClass) {
+        Throwable curr = t;
+        while (curr != null) {
+            if (targetClass.isInstance(curr)) {
+                return targetClass.cast(curr);
+            }
+            curr = curr.getCause();
+        }
+        return null;
+    }
+
     public Single<PairingPayload> validateAndRegisterGDriveJoin(PairingPayload payload) {
         GDriveAuthManager authManager = new GDriveAuthManager(activity);
-        if (!authManager.isSignedIn()) {
-            return Single.error(new IllegalStateException("Devi prima connettere Google Drive nelle impostazioni."));
-        }
         try {
+            String recipientEmail = payload.data != null ? payload.data.get("recipientEmail") : null;
+            checkGDriveAccountPreconditions(authManager.isSignedIn(), authManager.getAccountEmail(), recipientEmail);
             authManager.getAccessToken();
         } catch (Exception e) {
             return Single.error(e);
         }
-        return checkVersionCompatibilityGDrive(payload, authManager)
-                .flatMap(compatible -> {
-                    if (!compatible) {
+        return validateManifestGDrive(payload, authManager)
+                .flatMap(result -> {
+                    if (result.status == RemoteManifestValidator.Status.FOLDER_INACCESSIBLE_OR_DELETED) {
+                        return Single.error(new IllegalStateException(SyncOnboardingActivity.FOLDER_INACCESSIBLE));
+                    }
+                    if (result.status == RemoteManifestValidator.Status.MANIFEST_NOT_FOUND) {
+                        return Single.error(new IllegalStateException(SyncOnboardingActivity.MANIFEST_NOT_FOUND));
+                    }
+                    if (result.status == RemoteManifestValidator.Status.VERSION_MISMATCH) {
                         return Single.error(new IllegalStateException(SyncOnboardingActivity.VERSION_MISMATCH));
                     }
                     return checkDeviceAlreadyRegisteredGDrive(payload, authManager);
                 })
                 .flatMap(exists -> {
-                    if (exists) {
+                    boolean locallyJoined = activity instanceof SyncOnboardingActivity
+                            && ((SyncOnboardingActivity) activity).isPantryAlreadyJoinedLocally(
+                                    payload.data.get("remoteId"),
+                                    payload.data.get("folderId"));
+                    if (exists && locallyJoined) {
                         return Single.error(new IllegalStateException(SyncOnboardingActivity.DEVICE_ALREADY_REGISTERED));
                     }
                     return registerDeviceGDrive(payload, authManager).map(success -> payload);
@@ -517,6 +631,40 @@ public class SyncOnboardingFlavorDelegate {
     }
 
     public boolean handleJoinError(Throwable throwable, Runnable retryAction) {
+        GDriveSignInRequiredException signInReq = findThrowableInChain(throwable, GDriveSignInRequiredException.class);
+        if (signInReq != null) {
+            pendingAuthAction = retryAction;
+            Intent signInIntent = GDriveAuthManager.getGoogleSignInClient(activity).getSignInIntent();
+            signInLauncher.launch(signInIntent);
+            return true;
+        }
+
+        GDriveWrongAccountException wrongAccount = findThrowableInChain(throwable, GDriveWrongAccountException.class);
+        if (wrongAccount != null) {
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.sync_gdrive_wrong_account_title)
+                    .setMessage(activity.getString(R.string.sync_gdrive_wrong_account_message,
+                            wrongAccount.expectedEmail, wrongAccount.actualEmail))
+                    .setPositiveButton(R.string.sync_gdrive_switch_account, (dialog, which) -> {
+                        pendingAuthAction = retryAction;
+                        new GDriveAuthManager(activity).signOut()
+                                .subscribeOn(Schedulers.io())
+                                .observeOn(AndroidSchedulers.mainThread())
+                                .subscribe(
+                                        () -> signInLauncher.launch(GDriveAuthManager.getGoogleSignInClient(activity).getSignInIntent()),
+                                        err -> {
+                                            pendingAuthAction = null;
+                                            reEnableConfirmButton();
+                                            Toast.makeText(activity, err.getMessage(), Toast.LENGTH_LONG).show();
+                                        }
+                                );
+                    })
+                    .setNegativeButton(R.string.cancel, (dialog, which) -> reEnableConfirmButton())
+                    .setOnCancelListener(dialog -> reEnableConfirmButton())
+                    .show();
+            return true;
+        }
+
         Intent consentIntent = GDriveAuthManager.extractConsentIntent(throwable);
         if (consentIntent != null) {
             pendingAuthAction = retryAction;
@@ -526,30 +674,25 @@ public class SyncOnboardingFlavorDelegate {
         return false;
     }
 
-    private Single<Boolean> checkVersionCompatibilityGDrive(PairingPayload payload, GDriveAuthManager authManager) {
+    private Single<RemoteManifestValidator.Result> validateManifestGDrive(PairingPayload payload, GDriveAuthManager authManager) {
         return Single.fromCallable(() -> {
             String folderId = payload.data.get("folderId");
-            if (folderId == null || folderId.isEmpty()) return false;
+            if (folderId == null || folderId.isEmpty()) {
+                return new RemoteManifestValidator.Result(RemoteManifestValidator.Status.FOLDER_INACCESSIBLE_OR_DELETED, null, -1);
+            }
 
             GDriveClient client = new GDriveClient(authManager);
             GDriveFolderStore store = new GDriveFolderStore(client, folderId);
 
-            Boolean exists = store.exists(SyncManager.MANIFEST_JSON).blockingGet();
-            if (exists == null || !exists) {
-                return false;
-            }
-
-            byte[] data = store.read(SyncManager.MANIFEST_JSON).blockingGet();
-            if (data == null || data.length == 0) return false;
-
-            PantryManifest manifest = new com.google.gson.Gson().fromJson(new String(data, StandardCharsets.UTF_8), PantryManifest.class);
-            if (manifest != null) {
-                if (payload.data.get("ownerDeviceId") == null && manifest.createdByDevice != null && !manifest.createdByDevice.trim().isEmpty()) {
-                    payload.data.put("ownerDeviceId", manifest.createdByDevice.trim());
+            RemoteManifestValidator.Result result = RemoteManifestValidator.validate(store, "");
+            if (result.status == RemoteManifestValidator.Status.COMPATIBLE && result.manifest != null) {
+                if (payload.data.get("ownerDeviceId") == null
+                        && result.manifest.createdByDevice != null
+                        && !result.manifest.createdByDevice.trim().isEmpty()) {
+                    payload.data.put("ownerDeviceId", result.manifest.createdByDevice.trim());
                 }
-                return manifest.version == SyncManager.CURRENT_SYNC_VERSION;
             }
-            return false;
+            return result;
         });
     }
 

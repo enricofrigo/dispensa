@@ -51,6 +51,10 @@ public class WebDavSyncProviderLoader implements SyncProviderLoader {
                             boolean isShared;
                             String syncPath;
 
+                            eu.frigo.dispensa.data.dispensa.Dispensa disp = db.dispensaDao().getDispensaByIdSync(id);
+                            if (disp == null) {
+                                continue;
+                            }
                             if (config != null) {
                                 if (config.providerId != null && !"webdav".equals(config.providerId)) {
                                     continue;
@@ -60,9 +64,8 @@ public class WebDavSyncProviderLoader implements SyncProviderLoader {
                                 pass = config.password != null ? config.password : "";
                                 path = config.path;
                                 isShared = config.isShared;
-                                
-                                eu.frigo.dispensa.data.dispensa.Dispensa disp = db.dispensaDao().getDispensaByIdSync(id);
-                                String remoteId = (disp != null && disp.remoteId != null && !disp.remoteId.trim().isEmpty()) ? disp.remoteId.trim() : String.valueOf(id);
+
+                                String remoteId = (disp.remoteId != null && !disp.remoteId.trim().isEmpty()) ? disp.remoteId.trim() : String.valueOf(id);
                                 syncPath = SyncManager.getSyncPath(remoteId);
                             } else {
                                 // Fallback to global prefs (Owner scenario)
@@ -71,9 +74,8 @@ public class WebDavSyncProviderLoader implements SyncProviderLoader {
                                 pass = prefs.getString(SyncManager.KEY_WEBDAV_PASS, "");
                                 path = prefs.getString(SyncManager.KEY_WEBDAV_PATH, SyncManager.DEFAULT_PATH);
                                 isShared = prefs.getBoolean(SyncManager.KEY_WEBDAV_MODE_SHARED, false);
-                                
-                                eu.frigo.dispensa.data.dispensa.Dispensa disp = db.dispensaDao().getDispensaByIdSync(id);
-                                String remoteId = (disp != null && disp.remoteId != null && !disp.remoteId.trim().isEmpty()) ? disp.remoteId.trim() : String.valueOf(id);
+
+                                String remoteId = (disp.remoteId != null && !disp.remoteId.trim().isEmpty()) ? disp.remoteId.trim() : String.valueOf(id);
                                 syncPath = SyncManager.getSyncPath(remoteId);
                             }
 

@@ -287,6 +287,14 @@
     <string name="sync_not_active_for_pantry">Ο συγχρονισμός δεν είναι ενεργός για αυτήν την τροφοθήκη</string>
     <string name="sync_preparing_server">Προετοιμασία διακομιστή…</string>
     <string name="sync_pairing_expired">Ο κωδικός QR έληξε (ισχύει για 10 λεπτά). Δημιούργησε έναν νέο.</string>
+    <string name="sync_join_device_already_registered">Αυτή η συσκευή είναι ήδη καταχωρημένη σε αυτή την αποθήκη.</string>
+    <string name="sync_join_folder_inaccessible">Δεν είναι δυνατή η πρόσβαση στον κοινόχρηστο φάκελο. Έλεγξε ότι είναι συνδεδεμένος ο σωστός λογαριασμός ή ζήτησε νέα κοινοποίηση από τον κάτοχο.</string>
+    <string name="sync_join_manifest_not_found">Δεν βρέθηκε η απομακρυσμένη ρύθμιση της αποθήκης. Ζήτησε από τον κάτοχο να δημιουργήσει νέο σύνδεσμο πρόσκλησης.</string>
+    <string name="sync_join_version_mismatch">Ασυμβατότητα Έκδοσης: Η απομακρυσμένη αποθήκη δεν είναι συμβατή με αυτή την έκδοση της εφαρμογής.</string>
+    <string name="sync_gdrive_signin_cancelled">Η σύνδεση με Google ακυρώθηκε.</string>
+    <string name="sync_gdrive_wrong_account_title">Διαφορετικός λογαριασμός Google</string>
+    <string name="sync_gdrive_wrong_account_message">Αυτή η αποθήκη κοινοποιήθηκε στο %1$s, αλλά έχεις συνδεθεί ως %2$s. Θέλεις να αλλάξεις λογαριασμό Google;</string>
+    <string name="sync_gdrive_switch_account">Αλλαγή λογαριασμού</string>
     <string name="sync_owner_delete_warning">Διαγράφεις τον κάτοχο αυτής της κοινής χρήσης. Αυτό θα ΔΙΑΓΡΑΨΕΙ ΟΡΙΣΤΙΚΑ ολόκληρο τον απομακρυσμένο φάκελο συγχρονισμού και θα αποσυνδέσει όλες τις άλλες συσκευές. Θέλεις να συνεχίσεις;</string>
     <string name="sync_pantry_deleted_success">Ο απομακρυσμένος κοινόχρηστος φάκελος διαγράφηκε με επιτυχία</string>
 

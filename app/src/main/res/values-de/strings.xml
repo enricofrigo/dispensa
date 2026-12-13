@@ -295,6 +295,14 @@
     <string name="dispensa_name">Name der Speisekammer</string>
     <string name="pantry_owner_format">Besitzer: %s</string>
     <string name="sync_pairing_expired">Der QR-Code ist abgelaufen (Gültigkeitsdauer: 10 Minuten). Bitte generieren Sie einen neuen.</string>
+    <string name="sync_join_device_already_registered">Dieses Gerät ist bereits in dieser Vorratskammer registriert.</string>
+    <string name="sync_join_folder_inaccessible">Kein Zugriff auf den geteilten Ordner. Prüfen Sie, ob das richtige Konto verbunden ist, oder bitten Sie den Besitzer um eine neue Freigabe.</string>
+    <string name="sync_join_manifest_not_found">Remote-Konfiguration der Vorratskammer nicht gefunden. Bitten Sie den Besitzer, einen neuen Einladungslink zu erstellen.</string>
+    <string name="sync_join_version_mismatch">Versionskonflikt: Die Remote-Vorratskammer ist nicht mit dieser App-Version kompatibel.</string>
+    <string name="sync_gdrive_signin_cancelled">Google-Anmeldung abgebrochen.</string>
+    <string name="sync_gdrive_wrong_account_title">Anderes Google-Konto</string>
+    <string name="sync_gdrive_wrong_account_message">Diese Vorratskammer wurde mit %1$s geteilt, aber Sie sind als %2$s angemeldet. Möchten Sie das Google-Konto wechseln?</string>
+    <string name="sync_gdrive_switch_account">Konto wechseln</string>
     <string name="sync_owner_delete_warning">Sie löschen den Besitzer dieser Freigabe. Dadurch wird der gesamte Remote-Synchronisierungsordner ENDGÜLTIG gelöscht und die Verbindung zu allen anderen Geräten getrennt. Möchten Sie fortfahren?</string>
 
     <!-- Shared Pantries & Provider Config -->

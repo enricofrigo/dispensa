@@ -226,4 +226,31 @@ public class PantrySharingService {
             Log.i(TAG, "Pantry '" + dispensa.getName() + "' local sharing config removed.");
         });
     }
+
+    /**
+     * Best-effort removal of the current guest device registration file (`devices/<deviceId>.json`)
+     * from the remote store when the guest removes a synced pantry locally.
+     */
+    public Completable removeCurrentDeviceFromRemote(Context context, Dispensa dispensa) {
+        return Completable.fromAction(() -> {
+            AppDatabase db = AppDatabase.getDatabase(context);
+            JoinedPantryConfig config = db.joinedPantryConfigDao().getConfigByDispensaId(dispensa.id);
+            SharedFolderStore store = createStore(context, dispensa, config);
+            if (store == null) {
+                return;
+            }
+            String pantryPath = getPantryPath(context, dispensa, config);
+            String normalizedPath = (pantryPath == null || pantryPath.trim().isEmpty())
+                    ? ""
+                    : (pantryPath.endsWith("/") ? pantryPath : pantryPath + "/");
+            String deviceId = InstallationIdProvider.getOrCreateInstallationId(context);
+            String devicePath = normalizedPath + SyncManager.DEFAULT_DEVICES_FOLDER + deviceId + ".json";
+            try {
+                store.deleteFile(devicePath).blockingAwait();
+                Log.i(TAG, "Removed remote device registration file: " + devicePath);
+            } catch (Exception e) {
+                Log.w(TAG, "Best-effort removal of remote device file failed: " + devicePath, e);
+            }
+        });
+    }
 }

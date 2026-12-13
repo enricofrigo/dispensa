@@ -550,15 +550,22 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    private ProductListFragment getCurrentProductListFragment() {
+        if (viewPager == null || locationViewPagerAdapter == null) {
+            return null;
+        }
+        int currentItem = viewPager.getCurrentItem();
+        long itemId = locationViewPagerAdapter.getItemId(currentItem);
+        if (itemId == androidx.recyclerview.widget.RecyclerView.NO_ID) {
+            return null;
+        }
+        Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + itemId);
+        return fragment instanceof ProductListFragment ? (ProductListFragment) fragment : null;
+    }
+
     public void updateLayoutToggleIcon() {
         if (layoutToggleMenuItem == null)
             return;
-
-        Fragment currentFragmentRaw = getSupportFragmentManager().findFragmentByTag("f" + viewPager.getCurrentItem());
-        if (!(currentFragmentRaw instanceof ProductListFragment)) {
-            return;
-        }
-        // layoutToggleMenuItem.setVisible(true);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         String layoutPreferenceKey = ProductListFragment.PREF_LAYOUT_MANAGER_KEY;
@@ -966,10 +973,18 @@ public class MainActivity extends AppCompatActivity
             startActivity(intent);
             return true;
         } else if (id == R.id.action_toggle_layout) {
-            Fragment currentFragment = getSupportFragmentManager().findFragmentByTag("f" + viewPager.getCurrentItem());
-            if (currentFragment instanceof ProductListFragment) {
-                ((ProductListFragment) currentFragment).toggleLayoutManager();
+            ProductListFragment currentFragment = getCurrentProductListFragment();
+            if (currentFragment != null) {
+                currentFragment.toggleLayoutManager();
+            } else {
+                SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+                String currentLayout = prefs.getString(ProductListFragment.PREF_LAYOUT_MANAGER_KEY, ProductListFragment.LAYOUT_LIST);
+                String newLayout = currentLayout.equals(ProductListFragment.LAYOUT_LIST)
+                        ? ProductListFragment.LAYOUT_GRID
+                        : ProductListFragment.LAYOUT_LIST;
+                prefs.edit().putString(ProductListFragment.PREF_LAYOUT_MANAGER_KEY, newLayout).apply();
             }
+            updateLayoutToggleIcon();
             return true;
         } else if (id == R.id.action_sync_now) {
             SyncCoordinatorImpl.getInstance(this).triggerManualSync();

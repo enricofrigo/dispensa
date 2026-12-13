@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import eu.frigo.dispensa.sync.core.engine.RemoteStructureNotFoundException;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.core.policy.SyncPolicy;
 import eu.frigo.dispensa.sync.core.provider.SyncProvider;
@@ -32,21 +33,28 @@ public class WebDavSyncWorker extends Worker {
 
         if (provider instanceof WebDavSyncProvider) {
             WebDavSyncProvider webDavProvider = (WebDavSyncProvider) provider;
-            try {
-                Log.d("SyncFlow", "Esecuzione SyncEngine tramite provider...");
-                for (eu.frigo.dispensa.sync.webdav.WebDavSyncEngine engine : webDavProvider.getEngines(getApplicationContext())) {
+            Log.d("SyncFlow", "Esecuzione SyncEngine tramite provider...");
+            boolean hasTransientError = false;
+            for (eu.frigo.dispensa.sync.webdav.WebDavSyncEngine engine : webDavProvider.getEngines(getApplicationContext())) {
+                try {
                     engine.performSync(new SyncPolicy() {
-                                @Override public boolean canSyncNow() { return true; }
-                                @Override public long getRetryIntervalMillis() { return 0; }
-                            }).blockingAwait();
+                        @Override public boolean canSyncNow() { return true; }
+                        @Override public long getRetryIntervalMillis() { return 0; }
+                    }).blockingAwait();
+                } catch (Exception e) {
+                    if (RemoteStructureNotFoundException.isOrCausedBy(e)) {
+                        Log.w("SyncFlow", "Struttura remota mancante o eliminata nel worker WebDAV (skip senza retry)", e);
+                    } else {
+                        Log.e("SyncFlow", "Errore durante il sync nel worker WebDAV", e);
+                        hasTransientError = true;
+                    }
                 }
-
-                Log.d("SyncFlow", "WebDavSyncWorker completato con successo.");
-                return Result.success();
-            } catch (Exception e) {
-                Log.e("SyncFlow", "Errore durante il sync nel worker", e);
+            }
+            if (hasTransientError) {
                 return Result.retry();
             }
+            Log.d("SyncFlow", "WebDavSyncWorker completato con successo.");
+            return Result.success();
         }
 
         Log.w("SyncFlow", "Nessun provider WebDAV configurato o abilitato. Abort.");

@@ -350,8 +350,13 @@ public class Repository {
                 product.lastModified = System.currentTimeMillis();
                 Product oldProduct = productDao.getProductByIdSync(product.getId());
                 if (oldProduct != null) {
-                    if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
-                        product.syncUuid = oldProduct.syncUuid != null ? oldProduct.syncUuid : UUID.randomUUID().toString();
+                    if (oldProduct.syncUuid != null && !oldProduct.syncUuid.trim().isEmpty()) {
+                        product.syncUuid = oldProduct.syncUuid;
+                    } else if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
+                        product.syncUuid = UUID.randomUUID().toString();
+                    }
+                    if (oldProduct.dispensaId > 0) {
+                        product.dispensaId = oldProduct.dispensaId;
                     }
                     if (oldProduct.getImageUrl() != null && !oldProduct.getImageUrl().equals(product.getImageUrl())) {
                         deleteLocalImageIfAny(oldProduct.getImageUrl());
@@ -427,8 +432,13 @@ public class Repository {
                 product.lastModified = System.currentTimeMillis();
                 Product oldProduct = productDao.getProductByIdSync(product.getId());
                 if (oldProduct != null) {
-                    if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
-                        product.syncUuid = oldProduct.syncUuid != null ? oldProduct.syncUuid : UUID.randomUUID().toString();
+                    if (oldProduct.syncUuid != null && !oldProduct.syncUuid.trim().isEmpty()) {
+                        product.syncUuid = oldProduct.syncUuid;
+                    } else if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
+                        product.syncUuid = UUID.randomUUID().toString();
+                    }
+                    if (oldProduct.dispensaId > 0) {
+                        product.dispensaId = oldProduct.dispensaId;
                     }
                     if (oldProduct.getImageUrl() != null && !oldProduct.getImageUrl().equals(product.getImageUrl())) {
                         deleteLocalImageIfAny(oldProduct.getImageUrl());
