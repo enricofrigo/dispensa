@@ -47,16 +47,12 @@ import java.util.Locale;
 
 import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.activity.AddProductActivity;
-import eu.frigo.dispensa.activity.ConsumeScannerActivity;
-import eu.frigo.dispensa.activity.DispensaManagerActivity;
 import eu.frigo.dispensa.activity.MainActivity;
 import eu.frigo.dispensa.activity.ManageDevicesActivity;
 import eu.frigo.dispensa.activity.SettingsActivity;
 import eu.frigo.dispensa.activity.SharedDispenseActivity;
 import eu.frigo.dispensa.activity.ShoppingListActivity;
-import eu.frigo.dispensa.activity.SyncLocalSafConfigActivity;
 import eu.frigo.dispensa.activity.SyncOnboardingActivity;
-import eu.frigo.dispensa.activity.SyncWebDavConfigActivity;
 import eu.frigo.dispensa.data.AppDatabase;
 import eu.frigo.dispensa.data.Repository;
 import eu.frigo.dispensa.data.category.CategoryDefinition;
@@ -608,34 +604,30 @@ public class FastlaneScreenshotsTest {
             captureActivity(controller.get(), fastlaneLocaleDir, "03_shopping_list_activity_" + themeSuffix + ".jpeg");
         }
 
-        // 4. DispensaManagerActivity
-        try (ActivityController<DispensaManagerActivity> controller = Robolectric.buildActivity(DispensaManagerActivity.class)) {
-            controller.setup();
-            waitForAsyncTasks();
-            captureActivity(controller.get(), fastlaneLocaleDir, "04_dispensa_manager_activity_" + themeSuffix + ".jpeg");
-        }
-
-        // 5. SharedDispenseActivity
+        // 4. SharedDispenseActivity
         try (ActivityController<SharedDispenseActivity> controller = Robolectric.buildActivity(SharedDispenseActivity.class)) {
             controller.setup();
             waitForAsyncTasks();
             captureActivity(controller.get(), fastlaneLocaleDir, "05_shared_dispense_activity_" + themeSuffix + ".jpeg");
         }
 
-        // 6. ManageDevicesActivity (Injected with fake connected devices)
         Dispensa homeDispensa = db.dispensaDao().getDispensaByIdSync(1);
-        Intent devicesIntent = new Intent(ApplicationProvider.getApplicationContext(), ManageDevicesActivity.class);
-        devicesIntent.putExtra(ManageDevicesActivity.PANTRY_ID, homeDispensa);
-        try (ActivityController<ManageDevicesActivity> controller = Robolectric.buildActivity(ManageDevicesActivity.class, devicesIntent)) {
-            controller.setup();
-            waitForAsyncTasks();
-            ManageDevicesActivity act = controller.get();
-            injectFakeDevices(act, copy);
-            waitForAsyncTasks();
-            captureActivity(act, fastlaneLocaleDir, "06_manage_devices_activity_" + themeSuffix + ".jpeg");
+
+        // 5. ManageDevicesActivity (Dark only, used in Play Store curated set)
+        if ("dark".equals(themeSuffix)) {
+            Intent devicesIntent = new Intent(ApplicationProvider.getApplicationContext(), ManageDevicesActivity.class);
+            devicesIntent.putExtra(ManageDevicesActivity.PANTRY_ID, homeDispensa);
+            try (ActivityController<ManageDevicesActivity> controller = Robolectric.buildActivity(ManageDevicesActivity.class, devicesIntent)) {
+                controller.setup();
+                waitForAsyncTasks();
+                ManageDevicesActivity act = controller.get();
+                injectFakeDevices(act, copy);
+                waitForAsyncTasks();
+                captureActivity(act, fastlaneLocaleDir, "06_manage_devices_activity_" + themeSuffix + ".jpeg");
+            }
         }
 
-        // 7. SyncOnboardingActivity (Share mode with generated QR code)
+        // 6. SyncOnboardingActivity (Share mode with generated QR code)
         Intent onboardingIntent = new Intent(ApplicationProvider.getApplicationContext(), SyncOnboardingActivity.class);
         onboardingIntent.putExtra(SyncOnboardingActivity.EXTRA_MODE, SyncOnboardingActivity.MODE_SHARE);
         onboardingIntent.putExtra(ManageDevicesActivity.PANTRY_ID, homeDispensa);
@@ -656,28 +648,7 @@ public class FastlaneScreenshotsTest {
             captureActivity(act, fastlaneLocaleDir, "07_sync_onboarding_activity_" + themeSuffix + ".jpeg");
         }
 
-        // 8. SyncWebDavConfigActivity
-        try (ActivityController<SyncWebDavConfigActivity> controller = Robolectric.buildActivity(SyncWebDavConfigActivity.class)) {
-            controller.setup();
-            waitForAsyncTasks();
-            captureActivity(controller.get(), fastlaneLocaleDir, "08_sync_webdav_config_activity_" + themeSuffix + ".jpeg");
-        }
-
-        // 9. SyncLocalSafConfigActivity
-        try (ActivityController<SyncLocalSafConfigActivity> controller = Robolectric.buildActivity(SyncLocalSafConfigActivity.class)) {
-            controller.setup();
-            waitForAsyncTasks();
-            captureActivity(controller.get(), fastlaneLocaleDir, "09_sync_local_saf_config_activity_" + themeSuffix + ".jpeg");
-        }
-
-        // 10. SettingsActivity (Main Settings)
-        try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class)) {
-            controller.setup();
-            waitForAsyncTasks();
-            captureActivity(controller.get(), fastlaneLocaleDir, "10_settings_activity_" + themeSuffix + ".jpeg");
-        }
-
-        // 11. SettingsActivity (ManageLocationsFragment)
+        // 7. SettingsActivity (ManageLocationsFragment)
         Intent locationsIntent = new Intent(ApplicationProvider.getApplicationContext(), SettingsActivity.class);
         locationsIntent.putExtra("OPEN_MANAGE_LOCATIONS", true);
         try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class, locationsIntent)) {
@@ -686,44 +657,39 @@ public class FastlaneScreenshotsTest {
             captureActivity(controller.get(), fastlaneLocaleDir, "11_manage_locations_activity_" + themeSuffix + ".jpeg");
         }
 
-        // 12. ConsumeScannerActivity
-        try (ActivityController<ConsumeScannerActivity> controller = Robolectric.buildActivity(ConsumeScannerActivity.class)) {
-            controller.setup();
-            waitForAsyncTasks();
-            captureActivity(controller.get(), fastlaneLocaleDir, "12_consume_scanner_activity_" + themeSuffix + ".jpeg");
-        }
+        // 8. SyncGDriveConfigActivity (Play flavor, Dark only, used in Play Store curated set)
+        if ("dark".equals(themeSuffix)) {
+            try {
+                @SuppressWarnings("unchecked")
+                Class<? extends Activity> gdriveClass = (Class<? extends Activity>) Class.forName(
+                        "eu.frigo.dispensa.activity.SyncGDriveConfigActivity"
+                );
+                try (ActivityController<? extends Activity> controller = Robolectric.buildActivity(gdriveClass)) {
+                    controller.setup();
+                    waitForAsyncTasks();
+                    Activity act = controller.get();
+                    String pkg = act.getPackageName();
+                    int idStatus = act.getResources().getIdentifier("tv_gdrive_status", "id", pkg);
+                    int idSignIn = act.getResources().getIdentifier("btn_gdrive_sign_in", "id", pkg);
+                    int idSignOut = act.getResources().getIdentifier("btn_gdrive_sign_out", "id", pkg);
+                    int idSave = act.getResources().getIdentifier("btn_save_gdrive_config", "id", pkg);
 
-        // 13. SyncGDriveConfigActivity (Play flavor only)
-        try {
-            @SuppressWarnings("unchecked")
-            Class<? extends Activity> gdriveClass = (Class<? extends Activity>) Class.forName(
-                    "eu.frigo.dispensa.activity.SyncGDriveConfigActivity"
-            );
-            try (ActivityController<? extends Activity> controller = Robolectric.buildActivity(gdriveClass)) {
-                controller.setup();
-                waitForAsyncTasks();
-                Activity act = controller.get();
-                String pkg = act.getPackageName();
-                int idStatus = act.getResources().getIdentifier("tv_gdrive_status", "id", pkg);
-                int idSignIn = act.getResources().getIdentifier("btn_gdrive_sign_in", "id", pkg);
-                int idSignOut = act.getResources().getIdentifier("btn_gdrive_sign_out", "id", pkg);
-                int idSave = act.getResources().getIdentifier("btn_save_gdrive_config", "id", pkg);
-
-                TextView tvStatus = idStatus != 0 ? act.findViewById(idStatus) : null;
-                View btnSignIn = idSignIn != 0 ? act.findViewById(idSignIn) : null;
-                View btnSignOut = idSignOut != 0 ? act.findViewById(idSignOut) : null;
-                View btnSave = idSave != 0 ? act.findViewById(idSave) : null;
-                if (tvStatus != null) {
-                    tvStatus.setText(act.getString(R.string.sync_gdrive_connected_as, "mario.rossi@gmail.com"));
+                    TextView tvStatus = idStatus != 0 ? act.findViewById(idStatus) : null;
+                    View btnSignIn = idSignIn != 0 ? act.findViewById(idSignIn) : null;
+                    View btnSignOut = idSignOut != 0 ? act.findViewById(idSignOut) : null;
+                    View btnSave = idSave != 0 ? act.findViewById(idSave) : null;
+                    if (tvStatus != null) {
+                        tvStatus.setText(act.getString(R.string.sync_gdrive_connected_as, "mario.rossi@gmail.com"));
+                    }
+                    if (btnSignIn != null) btnSignIn.setVisibility(View.GONE);
+                    if (btnSignOut != null) btnSignOut.setVisibility(View.VISIBLE);
+                    if (btnSave != null) btnSave.setEnabled(true);
+                    waitForAsyncTasks();
+                    captureActivity(act, fastlaneLocaleDir, "13_sync_gdrive_config_activity_" + themeSuffix + ".jpeg");
                 }
-                if (btnSignIn != null) btnSignIn.setVisibility(View.GONE);
-                if (btnSignOut != null) btnSignOut.setVisibility(View.VISIBLE);
-                if (btnSave != null) btnSave.setEnabled(true);
-                waitForAsyncTasks();
-                captureActivity(act, fastlaneLocaleDir, "13_sync_gdrive_config_activity_" + themeSuffix + ".jpeg");
+            } catch (ClassNotFoundException ignored) {
+                // Expected when running on the fdroid flavor
             }
-        } catch (ClassNotFoundException ignored) {
-            // Expected when running on the fdroid flavor
         }
     }
 
@@ -789,7 +755,7 @@ public class FastlaneScreenshotsTest {
 
         File outFile = new File(targetDir, fileName);
         try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, fos);
         }
         System.out.println("Saved Fastlane screenshot: " + outFile.getAbsolutePath());
     }
