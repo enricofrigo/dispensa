@@ -79,12 +79,13 @@ import eu.frigo.dispensa.util.LocaleHelper;
 import eu.frigo.dispensa.util.ThemeHelper;
 
 /**
- * Generates localized Fastlane phone screenshots (it-IT and en-US) in both Light and Dark themes
- * for ALL defined Activities with realistic fake data on the JVM using Robolectric Native Graphics.
+ * Generates localized Fastlane phone screenshots (it-IT, en-US, de-DE, el-GR, pt-BR, ru-RU)
+ * in both Light and Dark themes for ALL defined Activities with realistic fake data on the JVM
+ * using Robolectric Native Graphics.
  *
  * Run with:
  * JAVA_HOME=/Users/alicevangelista/Library/Java/JavaVirtualMachines/openjdk-23.0.1/Contents/Home \
- *   ./gradlew :app:testFdroidDebugUnitTest --tests "eu.frigo.dispensa.screenshots.FastlaneScreenshotsTest" -Pfastlane.screenshots=true
+ *   ./gradlew :app:testPlayDebugUnitTest --tests "eu.frigo.dispensa.screenshots.FastlaneScreenshotsTest" -Pfastlane.screenshots=true
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -132,9 +133,165 @@ public class FastlaneScreenshotsTest {
         }
     }
 
-    private void prepareEnvironment(String languageCode, boolean isItalian, boolean isDark) {
+    private static final class SampleCopy {
+        final String homePantry;
+        final String sharedPantry;
+        final String officePantry;
+        final String customFridge;
+        final String customWine;
+        final String p1Name;
+        final String p1Note;
+        final String p2Name;
+        final String p2Note;
+        final String p3Name;
+        final String p3Note;
+        final String p4Name;
+        final String p4Note;
+        final String catDairy;
+        final String catOrganic;
+        final String catBreakfast;
+        final String shop1;
+        final String shop2;
+        final String shop3;
+        final String shop4;
+        final String shop5;
+        final String editProductName;
+        final String editProductNote;
+        final String newShopItem;
+        final String kitchenTablet;
+
+        SampleCopy(
+                String homePantry, String sharedPantry, String officePantry,
+                String customFridge, String customWine,
+                String p1Name, String p1Note,
+                String p2Name, String p2Note,
+                String p3Name, String p3Note,
+                String p4Name, String p4Note,
+                String catDairy, String catOrganic, String catBreakfast,
+                String shop1, String shop2, String shop3, String shop4, String shop5,
+                String editProductName, String editProductNote,
+                String newShopItem, String kitchenTablet
+        ) {
+            this.homePantry = homePantry;
+            this.sharedPantry = sharedPantry;
+            this.officePantry = officePantry;
+            this.customFridge = customFridge;
+            this.customWine = customWine;
+            this.p1Name = p1Name;
+            this.p1Note = p1Note;
+            this.p2Name = p2Name;
+            this.p2Note = p2Note;
+            this.p3Name = p3Name;
+            this.p3Note = p3Note;
+            this.p4Name = p4Name;
+            this.p4Note = p4Note;
+            this.catDairy = catDairy;
+            this.catOrganic = catOrganic;
+            this.catBreakfast = catBreakfast;
+            this.shop1 = shop1;
+            this.shop2 = shop2;
+            this.shop3 = shop3;
+            this.shop4 = shop4;
+            this.shop5 = shop5;
+            this.editProductName = editProductName;
+            this.editProductNote = editProductNote;
+            this.newShopItem = newShopItem;
+            this.kitchenTablet = kitchenTablet;
+        }
+
+        static SampleCopy forLanguage(String languageCode) {
+            switch (languageCode) {
+                case "it":
+                    return new SampleCopy(
+                            "Dispensa Casa", "Casa al Mare (Condivisa)", "Snack Ufficio",
+                            "Frigo Taverna", "Cantina Vini",
+                            "Latte Fresco Intero", "Biologico, consumare entro 3gg dall'apertura",
+                            "Rigatoni Trafilati al Bronzo", "Cottura 12 minuti",
+                            "Passata di Pomodoro Rustica", "Pomodori 100% italiani",
+                            "Bevanda Avena Barista", "Senza zuccheri aggiunti",
+                            "Latticini", "Biologico", "Colazione",
+                            "Olio Extravergine d'Oliva", "Uova Biologiche (x6)", "Farina Tipo 00 (1kg)",
+                            "Caffè Macinato Moka", "Parmigiano Reggiano 24m",
+                            "Latte Fresco Intero Bio", "Conservare in frigo a +4°C dopo l'apertura",
+                            "Mozzarella di Bufala", "Tablet Cucina"
+                    );
+                case "de":
+                    return new SampleCopy(
+                            "Vorratskammer Zuhause", "Ferienhaus (Geteilt)", "Büro-Snacks",
+                            "Kellerkühlschrank", "Weinkeller",
+                            "Frische Vollmilch", "Bio, nach dem Öffnen innerhalb von 3 Tagen verbrauchen",
+                            "Rigatoni-Pasta", "Kochzeit 12 Minuten",
+                            "Passierte Tomaten Rustikal", "100 % sonnengereifte Tomaten",
+                            "Haferdrink Barista", "Ohne Zuckerzusatz",
+                            "Milchprodukte", "Bio", "Frühstück",
+                            "Natives Olivenöl Extra", "Bio-Eier (6 Stück)", "Weizenmehl Type 405 (1kg)",
+                            "Gemahlener Espresso", "Parmesan 24 Monate",
+                            "Bio-Vollmilch Frisch", "Nach dem Öffnen bei +4 °C im Kühlschrank lagern",
+                            "Büffelmozzarella", "Küchen-Tablet"
+                    );
+                case "el":
+                    return new SampleCopy(
+                            "Ντουλάπι Σπιτιού", "Εξοχικό (Κοινόχρηστο)", "Σνακ Γραφείου",
+                            "Ψυγείο Υπογείου", "Κάβα Κρασιών",
+                            "Φρέσκο Πλήρες Γάλα", "Βιολογικό, κατανάλωση εντός 3 ημερών από το άνοιγμα",
+                            "Ζυμαρικά Ριγκατόνι", "Χρόνος βρασμού 12 λεπτά",
+                            "Πασάτα Ντομάτας", "100% ώριμες ντομάτες",
+                            "Ρόφημα Βρώμης Barista", "Χωρίς προσθήκη ζάχαρης",
+                            "Γαλακτοκομικά", "Βιολογικά", "Πρωινό",
+                            "Εξαιρετικό Παρθένο Ελαιόλαδο", "Βιολογικά Αυγά (6 τμχ)", "Αλεύρι για Όλες τις Χρήσεις (1kg)",
+                            "Αλεσμένος Καφές Espresso", "Παρμεζάνα 24 μηνών",
+                            "Βιολογικό Φρέσκο Γάλα", "Διατηρείται στο ψυγείο στους +4°C μετά το άνοιγμα",
+                            "Μοτσαρέλα", "Tablet Κουζίνας"
+                    );
+                case "pt-BR":
+                    return new SampleCopy(
+                            "Despensa de Casa", "Casa de Praia (Compartilhada)", "Lanches do Escritório",
+                            "Geladeira da Adega", "Adega de Vinhos",
+                            "Leite Integral Fresco", "Orgânico, consumir em até 3 dias após abrir",
+                            "Macarrão Rigatoni", "Tempo de cozimento 12 min",
+                            "Passata de Tomate Rústica", "Tomates 100% selecionados",
+                            "Bebida de Aveia Barista", "Sem adição de açúcares",
+                            "Laticínios", "Orgânico", "Café da manhã",
+                            "Azeite de Oliva Extravirgem", "Ovos Orgânicos (x6)", "Farinha de Trigo (1kg)",
+                            "Café Moído Espresso", "Queijo Parmesão 24m",
+                            "Leite Integral Orgânico", "Manter refrigerado a +4°C após abrir",
+                            "Mussarela de Búfala", "Tablet da Cozinha"
+                    );
+                case "ru":
+                    return new SampleCopy(
+                            "Домашняя кладовая", "Дача (Общая)", "Перекусы в офисе",
+                            "Холодильник в подвале", "Винный погреб",
+                            "Свежее цельное молоко", "Органическое, употребить за 3 дня после вскрытия",
+                            "Паста Ригатони", "Варить 12 минут",
+                            "Томатная пассата", "100% спелые томаты",
+                            "Овсяный напиток Barista", "Без добавления сахара",
+                            "Молочные", "Органик", "Завтрак",
+                            "Оливковое масло Extra Virgin", "Органические яйца (6 шт.)", "Пшеничная мука (1 кг)",
+                            "Молотый кофе эспрессо", "Сыр Пармезан 24 мес.",
+                            "Органическое свежее молоко", "Хранить в холодильнике при +4°C после вскрытия",
+                            "Сыр Моцарелла", "Планшет на кухне"
+                    );
+                default:
+                    return new SampleCopy(
+                            "Home Pantry", "Beach House (Shared)", "Office Snacks",
+                            "Cellar Fridge", "Wine Cellar",
+                            "Fresh Whole Milk", "Organic, consume within 3d of opening",
+                            "Bronze-Die Rigatoni Pasta", "Cooking time 12 mins",
+                            "Rustic Tomato Passata", "100% Italian tomatoes",
+                            "Oat Milk Barista Edition", "No added sugars",
+                            "Dairy", "Organic", "Breakfast",
+                            "Extra Virgin Olive Oil", "Organic Eggs (6 pack)", "All-Purpose Flour (1kg)",
+                            "Ground Espresso Coffee", "Parmesan Cheese 24m",
+                            "Organic Fresh Whole Milk", "Keep refrigerated at +4°C after opening",
+                            "Mozzarella Cheese", "Kitchen Tablet"
+                    );
+            }
+        }
+    }
+
+    private void prepareEnvironment(String languageCode, SampleCopy copy, boolean isDark) {
         Application app = ApplicationProvider.getApplicationContext();
-        Locale locale = new Locale(languageCode);
+        Locale locale = Locale.forLanguageTag(languageCode);
         Locale.setDefault(locale);
         LocaleHelper.setLocale(app, languageCode);
         AppCompatDelegate.setDefaultNightMode(
@@ -165,30 +322,30 @@ public class FastlaneScreenshotsTest {
                 .build();
         AppDatabase.setTestInstance(db);
 
-        seedSampleData(app, isItalian);
+        seedSampleData(app, copy);
 
         Repository repo = Repository.getInstance(app);
         repo.setCurrentDispensaId(1);
         waitForAsyncTasks();
     }
 
-    private void seedSampleData(Context context, boolean isItalian) {
+    private void seedSampleData(Context context, SampleCopy copy) {
         String ownerId = InstallationIdProvider.getOrCreateInstallationId(context);
 
         // 1. Dispense (Pantries)
-        Dispensa homeDispensa = new Dispensa(isItalian ? "Dispensa Casa" : "Home Pantry", true);
+        Dispensa homeDispensa = new Dispensa(copy.homePantry, true);
         homeDispensa.id = 1;
         homeDispensa.deviceOwnerId = ownerId;
         homeDispensa.deviceOwnerName = "Google Pixel 8 Pro";
         db.dispensaDao().insert(homeDispensa);
 
-        Dispensa sharedDispensa = new Dispensa(isItalian ? "Casa al Mare (Condivisa)" : "Beach House (Shared)", false);
+        Dispensa sharedDispensa = new Dispensa(copy.sharedPantry, false);
         sharedDispensa.id = 2;
         sharedDispensa.deviceOwnerId = "remote-owner-galaxy-s24";
         sharedDispensa.deviceOwnerName = "Samsung Galaxy S24";
         db.dispensaDao().insert(sharedDispensa);
 
-        Dispensa officeDispensa = new Dispensa(isItalian ? "Snack Ufficio" : "Office Snacks", false);
+        Dispensa officeDispensa = new Dispensa(copy.officePantry, false);
         officeDispensa.id = 3;
         officeDispensa.deviceOwnerId = ownerId;
         officeDispensa.deviceOwnerName = "Google Pixel 8 Pro";
@@ -217,12 +374,12 @@ public class FastlaneScreenshotsTest {
             loc.isDefault = PredefinedData.LOCATION_PANTRY.equals(loc.getInternalKey());
         }
         StorageLocation customFridge = new StorageLocation(
-                isItalian ? "Frigo Taverna" : "Cellar Fridge",
+                copy.customFridge,
                 "CUSTOM_FRIGO_TAVERNA", 3, false, false
         );
         customFridge.dispensaId = 1;
         StorageLocation customWine = new StorageLocation(
-                isItalian ? "Cantina Vini" : "Wine Cellar",
+                copy.customWine,
                 "CUSTOM_CANTINA_VINI", 4, false, false
         );
         customWine.dispensaId = 1;
@@ -236,59 +393,59 @@ public class FastlaneScreenshotsTest {
 
         Product p1 = new Product(
                 "8001120001234", 2, now + (2 * dayMs),
-                isItalian ? "Latte Fresco Intero" : "Fresh Whole Milk",
+                copy.p1Name,
                 null, PredefinedData.LOCATION_PANTRY, now - dayMs, 3,
-                isItalian ? "Biologico, consumare entro 3gg dall'apertura" : "Organic, consume within 3d of opening"
+                copy.p1Note
         );
         p1.id = 1;
         p1.dispensaId = 1;
 
         Product p2 = new Product(
                 "8001120005678", 4, now + (120 * dayMs),
-                isItalian ? "Rigatoni Trafilati al Bronzo" : "Bronze-Die Rigatoni Pasta",
+                copy.p2Name,
                 null, PredefinedData.LOCATION_PANTRY, 0L, -1,
-                isItalian ? "Cottura 12 minuti" : "Cooking time 12 mins"
+                copy.p2Note
         );
         p2.id = 2;
         p2.dispensaId = 1;
 
         Product p3 = new Product(
                 "8001120009012", 3, now + (240 * dayMs),
-                isItalian ? "Passata di Pomodoro Rustica" : "Rustic Tomato Passata",
+                copy.p3Name,
                 null, PredefinedData.LOCATION_PANTRY, 0L, 5,
-                isItalian ? "Pomodori 100% italiani" : "100% Italian tomatoes"
+                copy.p3Note
         );
         p3.id = 3;
         p3.dispensaId = 1;
 
         Product p4 = new Product(
                 "8001120003456", 1, now + (45 * dayMs),
-                isItalian ? "Bevanda Avena Barista" : "Oat Milk Barista Edition",
+                copy.p4Name,
                 null, PredefinedData.LOCATION_PANTRY, 0L, 5,
-                isItalian ? "Senza zuccheri aggiunti" : "No added sugars"
+                copy.p4Note
         );
         p4.id = 4;
         p4.dispensaId = 1;
 
         db.productDao().insertAll(Arrays.asList(p1, p2, p3, p4));
 
-        CategoryDefinition cat1 = new CategoryDefinition(isItalian ? "Latticini" : "Dairy");
+        CategoryDefinition cat1 = new CategoryDefinition(copy.catDairy);
         long cat1Id = db.categoryDefinitionDao().insert(cat1);
-        CategoryDefinition cat2 = new CategoryDefinition(isItalian ? "Biologico" : "Organic");
+        CategoryDefinition cat2 = new CategoryDefinition(copy.catOrganic);
         long cat2Id = db.categoryDefinitionDao().insert(cat2);
         db.productCategoryLinkDao().insert(new ProductCategoryLink(1, (int) cat1Id));
         db.productCategoryLinkDao().insert(new ProductCategoryLink(1, (int) cat2Id));
 
         // 5. Shopping List Items
-        ShoppingItem s1 = new ShoppingItem(isItalian ? "Olio Extravergine d'Oliva" : "Extra Virgin Olive Oil", 1, false);
+        ShoppingItem s1 = new ShoppingItem(copy.shop1, 1, false);
         s1.dispensaId = 1;
-        ShoppingItem s2 = new ShoppingItem(isItalian ? "Uova Biologiche (x6)" : "Organic Eggs (6 pack)", 2, false);
+        ShoppingItem s2 = new ShoppingItem(copy.shop2, 2, false);
         s2.dispensaId = 1;
-        ShoppingItem s3 = new ShoppingItem(isItalian ? "Farina Tipo 00 (1kg)" : "All-Purpose Flour (1kg)", 1, false);
+        ShoppingItem s3 = new ShoppingItem(copy.shop3, 1, false);
         s3.dispensaId = 1;
-        ShoppingItem s4 = new ShoppingItem(isItalian ? "Caffè Macinato Moka" : "Ground Espresso Coffee", 2, true);
+        ShoppingItem s4 = new ShoppingItem(copy.shop4, 2, true);
         s4.dispensaId = 1;
-        ShoppingItem s5 = new ShoppingItem(isItalian ? "Parmigiano Reggiano 24m" : "Parmesan Cheese 24m", 1, true);
+        ShoppingItem s5 = new ShoppingItem(copy.shop5, 1, true);
         s5.dispensaId = 1;
 
         db.shoppingItemDao().insertAll(Arrays.asList(s1, s2, s3, s4, s5));
@@ -297,32 +454,100 @@ public class FastlaneScreenshotsTest {
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-notnight-xxhdpi")
     public void captureItalianLightScreenshots() throws Exception {
-        prepareEnvironment("it", true, false);
-        captureAllActivitiesForLocale("it-IT", true, "light");
+        SampleCopy copy = SampleCopy.forLanguage("it");
+        prepareEnvironment("it", copy, false);
+        captureAllActivitiesForLocale("it-IT", copy, "light");
     }
 
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-night-xxhdpi")
     public void captureItalianDarkScreenshots() throws Exception {
-        prepareEnvironment("it", true, true);
-        captureAllActivitiesForLocale("it-IT", true, "dark");
+        SampleCopy copy = SampleCopy.forLanguage("it");
+        prepareEnvironment("it", copy, true);
+        captureAllActivitiesForLocale("it-IT", copy, "dark");
     }
 
     @Test
     @Config(qualifiers = "en-rUS-w411dp-h891dp-notnight-xxhdpi")
     public void captureEnglishLightScreenshots() throws Exception {
-        prepareEnvironment("en", false, false);
-        captureAllActivitiesForLocale("en-US", false, "light");
+        SampleCopy copy = SampleCopy.forLanguage("en");
+        prepareEnvironment("en", copy, false);
+        captureAllActivitiesForLocale("en-US", copy, "light");
     }
 
     @Test
     @Config(qualifiers = "en-rUS-w411dp-h891dp-night-xxhdpi")
     public void captureEnglishDarkScreenshots() throws Exception {
-        prepareEnvironment("en", false, true);
-        captureAllActivitiesForLocale("en-US", false, "dark");
+        SampleCopy copy = SampleCopy.forLanguage("en");
+        prepareEnvironment("en", copy, true);
+        captureAllActivitiesForLocale("en-US", copy, "dark");
     }
 
-    private void captureAllActivitiesForLocale(String fastlaneLocaleDir, boolean isItalian, String themeSuffix) throws Exception {
+    @Test
+    @Config(qualifiers = "de-rDE-w411dp-h891dp-notnight-xxhdpi")
+    public void captureGermanLightScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("de");
+        prepareEnvironment("de", copy, false);
+        captureAllActivitiesForLocale("de-DE", copy, "light");
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w411dp-h891dp-night-xxhdpi")
+    public void captureGermanDarkScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("de");
+        prepareEnvironment("de", copy, true);
+        captureAllActivitiesForLocale("de-DE", copy, "dark");
+    }
+
+    @Test
+    @Config(qualifiers = "el-rGR-w411dp-h891dp-notnight-xxhdpi")
+    public void captureGreekLightScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("el");
+        prepareEnvironment("el", copy, false);
+        captureAllActivitiesForLocale("el-GR", copy, "light");
+    }
+
+    @Test
+    @Config(qualifiers = "el-rGR-w411dp-h891dp-night-xxhdpi")
+    public void captureGreekDarkScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("el");
+        prepareEnvironment("el", copy, true);
+        captureAllActivitiesForLocale("el-GR", copy, "dark");
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp-notnight-xxhdpi")
+    public void capturePortugueseBrLightScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("pt-BR");
+        prepareEnvironment("pt-BR", copy, false);
+        captureAllActivitiesForLocale("pt-BR", copy, "light");
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp-night-xxhdpi")
+    public void capturePortugueseBrDarkScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("pt-BR");
+        prepareEnvironment("pt-BR", copy, true);
+        captureAllActivitiesForLocale("pt-BR", copy, "dark");
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w411dp-h891dp-notnight-xxhdpi")
+    public void captureRussianLightScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("ru");
+        prepareEnvironment("ru", copy, false);
+        captureAllActivitiesForLocale("ru-RU", copy, "light");
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU-w411dp-h891dp-night-xxhdpi")
+    public void captureRussianDarkScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("ru");
+        prepareEnvironment("ru", copy, true);
+        captureAllActivitiesForLocale("ru-RU", copy, "dark");
+    }
+
+    private void captureAllActivitiesForLocale(String fastlaneLocaleDir, SampleCopy copy, String themeSuffix) throws Exception {
         // 1. MainActivity
         try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
             controller.setup();
@@ -349,7 +574,7 @@ public class FastlaneScreenshotsTest {
             EditText etNote = act.findViewById(R.id.editTextNote);
             ChipGroup chipGroup = act.findViewById(R.id.chipGroupCategories);
 
-            if (etName != null) etName.setText(isItalian ? "Latte Fresco Intero Bio" : "Organic Fresh Whole Milk");
+            if (etName != null) etName.setText(copy.editProductName);
             if (etQty != null) etQty.setText("2");
             if (etExpiry != null) {
                 String dateStr = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
@@ -358,12 +583,10 @@ public class FastlaneScreenshotsTest {
             }
             if (etShelf != null) etShelf.setText("3");
             if (etNote != null) {
-                etNote.setText(isItalian
-                        ? "Conservare in frigo a +4°C dopo l'apertura"
-                        : "Keep refrigerated at +4°C after opening");
+                etNote.setText(copy.editProductNote);
             }
             if (chipGroup != null && chipGroup.getChildCount() == 0) {
-                for (String tag : (isItalian ? new String[]{"Latticini", "Biologico", "Colazione"} : new String[]{"Dairy", "Organic", "Breakfast"})) {
+                for (String tag : new String[]{copy.catDairy, copy.catOrganic, copy.catBreakfast}) {
                     Chip chip = new Chip(act);
                     chip.setText(tag);
                     chip.setCloseIconVisible(true);
@@ -380,7 +603,7 @@ public class FastlaneScreenshotsTest {
             waitForAsyncTasks();
             EditText etNewItem = controller.get().findViewById(R.id.editTextItemName);
             EditText etNewQty = controller.get().findViewById(R.id.editTextItemQuantity);
-            if (etNewItem != null) etNewItem.setText(isItalian ? "Mozzarella di Bufala" : "Mozzarella Cheese");
+            if (etNewItem != null) etNewItem.setText(copy.newShopItem);
             if (etNewQty != null) etNewQty.setText("2");
             captureActivity(controller.get(), fastlaneLocaleDir, "03_shopping_list_activity_" + themeSuffix + ".jpeg");
         }
@@ -407,7 +630,7 @@ public class FastlaneScreenshotsTest {
             controller.setup();
             waitForAsyncTasks();
             ManageDevicesActivity act = controller.get();
-            injectFakeDevices(act, isItalian);
+            injectFakeDevices(act, copy);
             waitForAsyncTasks();
             captureActivity(act, fastlaneLocaleDir, "06_manage_devices_activity_" + themeSuffix + ".jpeg");
         }
@@ -505,7 +728,7 @@ public class FastlaneScreenshotsTest {
     }
 
     @SuppressWarnings("unchecked")
-    private void injectFakeDevices(ManageDevicesActivity activity, boolean isItalian) throws Exception {
+    private void injectFakeDevices(ManageDevicesActivity activity, SampleCopy copy) throws Exception {
         String selfId = InstallationIdProvider.getOrCreateInstallationId(activity);
 
         Field listField = ManageDevicesActivity.class.getDeclaredField("deviceList");
@@ -514,7 +737,7 @@ public class FastlaneScreenshotsTest {
         deviceList.clear();
         deviceList.add(new PantryDevice(selfId, "Google Pixel 8 Pro"));
         deviceList.add(new PantryDevice("dev-galaxy-s24-99a1", "Samsung Galaxy S24"));
-        deviceList.add(new PantryDevice("dev-tablet-cucina-44b2", isItalian ? "Tablet Cucina" : "Kitchen Tablet"));
+        deviceList.add(new PantryDevice("dev-tablet-cucina-44b2", copy.kitchenTablet));
 
         Field adapterField = ManageDevicesActivity.class.getDeclaredField("adapter");
         adapterField.setAccessible(true);

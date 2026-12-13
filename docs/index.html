@@ -182,6 +182,50 @@
       color: var(--primary);
     }
 
+    .lang-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lang-select-wrap::before {
+      content: "🌐";
+      position: absolute;
+      left: 11px;
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .lang-select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 11px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 28px 7px 32px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-select:hover,
+    .lang-select:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
     /* Hero */
     .hero {
       padding: 68px 0 80px;
@@ -773,9 +817,15 @@
       </nav>
 
       <div class="nav-controls">
-        <div class="pill-switch" role="group" aria-label="Language switch">
-          <button type="button" class="pill-btn active" id="lang-it" onclick="setLanguage('it')">IT</button>
-          <button type="button" class="pill-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
+        <div class="lang-select-wrap">
+          <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+            <option value="it">Italiano</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="el">Ελληνικά</option>
+            <option value="pt-BR">Português (BR)</option>
+            <option value="ru">Русский</option>
+          </select>
         </div>
 
         <button type="button" class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
@@ -825,7 +875,7 @@
           <div class="hero-meta">
             <span>📱 Android 8.1+ (API 27+)</span>
             <span data-i18n="meta_langs">🌍 Lingue: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский</span>
-            <span>🛡️ Licenza GPL-3.0</span>
+            <span data-i18n="meta_license">🛡️ Licenza GPL-3.0</span>
           </div>
         </div>
 
@@ -1044,7 +1094,7 @@
       <div class="footer-links">
         <a href="https://ko-fi.com/dispensaapp" target="_blank" rel="noopener">☕ Ko-fi</a>
         <a href="https://paypal.me/EnricoFrigoVr" target="_blank" rel="noopener">💳 PayPal</a>
-        <a href="privacy.html">Privacy Policy</a>
+        <a href="privacy.html" data-i18n="footer_privacy">Privacy Policy</a>
         <a href="terms.html" data-i18n="footer_terms">Termini di Servizio</a>
         <a href="https://github.com/enricofrigo/dispensa" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/enricofrigo/dispensa/issues" target="_blank" rel="noopener" data-i18n="footer_issues">Segnala un problema</a>
@@ -1067,6 +1117,7 @@
         hero_title: 'Zero sprechi in cucina.<br /><span class="highlight">La tua dispensa</span> sempre sotto controllo.',
         hero_subtitle: "Monitora le scadenze alimentari, aggiungi prodotti in un istante con barcode e OCR, gestisci la lista della spesa e condividi la dispensa in famiglia usando il tuo spazio cloud o locale.",
         meta_langs: "🌍 Lingue: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский",
+        meta_license: "🛡️ Licenza GPL-3.0",
         feat_eyebrow: "Funzionalità Principali",
         feat_title: "Tutto ciò che serve per organizzare la spesa e la cucina",
         feat_desc: "Progettata per essere velocissima nell'uso quotidiano, senza costringerti a creare account su server di terze parti.",
@@ -1108,6 +1159,7 @@
         btn_kofi: "Offri un caffè su Ko-fi",
         btn_paypal: "Dona con PayPal",
         footer_copy: "Sviluppata da Enrico Frigo. Progetto Open Source.",
+        footer_privacy: "Privacy Policy",
         footer_terms: "Termini di Servizio",
         footer_issues: "Segnala un problema"
       },
@@ -1124,6 +1176,7 @@
         hero_title: 'Cut food waste.<br /><span class="highlight">Your home pantry</span> always under control.',
         hero_subtitle: "Track food expiration dates, add items in seconds via barcode & OCR, manage your shopping list, and sync pantries across family devices using your own cloud or local storage.",
         meta_langs: "🌍 Languages: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский",
+        meta_license: "🛡️ GPL-3.0 License",
         feat_eyebrow: "Key Features",
         feat_title: "Everything you need to organize your kitchen and groceries",
         feat_desc: "Built for speed in everyday use, without forcing you to sign up for proprietary cloud accounts.",
@@ -1165,13 +1218,265 @@
         btn_kofi: "Buy me a coffee on Ko-fi",
         btn_paypal: "Donate via PayPal",
         footer_copy: "Developed by Enrico Frigo. Open Source Project.",
+        footer_privacy: "Privacy Policy",
         footer_terms: "Terms of Service",
         footer_issues: "Report an Issue"
+      },
+      de: {
+        page_title: "Dispensa — Vorratskammer verwalten & Lebensmittelverschwendung vermeiden",
+        nav_features: "Funktionen",
+        nav_sync: "Synchronisierung",
+        nav_screenshots: "Screenshots",
+        nav_support: "Unterstützen",
+        theme_dark: "Dunkel",
+        theme_light: "Hell",
+        badge_foss: "✨ 100 % Kostenlos & Open Source",
+        badge_privacy: "🔒 Offline-First & Werbefrei",
+        hero_title: 'Weniger Lebensmittelverschwendung.<br /><span class="highlight">Deine Vorratskammer</span> immer im Griff.',
+        hero_subtitle: "Behalte Mindesthaltbarkeitsdaten im Blick, erfasse Produkte blitzschnell per Barcode & OCR, verwalte deine Einkaufsliste und synchronisiere Vorräte in der Familie über deine eigene Cloud oder lokal.",
+        meta_langs: "🌍 Sprachen: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский",
+        meta_license: "🛡️ GPL-3.0-Lizenz",
+        feat_eyebrow: "Hauptfunktionen",
+        feat_title: "Alles, was du für Küche und Einkauf brauchst",
+        feat_desc: "Für den schnellen Alltag entwickelt – ganz ohne Zwang zu einem Konto auf fremden Servern.",
+        f1_title: "Barcode- & Ablaufdatum-OCR",
+        f1_desc: "Scanne Barcodes für Produktname und Foto aus Open Food Facts und lies das Haltbarkeitsdatum direkt von der Verpackung per OCR.",
+        f2_title: "Anti-Verschwendungs-Benachrichtigungen",
+        f2_desc: "Erhalte rechtzeitig Erinnerungen für ablaufende Produkte und verfolge automatisch die Haltbarkeit nach dem Öffnen.",
+        f3_title: "Dezentraler Familien-Sync",
+        f3_desc: "Synchronisiere mehrere Geräte per WebDAV (Nextcloud, ownCloud), Google Drive oder lokalem Ordner (SAF). Lade Familienmitglieder per verschlüsseltem QR-Code ein.",
+        f4_title: "Lagerorte & Kategorien",
+        f4_desc: "Ordne deine Lebensmittel in Kühlschrank, Gefrierfach, Vorratskammer, Keller oder eigene Lagerorte ein und filtere schnell nach Tags und Kategorien.",
+        f5_title: "Integrierte Einkaufsliste",
+        f5_desc: "Milch leer? Mit einem Tipp auf die Einkaufsliste setzen oder den schnellen Verbrauchsscanner nutzen, wenn ein Produkt aufgebraucht ist.",
+        f6_title: "Offline-First & Backups",
+        f6_desc: "Alle Daten bleiben auf deinem Smartphone und funktionieren auch ohne Internet. Exportiere und importiere jederzeit vollständige JSON-Backups.",
+        sync_eyebrow: "Sicheres Teilen",
+        sync_title: "Deine Daten gehören dir. Synchronisiere, wo du möchtest.",
+        sync_desc: "Anders als herkömmliche Apps speichert Dispensa deine Vorräte nicht auf einem proprietären Zentralserver. Wähle deinen eigenen Speicheranbieter und teile den Zugriff mit deinem Haushalt.",
+        step1_title: "Geteilten Ordner einrichten",
+        step1_desc: "Verbinde deinen Nextcloud-/WebDAV-Server, Google Drive oder einen lokalen Ordner auf dem Gerät.",
+        step2_title: "QR-Code oder Einladungslink erstellen",
+        step2_desc: "Zugangsdaten und Schlüssel werden geschützt direkt zwischen euren Geräten ausgetauscht.",
+        step3_title: "Immer synchron",
+        step3_desc: "Jedes hinzugefügte oder verbrauchte Produkt wird automatisch im Hintergrund synchronisiert.",
+        shots_eyebrow: "Material-3-Oberfläche",
+        shots_title: "Dispensa in Aktion",
+        shots_desc: "Klicke auf einen Screenshot zum Vergrößern oder wechsle zwischen hellem und dunklem Design.",
+        shots_light: "☀️ Heller Modus",
+        shots_dark: "🌙 Dunkler Modus",
+        cap_1: "Vorratskammer & Haltbarkeit",
+        cap_2: "Produktdetails & Öffnungsdatum",
+        cap_3: "Einkaufsliste",
+        cap_4: "Geteilte Vorratskammern",
+        cap_5: "Schnelleinladung per QR-Code",
+        cap_6: "Individuelle Lagerorte",
+        support_eyebrow: "Unterstützung & Spenden",
+        support_title: "Gefällt dir Dispensa? Unterstütze das Projekt!",
+        support_desc: "Dispensa ist 100 % kostenlos, Open Source und frei von Werbung oder Tracking. Wenn dir die App hilft, Lebensmittelverschwendung zu reduzieren, kannst du die Weiterentwicklung mit einer freien Spende oder einem Kaffee unterstützen.",
+        btn_kofi: "Kaffee auf Ko-fi ausgeben",
+        btn_paypal: "Über PayPal spenden",
+        footer_copy: "Entwickelt von Enrico Frigo. Open-Source-Projekt.",
+        footer_privacy: "Datenschutz",
+        footer_terms: "Nutzungsbedingungen",
+        footer_issues: "Problem melden"
+      },
+      el: {
+        page_title: "Dispensa — Διαχείριση ντουλαπιού & παρακολούθηση ημερομηνιών λήξης",
+        nav_features: "Λειτουργίες",
+        nav_sync: "Συγχρονισμός",
+        nav_screenshots: "Στιγμιότυπα",
+        nav_support: "Υποστήριξη",
+        theme_dark: "Σκούρο",
+        theme_light: "Φωτεινό",
+        badge_foss: "✨ 100% Δωρεάν & Ανοιχτού Κώδικα",
+        badge_privacy: "🔒 Offline-First & Χωρίς Διαφημίσεις",
+        hero_title: 'Μηδενική σπατάλη στην κουζίνα.<br /><span class="highlight">Το ντουλάπι σου</span> πάντα υπό έλεγχο.',
+        hero_subtitle: "Παρακολούθησε τις ημερομηνίες λήξης, πρόσθεσε προϊόντα σε δευτερόλεπτα με barcode & OCR, διαχειρίσου τη λίστα αγορών και συγχρόνισε το ντουλάπι με την οικογένεια μέσω του δικού σου cloud ή τοπικού φακέλου.",
+        meta_langs: "🌍 Γλώσσες: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский",
+        meta_license: "🛡️ Άδεια GPL-3.0",
+        feat_eyebrow: "Βασικές Λειτουργίες",
+        feat_title: "Όλα όσα χρειάζεσαι για να οργανώσεις την κουζίνα και τα ψώνια σου",
+        feat_desc: "Σχεδιασμένη για ταχύτητα στην καθημερινή χρήση, χωρίς να σε υποχρεώνει να φτιάξεις λογαριασμό σε διακομιστές τρίτων.",
+        f1_title: "Barcode & OCR Λήξης",
+        f1_desc: "Σκάναρε το barcode για όνομα και φωτογραφία από το Open Food Facts και διάβασε την ημερομηνία λήξης απευθείας από τη συσκευασία με OCR.",
+        f2_title: "Ειδοποιήσεις Κατά της Σπατάλης",
+        f2_desc: "Λάβε έγκαιρες υπενθυμίσεις πριν λήξουν τα τρόφιμα και παρακολούθησε τη διάρκεια ζωής μετά το άνοιγμα της συσκευασίας.",
+        f3_title: "Αποκεντρωμένος Οικογενειακός Συγχρονισμός",
+        f3_desc: "Συγχρόνισε πολλές συσκευές μέσω WebDAV (Nextcloud, ownCloud), Google Drive ή τοπικού φακέλου (SAF). Προσκάλεσε την οικογένεια με κρυπτογραφημένο QR Code.",
+        f4_title: "Χώροι Αποθήκευσης & Κατηγορίες",
+        f4_desc: "Οργάνωσε τα τρόφιμα σε Ψυγείο, Κατάψυξη, Ντουλάπι, Κελάρι ή δικούς σου χώρους και φίλτραρε γρήγορα ανά ετικέτα και κατηγορία.",
+        f5_title: "Ενσωματωμένη Λίστα Αγορών",
+        f5_desc: "Τελείωσε το γάλα; Πρόσθεσέ το στη λίστα αγορών με ένα πάτημα ή χρησιμοποίησε τον γρήγορο σαρωτή κατανάλωσης όταν αδειάζει ένα προϊόν.",
+        f6_title: "Offline-First & Αντίγραφα Ασφαλείας",
+        f6_desc: "Όλα τα δεδομένα μένουν στη συσκευή σου και λειτουργούν και χωρίς ίντερνετ. Κάνε εξαγωγή και εισαγωγή πλήρων αντιγράφων JSON όποτε θέλεις.",
+        sync_eyebrow: "Ιδιωτικός Διαμοιρασμός",
+        sync_title: "Τα δεδομένα σου μένουν δικά σου. Συγχρόνισε όπου επιλέγεις.",
+        sync_desc: "Σε αντίθεση με άλλες εφαρμογές, το Dispensa δεν αποθηκεύει τα τρόφιμά σου σε ιδιόκτητο κεντρικό διακομιστή. Διάλεξε τον πάροχο αποθήκευσης που προτιμάς και μοιράσου την πρόσβαση με το σπίτι σου.",
+        step1_title: "Ρύθμισε τον κοινόχρηστο φάκελο",
+        step1_desc: "Σύνδεσε τον διακομιστή Nextcloud/WebDAV, το Google Drive ή έναν τοπικό φάκελο στη συσκευή σου.",
+        step2_title: "Δημιούργησε QR Code ή σύνδεσμο πρόσκλησης",
+        step2_desc: "Τα στοιχεία πρόσβασης και τα κλειδιά κρυπτογράφησης ανταλλάσσονται με ασφάλεια απευθείας μεταξύ των συσκευών σας.",
+        step3_title: "Πάντα συγχρονισμένο",
+        step3_desc: "Κάθε προϊόν που προστίθεται ή καταναλώνεται συγχρονίζεται αυτόματα στο παρασκήνιο.",
+        shots_eyebrow: "Περιβάλλον Material 3",
+        shots_title: "Δες το Dispensa σε δράση",
+        shots_desc: "Πάτησε σε οποιοδήποτε στιγμιότυπο για μεγέθυνση ή δοκίμασε την προεπισκόπηση σε Φωτεινή και Σκούρα λειτουργία.",
+        shots_light: "☀️ Φωτεινή Λειτουργία",
+        shots_dark: "🌙 Σκούρα Λειτουργία",
+        cap_1: "Ντουλάπι & Λήξεις",
+        cap_2: "Καρτέλα Προϊόντος & Άνοιγμα",
+        cap_3: "Λίστα Αγορών",
+        cap_4: "Κοινόχρηστα Ντουλάπια",
+        cap_5: "Γρήγορη Πρόσκληση με QR Code",
+        cap_6: "Προσαρμόσιμοι Χώροι",
+        support_eyebrow: "Υποστήριξη & Δωρεές",
+        support_title: "Σου αρέσει το Dispensa; Υποστήριξε το έργο!",
+        support_desc: "Το Dispensa είναι 100% δωρεάν, ανοιχτού κώδικα και χωρίς διαφημίσεις ή παρακολούθηση. Αν σε βοηθά να μειώσεις τη σπατάλη τροφίμων και να οργανώσεις την κουζίνα σου, μπορείς να στηρίξεις την ανάπτυξή του με μια δωρεά ή κερνώντας έναν καφέ.",
+        btn_kofi: "Κέρασε έναν καφέ στο Ko-fi",
+        btn_paypal: "Δωρεά μέσω PayPal",
+        footer_copy: "Αναπτύχθηκε από τον Enrico Frigo. Έργο Ανοιχτού Κώδικα.",
+        footer_privacy: "Πολιτική Απορρήτου",
+        footer_terms: "Όροι Χρήσης",
+        footer_issues: "Αναφορά προβλήματος"
+      },
+      "pt-BR": {
+        page_title: "Dispensa — Gerencie sua despensa e evite o desperdício",
+        nav_features: "Recursos",
+        nav_sync: "Sincronização",
+        nav_screenshots: "Capturas",
+        nav_support: "Apoiar",
+        theme_dark: "Escuro",
+        theme_light: "Claro",
+        badge_foss: "✨ 100% Grátis e Código Aberto",
+        badge_privacy: "🔒 Offline-First e Sem Anúncios",
+        hero_title: 'Zero desperdício na cozinha.<br /><span class="highlight">Sua despensa</span> sempre sob controle.',
+        hero_subtitle: "Acompanhe datas de validade, adicione produtos em segundos com código de barras e OCR, gerencie sua lista de compras e sincronize a despensa em família usando sua própria nuvem ou pasta local.",
+        meta_langs: "🌍 Idiomas: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский",
+        meta_license: "🛡️ Licença GPL-3.0",
+        feat_eyebrow: "Principais Recursos",
+        feat_title: "Tudo o que você precisa para organizar sua cozinha e compras",
+        feat_desc: "Feito para ser rápido no dia a dia, sem obrigar você a criar contas em servidores de terceiros.",
+        f1_title: "Código de Barras e OCR de Validade",
+        f1_desc: "Escaneie códigos de barras para buscar nome e foto no Open Food Facts e leia a data de validade direto da embalagem com OCR.",
+        f2_title: "Alertas Anti-Desperdício",
+        f2_desc: "Receba lembretes automáticos antes que os alimentos vençam e acompanhe também a validade após a embalagem aberta.",
+        f3_title: "Sincronização Familiar Descentralizada",
+        f3_desc: "Sincronize vários dispositivos via WebDAV (Nextcloud, ownCloud), Google Drive ou pasta local (SAF). Convide familiares com um QR Code criptografado.",
+        f4_title: "Locais e Categorias",
+        f4_desc: "Organize seus alimentos em Geladeira, Freezer, Despensa, Adega ou locais personalizados e filtre rapidamente por tags e categorias.",
+        f5_title: "Lista de Compras Integrada",
+        f5_desc: "Acabou o leite? Mova para a lista de compras com um toque ou use o scanner rápido de consumo ao terminar um produto.",
+        f6_title: "Offline-First e Backups",
+        f6_desc: "Todos os dados ficam no seu celular e funcionam sem internet. Exporte e importe backups completos em JSON quando quiser.",
+        sync_eyebrow: "Compartilhamento Seguro",
+        sync_title: "Seus dados continuam seus. Sincronize onde preferir.",
+        sync_desc: "Ao contrário de apps tradicionais, o Dispensa não guarda seus hábitos alimentares em um servidor central proprietário. Escolha seu próprio provedor e compartilhe o acesso com quem mora com você.",
+        step1_title: "Configure a pasta compartilhada",
+        step1_desc: "Conecte seu servidor Nextcloud/WebDAV, Google Drive ou uma pasta local no dispositivo.",
+        step2_title: "Gere o QR Code ou link de convite",
+        step2_desc: "As chaves de acesso são compartilhadas de forma protegida diretamente entre os seus dispositivos.",
+        step3_title: "Despensa sempre sincronizada",
+        step3_desc: "Cada item adicionado ou consumido é sincronizado automaticamente em segundo plano.",
+        shots_eyebrow: "Interface Material 3",
+        shots_title: "Veja o Dispensa em ação",
+        shots_desc: "Clique em qualquer tela para ampliar ou alterne a prévia entre o modo Claro e o Escuro.",
+        shots_light: "☀️ Modo Claro",
+        shots_dark: "🌙 Modo Escuro",
+        cap_1: "Despensa e Validades",
+        cap_2: "Detalhes do Produto e Abertura",
+        cap_3: "Lista de Compras",
+        cap_4: "Despensas Compartilhadas",
+        cap_5: "Convite Rápido por QR Code",
+        cap_6: "Locais Personalizáveis",
+        support_eyebrow: "Apoio e Doações",
+        support_title: "Gosta do Dispensa? Apoie o projeto!",
+        support_desc: "O Dispensa é um aplicativo livre, 100% gratuito, de código aberto e sem anúncios ou rastreamento. Se ele ajuda você a reduzir o desperdício e organizar sua cozinha, considere apoiar o desenvolvimento contínuo com uma doação ou pagando um café.",
+        btn_kofi: "Pague um café no Ko-fi",
+        btn_paypal: "Doar via PayPal",
+        footer_copy: "Desenvolvido por Enrico Frigo. Projeto Open Source.",
+        footer_privacy: "Política de Privacidade",
+        footer_terms: "Termos de Serviço",
+        footer_issues: "Relatar um problema"
+      },
+      ru: {
+        page_title: "Dispensa — Учёт продуктов и контроль сроков годности",
+        nav_features: "Возможности",
+        nav_sync: "Синхронизация",
+        nav_screenshots: "Скриншоты",
+        nav_support: "Поддержать",
+        theme_dark: "Тёмная",
+        theme_light: "Светлая",
+        badge_foss: "✨ 100% Бесплатно и Open Source",
+        badge_privacy: "🔒 Offline-First и без рекламы",
+        hero_title: 'Меньше пищевых отходов.<br /><span class="highlight">Ваши запасы</span> всегда под контролем.',
+        hero_subtitle: "Отслеживайте сроки годности, добавляйте продукты за секунды по штрихкоду и OCR, ведите список покупок и синхронизируйте кладовую с семьёй через собственное облако или локальную папку.",
+        meta_langs: "🌍 Языки: Italiano, English, Deutsch, Ελληνικά, Português (BR), Русский",
+        meta_license: "🛡️ Лицензия GPL-3.0",
+        feat_eyebrow: "Основные возможности",
+        feat_title: "Всё необходимое для порядка на кухне и в покупках",
+        feat_desc: "Создано для быстрой ежедневной работы — без принудительной регистрации на сторонних серверах.",
+        f1_title: "Штрихкод и OCR срока годности",
+        f1_desc: "Сканируйте штрихкод для загрузки названия и фото из Open Food Facts и считывайте дату годности прямо с упаковки с помощью OCR.",
+        f2_title: "Умные уведомления о сроках",
+        f2_desc: "Получайте своевременные напоминания до истечения срока годности и отслеживайте срок хранения после вскрытия упаковки.",
+        f3_title: "Децентрализованная семейная синхронизация",
+        f3_desc: "Синхронизируйте устройства через WebDAV (Nextcloud, ownCloud), Google Drive или локальную папку (SAF). Приглашайте близких по зашифрованному QR-коду.",
+        f4_title: "Места хранения и категории",
+        f4_desc: "Распределяйте продукты по холодильнику, морозилке, кладовой, погребу или своим местам и быстро фильтруйте по тегам и категориям.",
+        f5_title: "Встроенный список покупок",
+        f5_desc: "Закончилось молоко? Добавьте его в список покупок одним касанием или используйте быстрый сканер расхода, когда продукт закончился.",
+        f6_title: "Offline-First и резервные копии",
+        f6_desc: "Все данные хранятся на вашем телефоне и работают без интернета. Экспортируйте и восстанавливайте полные резервные копии в JSON в любой момент.",
+        sync_eyebrow: "Безопасный обмен",
+        sync_title: "Ваши данные принадлежат вам. Синхронизируйте где удобно.",
+        sync_desc: "В отличие от обычных приложений, Dispensa не хранит ваши запасы на проприетарном центральном сервере. Выбирайте удобное хранилище сами и делитесь доступом с семьёй.",
+        step1_title: "Настройте общую папку",
+        step1_desc: "Подключите свой сервер Nextcloud/WebDAV, Google Drive или локальную папку на устройстве.",
+        step2_title: "Создайте QR-код или ссылку-приглашение",
+        step2_desc: "Ключи доступа и шифрования безопасно передаются напрямую между вашими устройствами.",
+        step3_title: "Всегда актуальные запасы",
+        step3_desc: "Каждое добавление или расход продукта автоматически синхронизируется в фоне.",
+        shots_eyebrow: "Интерфейс Material 3",
+        shots_title: "Посмотрите Dispensa в деле",
+        shots_desc: "Нажмите на любой скриншот для увеличения или переключите предпросмотр между светлой и тёмной темой.",
+        shots_light: "☀️ Светлая тема",
+        shots_dark: "🌙 Тёмная тема",
+        cap_1: "Кладовая и сроки годности",
+        cap_2: "Карточка продукта и вскрытие",
+        cap_3: "Список покупок",
+        cap_4: "Общие кладовые",
+        cap_5: "Быстрое приглашение по QR-коду",
+        cap_6: "Настраиваемые места хранения",
+        support_eyebrow: "Поддержка и пожертвования",
+        support_title: "Нравится Dispensa? Поддержите проект!",
+        support_desc: "Dispensa — полностью бесплатное приложение с открытым исходным кодом, без рекламы и слежки. Если оно помогает вам сокращать пищевые отходы и наводить порядок на кухне, вы можете поддержать разработку добровольным пожертвованием или чашкой кофе.",
+        btn_kofi: "Угостить кофе на Ko-fi",
+        btn_paypal: "Поддержать через PayPal",
+        footer_copy: "Разработано Энрико Фриго. Проект с открытым исходным кодом.",
+        footer_privacy: "Политика конфиденциальности",
+        footer_terms: "Условия использования",
+        footer_issues: "Сообщить о проблеме"
       }
     };
 
+    const supportedLangs = ["it", "en", "de", "el", "pt-BR", "ru"];
     let currentLang = "it";
     let currentShotTheme = "light";
+
+    function resolveLanguage(rawLang) {
+      if (!rawLang || typeof rawLang !== "string") return null;
+      const lower = rawLang.trim().toLowerCase();
+      const exact = supportedLangs.find((code) => code.toLowerCase() === lower);
+      if (exact) return exact;
+      if (lower.startsWith("it")) return "it";
+      if (lower.startsWith("de")) return "de";
+      if (lower.startsWith("el")) return "el";
+      if (lower.startsWith("pt")) return "pt-BR";
+      if (lower.startsWith("ru")) return "ru";
+      if (lower.startsWith("en")) return "en";
+      return null;
+    }
 
     function updateScreenshots() {
       document.querySelectorAll("img[data-shot]").forEach((img) => {
@@ -1183,10 +1488,10 @@
     }
 
     function setLanguage(lang) {
-      currentLang = lang === "en" ? "en" : "it";
+      currentLang = resolveLanguage(lang) || "en";
       try { localStorage.setItem("dispensa_lang", currentLang); } catch (e) {}
       document.documentElement.lang = currentLang;
-      const dict = translations[currentLang];
+      const dict = translations[currentLang] || translations.en;
       document.title = dict.page_title;
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -1196,8 +1501,10 @@
         }
       });
 
-      document.getElementById("lang-it").classList.toggle("active", currentLang === "it");
-      document.getElementById("lang-en").classList.toggle("active", currentLang === "en");
+      const langSelect = document.getElementById("lang-select");
+      if (langSelect) {
+        langSelect.value = currentLang;
+      }
 
       updateThemeButtonLabel();
       updateScreenshots();
@@ -1262,13 +1569,22 @@
     }
 
     // Inizializzazione Lingua: da localStorage, altrimenti lingua del browser
-    let initialLang = "it";
+    let initialLang = "en";
     try {
-      const savedLang = localStorage.getItem("dispensa_lang");
-      if (savedLang === "en" || savedLang === "it") {
+      const savedLang = resolveLanguage(localStorage.getItem("dispensa_lang"));
+      if (savedLang) {
         initialLang = savedLang;
-      } else if (navigator.language && !navigator.language.toLowerCase().startsWith("it")) {
-        initialLang = "en";
+      } else {
+        const browserLangs = Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language];
+        for (const candidate of browserLangs) {
+          const matched = resolveLanguage(candidate);
+          if (matched) {
+            initialLang = matched;
+            break;
+          }
+        }
       }
     } catch (e) {}
     setLanguage(initialLang);
