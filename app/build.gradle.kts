@@ -30,19 +30,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    flavorDimensionList.addAll( listOf("store"))
-
-    productFlavors {
-        create("play") {
-            dimension = "store"
-            }
-        create("fdroid"){
-            dimension = "store"
-            versionNameSuffix = "-fdroid"
-        }
-    }
-
-
     val releaseStoreFilePath = keystoreProperties.getProperty("storeFile")
         ?: System.getenv("RELEASE_STORE_FILE")
         ?: "../sign.jks"
@@ -55,15 +42,56 @@ android {
     val releaseKeyPassword = keystoreProperties.getProperty("keyPassword")
         ?: System.getenv("RELEASE_KEY_PASSWORD")
         ?: releaseStorePassword
-    val hasReleaseSigning = releaseStoreFile.exists() && !releaseStorePassword.isNullOrBlank()
+    val hasPlayReleaseSigning = releaseStoreFile.exists() && !releaseStorePassword.isNullOrBlank()
 
-    if (hasReleaseSigning) {
-        signingConfigs {
-            create("release") {
+    val fossStoreFilePath = keystoreProperties.getProperty("fossStoreFile")
+        ?: System.getenv("FOSS_STORE_FILE")
+    val fossStoreFile = fossStoreFilePath?.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
+    val fossStorePassword = keystoreProperties.getProperty("fossStorePassword")
+        ?: System.getenv("FOSS_STORE_PASSWORD")
+    val fossKeyAlias = keystoreProperties.getProperty("fossKeyAlias")
+        ?: System.getenv("FOSS_KEY_ALIAS")
+    val fossKeyPassword = keystoreProperties.getProperty("fossKeyPassword")
+        ?: System.getenv("FOSS_KEY_PASSWORD")
+        ?: fossStorePassword
+    val hasFossReleaseSigning = fossStoreFile != null &&
+        fossStoreFile.exists() &&
+        !fossStorePassword.isNullOrBlank() &&
+        !fossKeyAlias.isNullOrBlank()
+
+    signingConfigs {
+        if (hasPlayReleaseSigning) {
+            create("playRelease") {
                 storeFile = releaseStoreFile
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
+            }
+        }
+        if (hasFossReleaseSigning) {
+            create("fossRelease") {
+                storeFile = fossStoreFile
+                storePassword = fossStorePassword
+                keyAlias = fossKeyAlias
+                keyPassword = fossKeyPassword
+            }
+        }
+    }
+
+    flavorDimensionList.addAll(listOf("store"))
+
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            if (hasPlayReleaseSigning) {
+                signingConfig = signingConfigs.getByName("playRelease")
+            }
+        }
+        create("fdroid") {
+            dimension = "store"
+            versionNameSuffix = "-fdroid"
+            if (hasFossReleaseSigning) {
+                signingConfig = signingConfigs.getByName("fossRelease")
             }
         }
     }
@@ -81,9 +109,6 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            }
             ndk {
                 debugSymbolLevel = "FULL"
             }
