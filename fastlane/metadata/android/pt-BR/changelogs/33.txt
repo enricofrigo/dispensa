@@ -1,0 +1,2 @@
+• Interface de compartilhamento do Google Drive aprimorada.
+• Pequenas correções de erros e melhorias gerais de estabilidade.

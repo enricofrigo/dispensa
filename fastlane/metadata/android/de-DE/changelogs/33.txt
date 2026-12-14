@@ -1,0 +1,2 @@
+• Benutzeroberfläche für die Google-Drive-Freigabe verbessert.
+• Kleinere Fehlerbehebungen und allgemeine Stabilitätsverbesserungen.
