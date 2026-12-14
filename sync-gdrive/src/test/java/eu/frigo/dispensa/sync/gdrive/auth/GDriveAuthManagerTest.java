@@ -39,7 +39,7 @@ public class GDriveAuthManagerTest {
     }
 
     @Test
-    public void testGoogleSignInOptionsUsesDriveFileScopeInsteadOfFullDriveScope() {
+    public void testGoogleSignInOptionsMatchesActiveDriveScopeFeatureFlag() {
         com.google.android.gms.auth.api.signin.GoogleSignInOptions options = GDriveAuthManager.getGoogleSignInOptions();
         Assert.assertNotNull(options);
         com.google.android.gms.common.api.Scope[] scopes = options.getScopeArray();
@@ -53,7 +53,9 @@ public class GDriveAuthManagerTest {
                 hasFullDrive = true;
             }
         }
-        Assert.assertTrue("Must request narrow drive.file scope", hasDriveFile);
-        Assert.assertFalse("Must NOT request restricted full drive scope", hasFullDrive);
+        Assert.assertFalse("MULTI_ACCOUNT_SHARING_ENABLED should stay false until Google approves drive scope",
+                GDriveAuthManager.MULTI_ACCOUNT_SHARING_ENABLED);
+        Assert.assertTrue("Must request narrow drive.file scope while multi-account flag is false", hasDriveFile);
+        Assert.assertFalse("Must NOT request restricted full drive scope while multi-account flag is false", hasFullDrive);
     }
 }

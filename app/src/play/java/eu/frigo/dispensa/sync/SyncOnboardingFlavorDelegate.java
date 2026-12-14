@@ -86,8 +86,11 @@ public class SyncOnboardingFlavorDelegate {
     private Runnable pendingAuthAction;
 
     static final class GDriveSignInRequiredException extends IllegalStateException {
-        GDriveSignInRequiredException() {
+        final String expectedEmail;
+
+        GDriveSignInRequiredException(String expectedEmail) {
             super("GDRIVE_SIGN_IN_REQUIRED");
+            this.expectedEmail = expectedEmail;
         }
     }
 
@@ -340,14 +343,41 @@ public class SyncOnboardingFlavorDelegate {
         View gdriveCard = activity.findViewById(R.id.card_gdrive_share_section);
         if (gdriveCard != null) gdriveCard.setVisibility(View.VISIBLE);
 
+        TextView tvShareTitle = activity.findViewById(R.id.tv_gdrive_share_title);
+        TextView tvShareDesc = activity.findViewById(R.id.tv_gdrive_share_desc);
+        View cardAccountHighlight = activity.findViewById(R.id.card_gdrive_account_highlight);
+        TextView tvAccountHighlight = activity.findViewById(R.id.tv_gdrive_account_highlight);
+        View cardWebdavNote = activity.findViewById(R.id.card_gdrive_webdav_note);
         com.google.android.material.textfield.TextInputLayout tilEmail = activity.findViewById(R.id.til_gdrive_email);
         com.google.android.material.textfield.TextInputEditText etEmail = activity.findViewById(R.id.et_gdrive_email);
         View btnPickContact = activity.findViewById(R.id.btn_pick_contact);
-        View btnShareAction = activity.findViewById(R.id.btn_gdrive_share_action);
+        Button btnShareAction = activity.findViewById(R.id.btn_gdrive_share_action);
         View pbSharing = activity.findViewById(R.id.pb_gdrive_sharing);
         TextView tvSharedRecipient = activity.findViewById(R.id.tv_gdrive_shared_recipient);
         View btnShareAnother = activity.findViewById(R.id.btn_gdrive_share_another);
         View emailInputRow = activity.findViewById(R.id.ll_gdrive_email_input_row);
+
+        boolean multiAccountEnabled = GDriveAuthManager.MULTI_ACCOUNT_SHARING_ENABLED;
+        GDriveAuthManager initialAuthManager = new GDriveAuthManager(activity);
+        String ownerAccountEmail = initialAuthManager.getAccountEmail();
+
+        if (!multiAccountEnabled) {
+            if (emailInputRow != null) emailInputRow.setVisibility(View.GONE);
+            if (btnShareAnother != null) btnShareAnother.setVisibility(View.GONE);
+            if (tvShareTitle != null) tvShareTitle.setText(R.string.sync_gdrive_same_account_title);
+            String displayEmail = (ownerAccountEmail != null && !ownerAccountEmail.trim().isEmpty())
+                    ? ownerAccountEmail.trim()
+                    : "Google";
+            if (tvShareDesc != null) {
+                tvShareDesc.setText(activity.getString(R.string.sync_gdrive_same_account_desc, displayEmail));
+            }
+            if (cardAccountHighlight != null) cardAccountHighlight.setVisibility(View.VISIBLE);
+            if (tvAccountHighlight != null) {
+                tvAccountHighlight.setText(activity.getString(R.string.sync_gdrive_same_account_account_label, displayEmail));
+            }
+            if (cardWebdavNote != null) cardWebdavNote.setVisibility(View.VISIBLE);
+            if (btnShareAction != null) btnShareAction.setText(R.string.sync_gdrive_same_account_action);
+        }
 
         View.OnClickListener pickContactAction = v -> {
             try {
@@ -371,13 +401,25 @@ public class SyncOnboardingFlavorDelegate {
 
         if (btnShareAction != null) {
             btnShareAction.setOnClickListener(v -> {
-                String email = etEmail != null && etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
-                if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    if (tilEmail != null) tilEmail.setError(activity.getString(R.string.sync_gdrive_invalid_email));
-                    return;
+                final String targetEmail;
+                if (multiAccountEnabled) {
+                    String entered = etEmail != null && etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
+                    if (entered.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(entered).matches()) {
+                        if (tilEmail != null) tilEmail.setError(activity.getString(R.string.sync_gdrive_invalid_email));
+                        return;
+                    }
+                    if (tilEmail != null) tilEmail.setError(null);
+                    hideKeyboard(etEmail != null ? etEmail : v);
+                    targetEmail = entered;
+                } else {
+                    GDriveAuthManager checkAuth = new GDriveAuthManager(activity);
+                    String ownEmail = checkAuth.getAccountEmail();
+                    if (!checkAuth.isSignedIn() || ownEmail == null || ownEmail.trim().isEmpty()) {
+                        Toast.makeText(activity, R.string.sync_gdrive_not_connected, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    targetEmail = ownEmail.trim();
                 }
-                if (tilEmail != null) tilEmail.setError(null);
-                hideKeyboard(etEmail != null ? etEmail : v);
 
                 if (pbSharing != null) pbSharing.setVisibility(View.VISIBLE);
                 btnShareAction.setEnabled(false);
@@ -447,7 +489,9 @@ public class SyncOnboardingFlavorDelegate {
                             .putBoolean(SyncManager.KEY_SYNC_ENABLED, true)
                             .apply();
 
-                    client.shareFolderWithUser(folderId, email, "writer");
+                    if (multiAccountEnabled) {
+                        client.shareFolderWithUser(folderId, targetEmail, "writer");
+                    }
 
                     String deviceId = InstallationIdProvider.getOrCreateInstallationId(activity);
                     String deviceName = PreferenceManager.getDefaultSharedPreferences(activity)
@@ -476,7 +520,7 @@ public class SyncOnboardingFlavorDelegate {
                     data.put("pantryName", disp.getName());
                     data.put("remoteId", remoteId);
                     data.put("folderId", folderId);
-                    data.put("recipientEmail", email);
+                    data.put("recipientEmail", targetEmail);
 
                     PairingPayload payload = new PairingPayload("gdrive", deviceName, data);
                     payload.version = SyncManager.CURRENT_SYNC_VERSION;
@@ -487,7 +531,7 @@ public class SyncOnboardingFlavorDelegate {
                     String deepLink = "https://enricofrigo.github.io/dispensa/syncjoin?data=" + android.net.Uri.encode(wireData);
                     Bitmap qrBitmap = QrCodeGenerator.generate(deepLink, 512);
 
-                    return new SyncOnboardingActivity.ShareInfo(deepLink, qrBitmap, email, pairingPin);
+                    return new SyncOnboardingActivity.ShareInfo(deepLink, qrBitmap, targetEmail, pairingPin);
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -507,7 +551,9 @@ public class SyncOnboardingFlavorDelegate {
                         tvSharedRecipient.setText(activity.getString(R.string.sync_gdrive_shared_with, info.recipientEmail));
                         tvSharedRecipient.setVisibility(View.VISIBLE);
                     }
-                    if (btnShareAnother != null) btnShareAnother.setVisibility(View.VISIBLE);
+                    if (btnShareAnother != null) {
+                        btnShareAnother.setVisibility(multiAccountEnabled ? View.VISIBLE : View.GONE);
+                    }
                     if (emailInputRow != null) emailInputRow.setVisibility(View.GONE);
                     btnShareAction.setVisibility(View.GONE);
 
@@ -542,10 +588,10 @@ public class SyncOnboardingFlavorDelegate {
     }
 
     static void checkGDriveAccountPreconditions(boolean isSignedIn, String actualEmail, String expectedRecipientEmail) {
-        if (!isSignedIn) {
-            throw new GDriveSignInRequiredException();
-        }
         String expected = expectedRecipientEmail != null ? expectedRecipientEmail.trim() : "";
+        if (!isSignedIn) {
+            throw new GDriveSignInRequiredException(expected.isEmpty() ? null : expected);
+        }
         String actual = actualEmail != null ? actualEmail.trim() : "";
         if (!expected.isEmpty() && !actual.isEmpty() && !expected.equalsIgnoreCase(actual)) {
             throw new GDriveWrongAccountException(expected, actual);
@@ -634,6 +680,11 @@ public class SyncOnboardingFlavorDelegate {
         GDriveSignInRequiredException signInReq = findThrowableInChain(throwable, GDriveSignInRequiredException.class);
         if (signInReq != null) {
             pendingAuthAction = retryAction;
+            if (signInReq.expectedEmail != null && !signInReq.expectedEmail.isEmpty()) {
+                Toast.makeText(activity,
+                        activity.getString(R.string.sync_gdrive_signin_select_account, signInReq.expectedEmail),
+                        Toast.LENGTH_LONG).show();
+            }
             Intent signInIntent = GDriveAuthManager.getGoogleSignInClient(activity).getSignInIntent();
             signInLauncher.launch(signInIntent);
             return true;

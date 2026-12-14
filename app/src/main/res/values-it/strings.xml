@@ -294,6 +294,12 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="sync_gdrive_wrong_account_title">Account Google diverso</string>
     <string name="sync_gdrive_wrong_account_message">Questa dispensa è stata condivisa con %1$s, ma sei connesso come %2$s. Vuoi cambiare account Google?</string>
     <string name="sync_gdrive_switch_account">Cambia account</string>
+    <string name="sync_gdrive_same_account_title">Sincronizza su un altro dispositivo (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Su Google Drive puoi collegare più dispositivi usando lo stesso account Google (%1$s). Per condividere con account diversi, usa WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Genera codice QR</string>
+    <string name="sync_gdrive_signin_select_account">Accedi con l\'account %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Account Google condiviso: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Per condividere con account Google diversi, per ora è necessario usare WebDAV.</string>
     <string name="sync_owner_delete_warning">Stai eliminando l\'owner di questa condivisione. Questo CANCELLERÀ PERMANENTEMENTE l\'intera cartella remota e scollegherà tutti gli altri dispositivi. Vuoi continuare?</string>
     <string name="sync_pantry_deleted_success">Cartella di condivisione remota eliminata con successo</string>
 

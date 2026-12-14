@@ -295,6 +295,12 @@
     <string name="sync_gdrive_wrong_account_title">Διαφορετικός λογαριασμός Google</string>
     <string name="sync_gdrive_wrong_account_message">Αυτή η αποθήκη κοινοποιήθηκε στο %1$s, αλλά έχεις συνδεθεί ως %2$s. Θέλεις να αλλάξεις λογαριασμό Google;</string>
     <string name="sync_gdrive_switch_account">Αλλαγή λογαριασμού</string>
+    <string name="sync_gdrive_same_account_title">Συγχρονισμός σε άλλη συσκευή (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Με το Google Drive μπορείς να συνδέσεις πολλές συσκευές με τον ίδιο λογαριασμό Google (%1$s). Για κοινοποίηση μεταξύ διαφορετικών λογαριασμών, χρησιμοποίησε WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Δημιουργία κωδικού QR</string>
+    <string name="sync_gdrive_signin_select_account">Συνδέσου με τον λογαριασμό %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Κοινόχρηστος λογαριασμός Google: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Για κοινοποίηση μεταξύ διαφορετικών λογαριασμών Google, προς το παρόν απαιτείται WebDAV.</string>
     <string name="sync_owner_delete_warning">Διαγράφεις τον κάτοχο αυτής της κοινής χρήσης. Αυτό θα ΔΙΑΓΡΑΨΕΙ ΟΡΙΣΤΙΚΑ ολόκληρο τον απομακρυσμένο φάκελο συγχρονισμού και θα αποσυνδέσει όλες τις άλλες συσκευές. Θέλεις να συνεχίσεις;</string>
     <string name="sync_pantry_deleted_success">Ο απομακρυσμένος κοινόχρηστος φάκελος διαγράφηκε με επιτυχία</string>
 

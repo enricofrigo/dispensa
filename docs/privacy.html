@@ -115,7 +115,7 @@
       <header>
         <p class="lead">Privacy Policy for the Android app <strong>Dispensa</strong></p>
         <h1>Privacy Policy</h1>
-        <div class="updated">Last updated: 01 August 2026</div>
+        <div class="updated">Last updated: 13 December 2026</div>
         <p>
           This Privacy Policy explains how <strong>Enrico Frigo</strong> ("we", "us", or "our")
           processes information when you use the <strong>Dispensa</strong> mobile application (the "App").
@@ -135,23 +135,24 @@
           <li><a href="#how-it-works">4. How the App works</a></li>
           <li><a href="#purposes">5. Purposes of processing</a></li>
           <li><a href="#legal-basis">6. Legal basis under GDPR</a></li>
-          <li><a href="#webdav">7. WebDAV synchronization</a></li>
-          <li><a href="#sharing">8. Sharing of data</a></li>
-          <li><a href="#transfers">9. International transfers</a></li>
-          <li><a href="#retention">10. Data retention</a></li>
-          <li><a href="#security">11. Security</a></li>
-          <li><a href="#children">12. Children</a></li>
-          <li><a href="#rights">13. Your rights</a></li>
-          <li><a href="#delete">14. How to delete your data</a></li>
-          <li><a href="#changes">15. Changes to this policy</a></li>
-          <li><a href="#contact">16. Contact</a></li>
+          <li><a href="#webdav">7. WebDAV &amp; local folder synchronization</a></li>
+          <li><a href="#google-drive">8. Google Drive synchronization &amp; Google API User Data Policy</a></li>
+          <li><a href="#sharing">9. Sharing of data</a></li>
+          <li><a href="#transfers">10. International transfers</a></li>
+          <li><a href="#retention">11. Data retention</a></li>
+          <li><a href="#security">12. Security</a></li>
+          <li><a href="#children">13. Children</a></li>
+          <li><a href="#rights">14. Your rights</a></li>
+          <li><a href="#delete">15. How to delete your data</a></li>
+          <li><a href="#changes">16. Changes to this policy</a></li>
+          <li><a href="#contact">17. Contact</a></li>
         </ul>
       </nav>
 
       <section id="who-we-are">
         <h2>1. Who we are</h2>
         <p><strong>Data Controller:</strong> Enrico Frigo<br />
-        <strong>Email:</strong> enrico.frigo.developer@gmail.com<br />
+        <strong>Email:</strong> enrico.frigo.developer@gmail.com</p>
         <p>
           If you have questions about this Privacy Policy or want to exercise your privacy rights, you can contact us using the details above.
         </p>
@@ -165,8 +166,9 @@
           and similar content you create inside the App.
         </p>
         <p>
-          The App may also process technical connection data strictly needed to use the synchronization feature when you enable it.
-          This may include the WebDAV server address, username, and credentials or authentication material required to connect to the server you configured.
+          The App may also process technical connection data strictly needed to use the optional synchronization features when you enable them.
+          Depending on the provider you choose, this may include a WebDAV server address and encrypted credentials, a local folder URI (Storage Access Framework),
+          or your Google account email address and OAuth 2.0 access token when using Google Drive synchronization (Google Play edition only).
         </p>
       </section>
 
@@ -176,10 +178,10 @@
           We do not collect your data on our own servers for analytics, advertising, profiling, or marketing purposes.
         </p>
         <p>
-          We do not use Firebase Analytics, Crashlytics, ad networks, marketing platforms, or social login providers.
+          We do not use Firebase Analytics, Crashlytics, ad networks, or marketing platforms. Google Sign-In is used solely when you explicitly choose to enable Google Drive synchronization in the Google Play edition.
         </p>
         <p>
-          We do not buy data from third parties and we do not combine app data with external marketing or profiling data.
+          We do not buy data from third parties, we do not use user data to train AI/ML models, and we do not combine app data with external marketing or profiling data.
         </p>
       </section>
 
@@ -189,8 +191,8 @@
           Dispensa is built to work locally on your device by default. Data you enter is primarily stored on the device so that the App can provide pantry management and grocery-list features even without a network connection.
         </p>
         <p>
-          If you choose to enable synchronization, the App transmits your data to the WebDAV server that you configure.
-          In that case, the transfer happens because you intentionally use that feature, and the destination server is chosen and controlled by you or by your provider, not by us.
+          If you choose to enable synchronization, the App transmits your pantry sync files directly from your device to the storage provider that you configure (WebDAV server, Google Drive, or a local/synced folder).
+          There is no developer-operated backend server: all transfers happen directly between your device and the storage endpoint you control.
         </p>
       </section>
 
@@ -199,7 +201,7 @@
         <ul>
           <li>Provide the App’s pantry and grocery management features.</li>
           <li>Store and display the content you create.</li>
-          <li>Synchronize your data with your chosen WebDAV endpoint, if you enable that feature.</li>
+          <li>Synchronize your data with your chosen storage provider (WebDAV, Google Drive, or local folder), if you enable that feature.</li>
           <li>Maintain the security and integrity of the App.</li>
         </ul>
         <p>
@@ -218,47 +220,71 @@
       </section>
 
       <section id="webdav">
-        <h2>7. WebDAV synchronization</h2>
+        <h2>7. WebDAV &amp; local folder synchronization</h2>
         <p>
-          If you enable WebDAV synchronization, the App connects to the server address and account you provide.
-          The data sent through synchronization may include the content you created in the App and the credentials or authentication information necessary to complete the connection.
+          If you enable WebDAV synchronization, the App connects directly to the server address and account you provide.
+          The data sent through synchronization includes the pantry content you created in the App and the authentication information necessary to complete the connection (stored encrypted on your device using Android Keystore).
         </p>
         <p>
           We do not operate or control third-party or self-hosted WebDAV servers configured by users.
           The privacy and security of that server environment depend on the provider or administrator you selected,
           including whether the server uses HTTPS and how credentials are managed there.
         </p>
+        <p>
+          If you use local folder synchronization (Storage Access Framework), files are written only to the folder you explicitly select on your device.
+        </p>
+      </section>
+
+      <section id="google-drive">
+        <h2>8. Google Drive synchronization &amp; Google API User Data Policy</h2>
+        <p>
+          In the Google Play edition of Dispensa, you may optionally choose to synchronize and share a pantry using your personal <strong>Google Drive</strong> account.
+          This feature is completely optional and is never activated without your explicit sign-in and consent.
+        </p>
+        <ul>
+          <li><strong>Google User Data Accessed:</strong> your Google account email address (to display the connected account and verify shared pantry invitations) and access to Google Drive via the <code>https://www.googleapis.com/auth/drive</code> scope.</li>
+          <li><strong>How We Use Google Drive Data:</strong> Dispensa accesses Google Drive <em>exclusively</em> to create, read, update, and delete its own JSON synchronization files (<code>manifest.json</code>, <code>devices/*.json</code>, <code>events/*.json</code>, <code>snapshots/*.json</code>) inside its dedicated folder (<code>Dispensa/pantry-&lt;id&gt;-sync/</code>), and to grant folder writer permissions to the specific email addresses you explicitly invite when sharing a pantry. The App never reads, modifies, indexes, or deletes any other files or folders in your Google Drive.</li>
+          <li><strong>No Developer Backend / Local-Only Processing:</strong> Dispensa is a 100% client-side application with no backend server. OAuth 2.0 tokens and pantry data remain strictly on your Android device and are communicated directly between your device and Google’s official API endpoints (<code>googleapis.com</code>) over HTTPS. We never transmit, store, or process your Google user data on any external server.</li>
+          <li><strong>No Advertising, Profiling, or AI/ML Training:</strong> We do not transfer, disclose, or sell Google user data to third parties, and we do not use Google user data for advertising, profiling, or developing, improving, or training generalized AI and/or ML models.</li>
+          <li><strong>Revocation &amp; Deletion:</strong> You can disconnect Google Drive at any time from the App settings, delete the shared <code>Dispensa</code> folder directly from your Google Drive, or revoke Dispensa’s access permanently at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">https://myaccount.google.com/permissions</a>.</li>
+        </ul>
+        <p>
+          <strong>Google API Services User Data Policy (Limited Use Disclosure):</strong><br />
+          Dispensa’s use and transfer to any other app of information received from Google APIs will adhere to the
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>,
+          including the Limited Use requirements.
+        </p>
       </section>
 
       <section id="sharing">
-        <h2>8. Sharing of data</h2>
+        <h2>9. Sharing of data</h2>
         <p>We do not sell personal data.</p>
         <p>We do not share data with advertisers or data brokers.</p>
         <p>We do not share data with analytics or marketing partners.</p>
         <p>Data may be transferred only in the following cases:</p>
         <ul>
-          <li>To the WebDAV server selected by you when you enable synchronization.</li>
+          <li>To the WebDAV server or Google Drive account selected by you when you enable synchronization, and to the family members/devices you explicitly invite to a shared pantry.</li>
           <li>If required by applicable law or a valid legal request.</li>
           <li>In connection with a merger, acquisition, or transfer of assets, if legally necessary and with appropriate notice where required.</li>
         </ul>
       </section>
 
       <section id="transfers">
-        <h2>9. International transfers</h2>
+        <h2>10. International transfers</h2>
         <p>
-          If you configure a WebDAV server located outside your country or outside the European Economic Area, your data may be transferred to that jurisdiction as part of the synchronization feature.
-          This happens only when you choose and configure that server.
+          If you configure a WebDAV server or Google Drive storage located outside your country or outside the European Economic Area, your data may be transferred to that jurisdiction as part of the synchronization feature.
+          This happens only when you choose and configure that provider.
         </p>
       </section>
 
       <section id="retention">
-        <h2>10. Data retention</h2>
+        <h2>11. Data retention</h2>
         <p>
           Data stored locally on your device remains there until you delete it, clear the App data, or uninstall the App,
           subject to any device-level backups you use.
         </p>
         <p>
-          Data synchronized to a WebDAV server remains on that server until you delete it from the App, from the remote storage, or from your backup systems.
+          Data synchronized to a WebDAV server or Google Drive remains on that storage until you delete it from the App, from your remote storage, or from your backup systems.
         </p>
         <p>
           We do not retain user content on our own servers because the App is designed to operate locally and to sync only to user-configured storage endpoints.
@@ -266,24 +292,21 @@
       </section>
 
       <section id="security">
-        <h2>11. Security</h2>
+        <h2>12. Security</h2>
         <p>
-          We take reasonable steps to protect data processed by the App. Where data is transmitted over a network, it should be protected using modern cryptography such as HTTPS/TLS.
-        </p>
-        <p>
-          <strong>Note:</strong> if your App supports only secure WebDAV over HTTPS, keep this statement as is. If it also supports plain HTTP, this section should be revised before publication.
+          We take reasonable steps to protect data processed by the App. Sensitive sync credentials stored locally on your device are encrypted using Android Keystore, and network communication with Google Drive and HTTPS WebDAV endpoints is protected using HTTPS/TLS.
         </p>
       </section>
 
       <section id="children">
-        <h2>12. Children</h2>
+        <h2>13. Children</h2>
         <p>
           The App is not directed to children. We do not knowingly collect personal data from children through our own backend services.
         </p>
       </section>
 
       <section id="rights">
-        <h2>13. Your rights</h2>
+        <h2>14. Your rights</h2>
         <p>Depending on applicable law, you may have the right to:</p>
         <ul>
           <li>Request access to personal data.</li>
@@ -294,15 +317,16 @@
           <li>Withdraw consent where processing is based on consent.</li>
         </ul>
         <p>
-          Because Dispensa is primarily a local-first app, many data actions can be performed directly by you on your device or on your configured WebDAV storage.
+          Because Dispensa is primarily a local-first app, many data actions can be performed directly by you on your device, on your configured WebDAV storage, or in your Google Drive account.
         </p>
       </section>
 
       <section id="delete">
-        <h2>14. How to delete your data</h2>
+        <h2>15. How to delete your data</h2>
         <ul>
           <li>Delete items, lists, or other content from within the App.</li>
-          <li>Disable synchronization and delete the remote files from your WebDAV storage.</li>
+          <li>Disable synchronization and delete the remote files from your WebDAV storage or Google Drive.</li>
+          <li>Revoke Google Drive access at any time via <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account Permissions</a>.</li>
           <li>Clear the App data from your device settings.</li>
           <li>Uninstall the App.</li>
         </ul>
@@ -312,16 +336,16 @@
       </section>
 
       <section id="changes">
-        <h2>15. Changes to this policy</h2>
+        <h2>16. Changes to this policy</h2>
         <p>
           We may update this Privacy Policy from time to time. The latest version will always be made available at the published privacy-policy URL and will show the updated date at the top.
         </p>
       </section>
 
       <section id="contact">
-        <h2>16. Contact</h2>
+        <h2>17. Contact</h2>
         <p><strong>Enrico Frigo</strong><br />
-        <strong>Email:</strong>enrico.frigo.developer@gmail.com<br />
+        <strong>Email:</strong> enrico.frigo.developer@gmail.com</p>
       </section>
     </article>
   </main>

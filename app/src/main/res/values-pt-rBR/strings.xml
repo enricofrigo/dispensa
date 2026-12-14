@@ -297,6 +297,12 @@
     <string name="sync_gdrive_wrong_account_title">Conta Google diferente</string>
     <string name="sync_gdrive_wrong_account_message">Esta despensa foi compartilhada com %1$s, mas você está conectado como %2$s. Deseja trocar de conta Google?</string>
     <string name="sync_gdrive_switch_account">Trocar conta</string>
+    <string name="sync_gdrive_same_account_title">Sincronizar em outro dispositivo (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Com o Google Drive você pode conectar vários dispositivos usando a mesma conta Google (%1$s). Para compartilhar entre contas diferentes, use WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Gerar código QR</string>
+    <string name="sync_gdrive_signin_select_account">Entre com a conta %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Conta Google compartilhada: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Para compartilhar entre contas Google diferentes, por enquanto é necessário usar WebDAV.</string>
     <string name="sync_owner_delete_warning">Você está excluindo o proprietário deste compartilhamento. Isso EXCLUIRÁ PERMANENTEMENTE toda a pasta de sincronização remota e desconectará todos os outros dispositivos. Deseja continuar?</string>
     <string name="sync_pantry_deleted_success">Pasta de compartilhamento remota excluída com sucesso</string>
 

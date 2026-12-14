@@ -62,6 +62,49 @@
                     android:textSize="14sp"
                     android:textColor="?android:attr/textColorSecondary" />
 
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_gdrive_account_highlight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp"
+                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_gdrive_account_highlight"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_gdrive_webdav_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp"
+                    app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_gdrive_webdav_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="10dp"
+                        android:text="@string/sync_gdrive_same_account_webdav_note"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </com.google.android.material.card.MaterialCardView>
+
                 <LinearLayout
                     android:id="@+id/ll_gdrive_email_input_row"
                     android:layout_width="match_parent"

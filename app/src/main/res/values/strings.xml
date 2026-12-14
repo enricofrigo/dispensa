@@ -294,6 +294,12 @@
     <string name="sync_gdrive_wrong_account_title">Different Google Account</string>
     <string name="sync_gdrive_wrong_account_message">This pantry was shared with %1$s, but you are signed in as %2$s. Do you want to switch Google account?</string>
     <string name="sync_gdrive_switch_account">Switch account</string>
+    <string name="sync_gdrive_same_account_title">Sync with another device (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">With Google Drive you can link multiple devices using the same Google account (%1$s). To share between different accounts, use WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Generate QR Code</string>
+    <string name="sync_gdrive_signin_select_account">Please sign in with %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Shared Google account: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">To share between different Google accounts, WebDAV is currently required.</string>
     <string name="sync_owner_delete_warning">You are deleting the owner of this share. This will PERMANENTLY DELETE the entire remote sync folder and disconnect all other devices. Do you want to continue?</string>
     <string name="sync_pantry_deleted_success">Remote sharing folder deleted successfully</string>
 

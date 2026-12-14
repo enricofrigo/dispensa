@@ -294,6 +294,12 @@
     <string name="sync_gdrive_wrong_account_title">Другой аккаунт Google</string>
     <string name="sync_gdrive_wrong_account_message">Этой кладовой поделились с %1$s, но вы вошли как %2$s. Хотите сменить аккаунт Google?</string>
     <string name="sync_gdrive_switch_account">Сменить аккаунт</string>
+    <string name="sync_gdrive_same_account_title">Синхронизация с другим устройством (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Через Google Drive можно подключить несколько устройств с одним аккаунтом Google (%1$s). Для общего доступа между разными аккаунтами используйте WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Создать QR-код</string>
+    <string name="sync_gdrive_signin_select_account">Войдите в аккаунт %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Общий аккаунт Google: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Для общего доступа между разными аккаунтами Google сейчас необходимо использовать WebDAV.</string>
     <string name="sync_owner_delete_warning">Вы удаляете владельца этого общего доступа. Это НАВСЕГДА удалит всю папку удалённой синхронизации и отключит все другие устройства. Продолжить?</string>
     <string name="sync_pantry_deleted_success">Общая удалённая папка успешно удалена</string>
 

@@ -303,6 +303,12 @@
     <string name="sync_gdrive_wrong_account_title">Anderes Google-Konto</string>
     <string name="sync_gdrive_wrong_account_message">Diese Vorratskammer wurde mit %1$s geteilt, aber Sie sind als %2$s angemeldet. Möchten Sie das Google-Konto wechseln?</string>
     <string name="sync_gdrive_switch_account">Konto wechseln</string>
+    <string name="sync_gdrive_same_account_title">Mit anderem Gerät synchronisieren (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Mit Google Drive können Sie mehrere Geräte mit demselben Google-Konto (%1$s) verbinden. Zum Teilen zwischen verschiedenen Konten nutzen Sie WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">QR-Code erstellen</string>
+    <string name="sync_gdrive_signin_select_account">Bitte melden Sie sich mit %1$s an</string>
+    <string name="sync_gdrive_same_account_account_label">Geteiltes Google-Konto: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Zum Teilen zwischen verschiedenen Google-Konten ist derzeit WebDAV erforderlich.</string>
     <string name="sync_owner_delete_warning">Sie löschen den Besitzer dieser Freigabe. Dadurch wird der gesamte Remote-Synchronisierungsordner ENDGÜLTIG gelöscht und die Verbindung zu allen anderen Geräten getrennt. Möchten Sie fortfahren?</string>
 
     <!-- Shared Pantries & Provider Config -->

@@ -5,9 +5,14 @@ import org.junit.Test;
 
 public class SyncOnboardingGDrivePreconditionsTest {
 
-    @Test(expected = SyncOnboardingFlavorDelegate.GDriveSignInRequiredException.class)
-    public void notSignedInRequestsInlineSignIn() {
-        SyncOnboardingFlavorDelegate.checkGDriveAccountPreconditions(false, null, "mom@gmail.com");
+    @Test
+    public void notSignedInRequestsInlineSignInWithExpectedEmail() {
+        try {
+            SyncOnboardingFlavorDelegate.checkGDriveAccountPreconditions(false, null, " mom@gmail.com ");
+            Assert.fail("Expected GDriveSignInRequiredException");
+        } catch (SyncOnboardingFlavorDelegate.GDriveSignInRequiredException e) {
+            Assert.assertEquals("mom@gmail.com", e.expectedEmail);
+        }
     }
 
     @Test
