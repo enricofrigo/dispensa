@@ -355,6 +355,12 @@
     <string name="action_add_to_cart">Добавить</string>
     <string name="opened_and_split_success">1 единица открыта на %1$d%%. Осталось %2$d запечатанных.</string>
     <string name="quantity_label_with_percentage">Количество: %1$d (%2$d%%)</string>
+    <string name="consume_chip_finished">0% (Закончился)</string>
+    <string name="consume_lot_selector_header">Выберите упаковку (найдено %d)</string>
+    <string name="consume_lot_status_opened">Открыто %d%%</string>
+    <string name="consume_lot_status_closed">Закрыто 100%</string>
+    <string name="consume_lot_expiry_short">До %s</string>
+    <string name="consume_lot_quantity_short">%d шт.</string>
 
     <string name="language_greek">Греческий</string>
     <string name="language_portuguese_br">Португальский (Бразилия)</string>

@@ -356,4 +356,10 @@
     <string name="action_add_to_cart">Προσθήκη</string>
     <string name="opened_and_split_success">Ανοίχτηκε 1 τεμάχιο με υπόλοιπο %1$d%%. Απομένουν %2$d σφραγισμένα.</string>
     <string name="quantity_label_with_percentage">Ποσότητα: %1$d (%2$d%%)</string>
+    <string name="consume_chip_finished">0% (Τελείωσε)</string>
+    <string name="consume_lot_selector_header">Επιλέξτε συσκευασία (%d βρέθηκαν)</string>
+    <string name="consume_lot_status_opened">Ανοιχτό %d%%</string>
+    <string name="consume_lot_status_closed">Σφραγισμένο 100%</string>
+    <string name="consume_lot_expiry_short">Λήξη %s</string>
+    <string name="consume_lot_quantity_short">%d τεμ.</string>
 </resources>

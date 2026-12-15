@@ -5,7 +5,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -14,9 +18,14 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.divider.MaterialDivider;
 import com.google.android.material.slider.Slider;
 
+import java.util.Collections;
+import java.util.List;
+
 import eu.frigo.dispensa.R;
+import eu.frigo.dispensa.adapter.ConsumeLotAdapter;
 import eu.frigo.dispensa.data.category.ProductWithCategoryDefinitions;
 import eu.frigo.dispensa.data.product.Product;
+import eu.frigo.dispensa.util.LocationFormatter;
 
 public class ConsumeBottomSheetHelper {
 
@@ -28,7 +37,16 @@ public class ConsumeBottomSheetHelper {
 
     public static void show(Context context, ProductWithCategoryDefinitions productWithDefs, OnConsumeActionListener listener) {
         if (context == null || productWithDefs == null || productWithDefs.product == null) return;
-        Product product = productWithDefs.product;
+        ConsumeLotCandidate single = new ConsumeLotCandidate(productWithDefs.product, null, true, false);
+        showCandidates(context, Collections.singletonList(single), listener);
+    }
+
+    @Nullable
+    public static BottomSheetDialog showCandidates(
+            @Nullable Context context,
+            @Nullable List<ConsumeLotCandidate> candidates,
+            @Nullable OnConsumeActionListener listener) {
+        if (context == null || candidates == null || candidates.isEmpty()) return null;
 
         BottomSheetDialog dialog = new BottomSheetDialog(context);
         View view = LayoutInflater.from(context).inflate(R.layout.bottom_sheet_consume_product, null);
@@ -36,6 +54,9 @@ public class ConsumeBottomSheetHelper {
 
         TextView textViewName = view.findViewById(R.id.textViewConsumeProductName);
         TextView textViewSubtitle = view.findViewById(R.id.textViewConsumeProductSubtitle);
+        View layoutLotSelectorSection = view.findViewById(R.id.layoutLotSelectorSection);
+        TextView textViewLotSelectorHeader = view.findViewById(R.id.textViewLotSelectorHeader);
+        RecyclerView recyclerViewConsumeLots = view.findViewById(R.id.recyclerViewConsumeLots);
         MaterialButton buttonConsumeWhole = view.findViewById(R.id.buttonConsumeWholeUnit);
         MaterialDivider dividerWhole = view.findViewById(R.id.dividerWholeUnit);
         TextView textViewPercentageDisplay = view.findViewById(R.id.textViewPercentageDisplay);
@@ -49,40 +70,12 @@ public class ConsumeBottomSheetHelper {
         TextView textViewSplitInfo = view.findViewById(R.id.textViewSplitInfo);
         MaterialButton buttonConfirm = view.findViewById(R.id.buttonConfirmConsume);
 
-        // Nome
-        String name = product.getProductName();
-        if (name == null || name.trim().isEmpty()) {
-            name = product.getBarcode();
-        }
-        textViewName.setText(name);
-
-        // Subtitle
-        String expiryStr = product.getExpiryDateString();
-        String locationStr = product.getStorageLocation() != null ? product.getStorageLocation() : "";
-        int qty = product.getQuantity();
-        String subtitle = locationStr + " • " + context.getString(R.string.expiry_date_label, expiryStr) + " • " + context.getString(R.string.quantity_label, qty);
-        textViewSubtitle.setText(subtitle);
-
-        // Sezione consuma unità intera
-        if (qty > 1) {
-            buttonConsumeWhole.setVisibility(View.VISIBLE);
-            dividerWhole.setVisibility(View.VISIBLE);
-            buttonConsumeWhole.setText(context.getString(R.string.consume_whole_unit, qty - 1));
-            buttonConsumeWhole.setOnClickListener(v -> {
-                dialog.dismiss();
-                if (listener != null) {
-                    listener.onConsumeWholeUnit(product);
-                }
-            });
-        } else {
-            buttonConsumeWhole.setVisibility(View.GONE);
-            dividerWhole.setVisibility(View.GONE);
-        }
-
-        int initialPercentage = product.getRemainingPercentage();
-        final int[] currentPercentage = { initialPercentage };
+        final ConsumeLotCandidate[] activeCandidate = { candidates.get(0) };
+        final int[] currentPercentage = { snapToStep5(activeCandidate[0].product.getRemainingPercentage()) };
 
         Runnable updateDisplay = () -> {
+            Product activeProduct = activeCandidate[0].product;
+            int qty = activeProduct.getQuantity();
             int p = currentPercentage[0];
             textViewPercentageDisplay.setText(p + "%");
             int color;
@@ -104,20 +97,64 @@ public class ConsumeBottomSheetHelper {
             }
         };
 
+        java.util.function.IntConsumer syncChips = value -> {
+            if (value == 100) chipGroup.check(R.id.chipPercent100);
+            else if (value == 75) chipGroup.check(R.id.chipPercent75);
+            else if (value == 50) chipGroup.check(R.id.chipPercent50);
+            else if (value == 25) chipGroup.check(R.id.chipPercent25);
+            else if (value == 0) chipGroup.check(R.id.chipPercent0);
+            else chipGroup.clearCheck();
+        };
+
+        java.util.function.Consumer<ConsumeLotCandidate> bindSelectedCandidate = candidate -> {
+            activeCandidate[0] = candidate;
+            Product product = candidate.product;
+
+            // Nome
+            String name = product.getProductName();
+            if (name == null || name.trim().isEmpty()) {
+                name = product.getBarcode();
+            }
+            textViewName.setText(name);
+
+            // Sottotitolo sotto il nome prodotto (sempre visibile: nel caso multiplo mostra Dispensa • Posizione completa del lotto selezionato)
+            if (candidates.size() == 1) {
+                textViewSubtitle.setVisibility(View.VISIBLE);
+                textViewSubtitle.setText(buildSingleSubtitle(context, candidate));
+            } else {
+                String locationLine = buildDispensaLocationLine(context, candidate);
+                if (!locationLine.isEmpty()) {
+                    textViewSubtitle.setVisibility(View.VISIBLE);
+                    textViewSubtitle.setText(locationLine);
+                } else {
+                    textViewSubtitle.setVisibility(View.GONE);
+                }
+            }
+
+            // Sezione consuma unità intera
+            int qty = product.getQuantity();
+            if (qty > 1) {
+                buttonConsumeWhole.setVisibility(View.VISIBLE);
+                dividerWhole.setVisibility(View.VISIBLE);
+                buttonConsumeWhole.setText(context.getString(R.string.consume_whole_unit, qty - 1));
+            } else {
+                buttonConsumeWhole.setVisibility(View.GONE);
+                dividerWhole.setVisibility(View.GONE);
+            }
+
+            int initialPercentage = snapToStep5(product.getRemainingPercentage());
+            currentPercentage[0] = initialPercentage;
+            slider.setValue((float) initialPercentage);
+            syncChips.accept(initialPercentage);
+            updateDisplay.run();
+        };
+
         // Slider listener
-        slider.setValue((float) initialPercentage);
         slider.addOnChangeListener((s, value, fromUser) -> {
             int rounded = Math.round(value);
             currentPercentage[0] = rounded;
             updateDisplay.run();
-
-            // Sincronizza chips
-            if (rounded == 100) chipGroup.check(R.id.chipPercent100);
-            else if (rounded == 75) chipGroup.check(R.id.chipPercent75);
-            else if (rounded == 50) chipGroup.check(R.id.chipPercent50);
-            else if (rounded == 25) chipGroup.check(R.id.chipPercent25);
-            else if (rounded == 0) chipGroup.check(R.id.chipPercent0);
-            else chipGroup.clearCheck();
+            syncChips.accept(rounded);
         });
 
         // Chips listener
@@ -127,13 +164,13 @@ public class ConsumeBottomSheetHelper {
         chip25.setOnClickListener(v -> slider.setValue(25f));
         chip0.setOnClickListener(v -> slider.setValue(0f));
 
-        if (initialPercentage == 100) chipGroup.check(R.id.chipPercent100);
-        else if (initialPercentage == 75) chipGroup.check(R.id.chipPercent75);
-        else if (initialPercentage == 50) chipGroup.check(R.id.chipPercent50);
-        else if (initialPercentage == 25) chipGroup.check(R.id.chipPercent25);
-        else if (initialPercentage == 0) chipGroup.check(R.id.chipPercent0);
-
-        updateDisplay.run();
+        // Pulsante consuma 1 unità intera
+        buttonConsumeWhole.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (listener != null) {
+                listener.onConsumeWholeUnit(activeCandidate[0].product);
+            }
+        });
 
         // Pulsante conferma
         buttonConfirm.setOnClickListener(v -> {
@@ -141,6 +178,8 @@ public class ConsumeBottomSheetHelper {
             int selectedP = currentPercentage[0];
             if (listener == null) return;
 
+            Product product = activeCandidate[0].product;
+            int qty = product.getQuantity();
             if (selectedP == 0) {
                 listener.onConsumeWholeUnit(product);
             } else if (qty > 1 && selectedP < 100) {
@@ -150,6 +189,75 @@ public class ConsumeBottomSheetHelper {
             }
         });
 
+        // Carosello lotti (solo quando ci sono 2+ occorrenze)
+        if (candidates.size() > 1) {
+            layoutLotSelectorSection.setVisibility(View.VISIBLE);
+            textViewLotSelectorHeader.setText(context.getString(R.string.consume_lot_selector_header, candidates.size()));
+            recyclerViewConsumeLots.setLayoutManager(
+                    new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+            ConsumeLotAdapter lotAdapter = new ConsumeLotAdapter(candidates, (selected, pos) -> {
+                bindSelectedCandidate.accept(selected);
+            });
+            recyclerViewConsumeLots.setAdapter(lotAdapter);
+        } else {
+            layoutLotSelectorSection.setVisibility(View.GONE);
+        }
+
+        // Bind iniziale sul primo candidato (già ordinato per priorità)
+        bindSelectedCandidate.accept(candidates.get(0));
+
         dialog.show();
+        return dialog;
+    }
+
+    @NonNull
+    private static String buildDispensaLocationLine(@NonNull Context context, @NonNull ConsumeLotCandidate candidate) {
+        Product product = candidate.product;
+        String dispensaName = candidate.dispensaName != null ? candidate.dispensaName.trim() : "";
+        String displayLocation = resolveDisplayLocation(context, candidate);
+        if (!dispensaName.isEmpty() && !displayLocation.isEmpty()) {
+            return dispensaName + " • " + displayLocation;
+        } else if (!dispensaName.isEmpty()) {
+            return dispensaName;
+        }
+        return displayLocation;
+    }
+
+    @NonNull
+    private static String buildSingleSubtitle(@NonNull Context context, @NonNull ConsumeLotCandidate candidate) {
+        Product product = candidate.product;
+        StringBuilder sb = new StringBuilder();
+        String locationLine = buildDispensaLocationLine(context, candidate);
+        if (!locationLine.isEmpty()) {
+            sb.append(locationLine).append(" • ");
+        }
+        sb.append(context.getString(R.string.expiry_date_label, product.getExpiryDateString()))
+                .append(" • ")
+                .append(context.getString(R.string.quantity_label, product.getQuantity()));
+        return sb.toString();
+    }
+
+    @NonNull
+    private static String resolveDisplayLocation(@NonNull Context context, @NonNull ConsumeLotCandidate candidate) {
+        String rawLocation = candidate.product.getStorageLocation();
+        if (rawLocation != null && !rawLocation.trim().isEmpty()) {
+            String localized = LocationFormatter.getDisplayLocationName(context, rawLocation);
+            if (localized != null) {
+                return localized;
+            }
+            if (candidate.locationDisplayName != null && !candidate.locationDisplayName.trim().isEmpty()) {
+                return candidate.locationDisplayName.trim();
+            }
+            return rawLocation;
+        }
+        if (candidate.locationDisplayName != null && !candidate.locationDisplayName.trim().isEmpty()) {
+            return candidate.locationDisplayName.trim();
+        }
+        return "";
+    }
+
+    private static int snapToStep5(int percentage) {
+        int clamped = Math.max(0, Math.min(100, percentage));
+        return Math.round(clamped / 5f) * 5;
     }
 }

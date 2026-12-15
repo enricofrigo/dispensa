@@ -58,6 +58,8 @@ import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.adapter.LocationViewPagerAdapter;
 import eu.frigo.dispensa.adapter.ProductListAdapter;
 import eu.frigo.dispensa.ui.ConsumeBottomSheetHelper;
+import eu.frigo.dispensa.ui.ConsumeLotCandidate;
+import eu.frigo.dispensa.ui.ConsumeLotSelector;
 import eu.frigo.dispensa.data.AppDatabase;
 import eu.frigo.dispensa.data.backup.BackupManager;
 import eu.frigo.dispensa.data.category.ProductWithCategoryDefinitions;
@@ -704,8 +706,32 @@ public class MainActivity extends AppCompatActivity
 
     private void showConsumeBottomSheet(ProductWithCategoryDefinitions productWithDefs) {
         if (productWithDefs == null || productWithDefs.product == null) return;
+        String dispensaName = currentDispensa != null ? currentDispensa.name : null;
+        String locationDisplayName = resolveLocationDisplayNameFromCache(productWithDefs.product.getStorageLocation());
+        ConsumeLotCandidate candidate = new ConsumeLotCandidate(
+                productWithDefs.product, dispensaName, locationDisplayName, true, false);
+        showConsumeBottomSheet(java.util.Collections.singletonList(candidate));
+    }
 
-        ConsumeBottomSheetHelper.show(this, productWithDefs, new ConsumeBottomSheetHelper.OnConsumeActionListener() {
+    private String resolveLocationDisplayNameFromCache(String internalKey) {
+        if (internalKey == null || internalKey.trim().isEmpty() || locationViewModel == null) {
+            return null;
+        }
+        List<StorageLocation> cached = locationViewModel.getLocationsForTabs().getValue();
+        if (cached != null) {
+            for (StorageLocation loc : cached) {
+                if (loc != null && internalKey.equals(loc.getInternalKey())) {
+                    return loc.getName();
+                }
+            }
+        }
+        return null;
+    }
+
+    private void showConsumeBottomSheet(List<ConsumeLotCandidate> candidates) {
+        if (candidates == null || candidates.isEmpty()) return;
+
+        ConsumeBottomSheetHelper.showCandidates(this, candidates, new ConsumeBottomSheetHelper.OnConsumeActionListener() {
             @Override
             public void onConsumeWholeUnit(Product productToConsume) {
                 consumeOne(productToConsume);
@@ -825,63 +851,22 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void handleScannedBarcodeForConsume(String barcode, Long scannedDate) {
-        productViewModel.getProductsByBarcodeAsync(barcode, products -> runOnUiThread(() -> {
+        productViewModel.getConsumeCandidatesByBarcodeAsync(barcode, (products, dispensaNamesById, locationNamesByKey) -> runOnUiThread(() -> {
             if (products == null || products.isEmpty()) {
                 Toast.makeText(this, R.string.consume_product_not_found, Toast.LENGTH_LONG).show();
-            } else if (products.size() == 1) {
-                confirmAndConsume(products.get(0));
-            } else {
-                int selectedIndex = -1;
-                if (scannedDate != null) {
-                    for (int i = 0; i < products.size(); i++) {
-                        if (products.get(i).getExpiryDate() != null && products.get(i).getExpiryDate().equals(scannedDate)) {
-                            selectedIndex = i;
-                            break;
-                        }
-                    }
-                }
-                showDuplicateBarcodeSelectionDialog(products, selectedIndex);
+                return;
+            }
+            int activeDispensaId = currentDispensa != null
+                    ? currentDispensa.id
+                    : (dispensaViewModel.getCurrentDispensaId().getValue() != null
+                            ? dispensaViewModel.getCurrentDispensaId().getValue()
+                            : -1);
+            List<ConsumeLotCandidate> candidates = ConsumeLotSelector.sortAndPrepareCandidates(
+                    products, dispensaNamesById, locationNamesByKey, activeDispensaId, scannedDate);
+            if (!candidates.isEmpty()) {
+                showConsumeBottomSheet(candidates);
             }
         }));
-    }
-
-    private void confirmAndConsume(Product product) {
-        if (product == null) return;
-        ProductWithCategoryDefinitions wrapper = new ProductWithCategoryDefinitions();
-        wrapper.product = product;
-        wrapper.categoryDefinitions = new ArrayList<>();
-        showConsumeBottomSheet(wrapper);
-    }
-
-    private void showDuplicateBarcodeSelectionDialog(List<Product> products, int selectedIndex) {
-        String[] items = new String[products.size()];
-        for (int i = 0; i < products.size(); i++) {
-            Product p = products.get(i);
-            items[i] = String.format("%s (Scad: %s) - Qta: %d",
-                    p.getProductName(), p.getExpiryDateString(), p.getQuantity());
-        }
-
-        final int[] currentSelected = {selectedIndex};
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.consume_duplicate_title)
-                .setSingleChoiceItems(items, selectedIndex, (d, which) -> {
-                    currentSelected[0] = which;
-                    ((AlertDialog) d).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
-                })
-                .setPositiveButton(R.string.ok, (d, which) -> {
-                    if (currentSelected[0] != -1) {
-                        consumeOne(products.get(currentSelected[0]));
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .create();
-        
-        dialog.setOnShowListener(d -> {
-            if (currentSelected[0] == -1) {
-                ((AlertDialog) d).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-            }
-        });
-        dialog.show();
     }
 
     private void consumeOne(Product product) {

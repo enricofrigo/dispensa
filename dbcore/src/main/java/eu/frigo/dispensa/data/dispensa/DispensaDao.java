@@ -26,6 +26,9 @@ public interface DispensaDao {
     @Query("SELECT * FROM dispense ORDER BY name ASC")
     LiveData<List<Dispensa>> getAllDispense();
 
+    @Query("SELECT * FROM dispense ORDER BY name ASC")
+    List<Dispensa> getAllDispenseSync();
+
     @Query("SELECT * FROM dispense WHERE id = :id")
     LiveData<Dispensa> getDispensaById(int id);
 

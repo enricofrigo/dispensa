@@ -355,4 +355,10 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="action_add_to_cart">Aggiungi</string>
     <string name="opened_and_split_success">1 confezione aperta al %1$d%%. %2$d rimaste chiuse.</string>
     <string name="quantity_label_with_percentage">Quantità: %1$d (%2$d%%)</string>
+    <string name="consume_chip_finished">0% (Finito)</string>
+    <string name="consume_lot_selector_header">Seleziona la confezione (%d trovate)</string>
+    <string name="consume_lot_status_opened">Aperto %d%%</string>
+    <string name="consume_lot_status_closed">Chiuso 100%</string>
+    <string name="consume_lot_expiry_short">Scad. %s</string>
+    <string name="consume_lot_quantity_short">%d conf.</string>
 </resources>

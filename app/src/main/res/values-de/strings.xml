@@ -351,4 +351,10 @@
     <string name="action_add_to_cart">Hinzufügen</string>
     <string name="opened_and_split_success">1 Einheit zu %1$d%% geöffnet. %2$d verbleiben verschlossen.</string>
     <string name="quantity_label_with_percentage">Menge: %1$d (%2$d%%)</string>
+    <string name="consume_chip_finished">0% (Leer)</string>
+    <string name="consume_lot_selector_header">Packung auswählen (%d gefunden)</string>
+    <string name="consume_lot_status_opened">Geöffnet %d%%</string>
+    <string name="consume_lot_status_closed">Verschlossen 100%</string>
+    <string name="consume_lot_expiry_short">MHD %s</string>
+    <string name="consume_lot_quantity_short">%d Stk.</string>
 </resources>

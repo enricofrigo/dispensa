@@ -379,6 +379,14 @@ public class Repository {
         return productDao.getProductsByBarcode(barcode);
     }
 
+    public List<Dispensa> getAllDispenseSync() {
+        return dispensaDao.getAllDispenseSync();
+    }
+
+    public StorageLocation getLocationByInternalKeySync(String internalKey, int dispensaId) {
+        return storageLocationDao.getLocationByInternalKeySync(internalKey, dispensaId);
+    }
+
     public LiveData<ProductWithCategoryDefinitions> getProductById(int currentProductId) {
         return productDao.getProductWithFullCategoriesById(currentProductId);
     }

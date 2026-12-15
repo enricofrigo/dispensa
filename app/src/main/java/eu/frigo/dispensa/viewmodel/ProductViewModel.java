@@ -62,4 +62,45 @@ public class ProductViewModel extends AndroidViewModel {
             }
         });
     }
+
+    public interface ConsumeCandidatesCallback {
+        void onResult(
+                List<Product> products,
+                java.util.Map<Integer, String> dispensaNamesById,
+                java.util.Map<String, String> locationNamesByKey);
+    }
+
+    public void getConsumeCandidatesByBarcodeAsync(String barcode, ConsumeCandidatesCallback callback) {
+        eu.frigo.dispensa.data.AppDatabase.databaseWriteExecutor.execute(() -> {
+            List<Product> products = repository.getProductsByBarcodeSync(barcode);
+            java.util.Map<Integer, String> dispensaNamesById = new java.util.HashMap<>();
+            List<eu.frigo.dispensa.data.dispensa.Dispensa> dispense = repository.getAllDispenseSync();
+            if (dispense != null) {
+                for (eu.frigo.dispensa.data.dispensa.Dispensa d : dispense) {
+                    if (d != null && d.name != null) {
+                        dispensaNamesById.put(d.id, d.name);
+                    }
+                }
+            }
+            java.util.Map<String, String> locationNamesByKey = new java.util.HashMap<>();
+            if (products != null) {
+                for (Product p : products) {
+                    if (p == null) continue;
+                    String rawLocation = p.getStorageLocation();
+                    if (rawLocation == null || rawLocation.trim().isEmpty()) continue;
+                    String key = eu.frigo.dispensa.ui.ConsumeLotSelector.locationLookupKey(p.dispensaId, rawLocation);
+                    if (!locationNamesByKey.containsKey(key)) {
+                        eu.frigo.dispensa.data.storage.StorageLocation loc =
+                                repository.getLocationByInternalKeySync(rawLocation, p.dispensaId);
+                        if (loc != null && loc.getName() != null && !loc.getName().trim().isEmpty()) {
+                            locationNamesByKey.put(key, loc.getName());
+                        }
+                    }
+                }
+            }
+            if (callback != null) {
+                callback.onResult(products, dispensaNamesById, locationNamesByKey);
+            }
+        });
+    }
 }

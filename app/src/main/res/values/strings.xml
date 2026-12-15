@@ -355,4 +355,10 @@
     <string name="action_add_to_cart">Add</string>
     <string name="opened_and_split_success">1 unit opened at %1$d%%. %2$d left sealed.</string>
     <string name="quantity_label_with_percentage">Quantity: %1$d (%2$d%%)</string>
+    <string name="consume_chip_finished">0% (Finished)</string>
+    <string name="consume_lot_selector_header">Select package (%d found)</string>
+    <string name="consume_lot_status_opened">Opened %d%%</string>
+    <string name="consume_lot_status_closed">Sealed 100%</string>
+    <string name="consume_lot_expiry_short">Exp. %s</string>
+    <string name="consume_lot_quantity_short">%d pcs</string>
 </resources>
