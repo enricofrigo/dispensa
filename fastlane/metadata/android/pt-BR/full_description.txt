@@ -22,8 +22,8 @@ O Dispensa é o assistente gratuito, sem anúncios e de código aberto criado pa
 
 🔄 SINCRONIZAÇÃO EM FAMÍLIA (SEM SERVIDORES PROPRIETÁRIOS)
 Compartilhe uma ou várias despensas entre dispositivos mantendo total controle sobre onde seus dados ficam:
-• Google Drive
-• Servidores WebDAV (Nextcloud, ownCloud, etc.)
+• Google Drive (usando a mesma conta Google em todos os dispositivos, ex. uma conta familiar dedicada, preservando a privacidade do seu Drive pessoal)
+• Servidores WebDAV (Nextcloud, ownCloud, etc., ideal também entre contas diferentes)
 • Pasta Local / Syncthing (SAF)
 Convide familiares em segundos simplesmente escaneando um QR Code criptografado!
 

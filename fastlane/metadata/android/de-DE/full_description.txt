@@ -22,8 +22,8 @@ Dispensa ist der kostenlose, werbefreie Open-Source-Assistent, mit dem du Kühls
 
 🔄 FAMILIEN-SYNC (OHNE PROPRIETÄRE SERVER)
 Teile eine oder mehrere Vorratskammern geräteübergreifend und behalte die volle Kontrolle über deine Daten:
-• Google Drive
-• WebDAV-Server (Nextcloud, ownCloud usw.)
+• Google Drive (mit demselben Google-Konto auf allen Geräten, z. B. einem eigenen Familienkonto, um dein persönliches Drive zu schützen)
+• WebDAV-Server (Nextcloud, ownCloud usw., auch ideal zwischen verschiedenen Konten)
 • Lokaler Ordner / Syncthing (SAF)
 Lade Familienmitglieder in Sekunden per verschlüsseltem QR-Code ein!
 

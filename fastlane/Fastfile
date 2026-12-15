@@ -30,4 +30,24 @@ platform :android do
 
     supply(supply_args)
   end
+
+  desc "Update Play Store listing metadata only (no AAB/APK upload, no new release)"
+  lane :play_metadata do |options|
+    validate_only = options[:validate_only].to_s == "true"
+    metadata_path = options[:metadata_path] || "fastlane/metadata/android"
+    skip_screenshots = options.key?(:skip_screenshots) ? options[:skip_screenshots].to_s == "true" : true
+
+    supply(
+      package_name: "eu.frigo.dispensa",
+      json_key: ENV["PLAY_JSON_KEY_FILE"] || "dispensa-491717-bef9cbd48656.json",
+      metadata_path: metadata_path,
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: skip_screenshots,
+      skip_upload_metadata: false,
+      validate_only: validate_only
+    )
+  end
 end

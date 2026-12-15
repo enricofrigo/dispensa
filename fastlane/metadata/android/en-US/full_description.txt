@@ -22,8 +22,8 @@ Dispensa is the free, ad-free, open-source assistant designed to help you organi
 
 🔄 FAMILY SYNC (NO PROPRIETARY SERVERS)
 Share one or multiple pantries across devices while staying in full control of where your data lives:
-• Google Drive
-• WebDAV servers (Nextcloud, ownCloud, etc.)
+• Google Drive (using the same Google account across devices, e.g. a dedicated family account, to keep your personal Drive private)
+• WebDAV servers (Nextcloud, ownCloud, etc., also ideal across different accounts)
 • Local Folder / Syncthing (SAF)
 Invite family members in seconds simply by scanning an encrypted QR Code!
 

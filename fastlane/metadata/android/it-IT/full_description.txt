@@ -22,8 +22,8 @@ Dispensa è l'assistente gratuito, senza pubblicità e open-source pensato per a
 
 🔄 CONDIVISIONE IN FAMIGLIA (SENZA SERVER PROPRIETARI)
 Condividi una o più dispense su più telefoni scegliendo tu dove salvare i dati:
-• Google Drive
-• Server WebDAV (Nextcloud, ownCloud, ecc.)
+• Google Drive (usando lo stesso account Google su tutti i dispositivi, es. un account famiglia dedicato, per la massima privacy sul tuo Drive personale)
+• Server WebDAV (Nextcloud, ownCloud, ecc., ideale anche tra account diversi)
 • Cartella Locale / Syncthing (SAF)
 Invita i tuoi familiari in un attimo facendo semplicemente inquadrare un QR Code crittografato!
 
