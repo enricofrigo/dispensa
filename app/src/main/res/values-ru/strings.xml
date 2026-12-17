@@ -366,4 +366,17 @@
     <string name="language_portuguese_br">Португальский (Бразилия)</string>
     <string name="language_russian">Русский</string>
 
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Добавить продукт</string>
+    <string name="shortcut_scan_in_long">Добавить продукт</string>
+    <string name="shortcut_scan_out_short">Убрать продукт</string>
+    <string name="shortcut_scan_out_long">Убрать продукт</string>
+    <string name="shortcut_shopping_short">Список покупок</string>
+    <string name="shortcut_shopping_long">Показать список покупок</string>
+    <string name="deeplink_shopping_added">\"%s\" добавлено в список покупок</string>
+    <string name="deeplink_consume_not_found">Продукт \"%s\" не найден</string>
+    <string name="deeplink_manual_added">\"%1$s\" добавлено в %2$s</string>
+    <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" добавлено в %2$s (неверная дата игнорирована)</string>
+    <string name="deeplink_invalid_parameters">Неверные параметры ссылки</string>
+
 </resources>

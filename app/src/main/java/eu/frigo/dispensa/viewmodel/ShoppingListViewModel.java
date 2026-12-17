@@ -50,6 +50,10 @@ public class ShoppingListViewModel extends AndroidViewModel {
         repository.removeFromShoppingList(productName);
     }
 
+    public void decrementOrRemoveItem(String productName, int quantity) {
+        repository.decrementOrRemoveFromShoppingList(productName, quantity);
+    }
+
     public void toggleChecked(ShoppingItem item) {
         item.setChecked(!item.isChecked());
         repository.updateShoppingItem(item);

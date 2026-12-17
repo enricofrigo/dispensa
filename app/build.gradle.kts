@@ -104,11 +104,12 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
             signingConfig = signingConfigs.getByName("debug")
-            resValue("string", "app_name", "Debug Dispensa")
+            manifestPlaceholders["appLabel"] = "Debug Dispensa"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             ndk {
                 debugSymbolLevel = "FULL"
             }

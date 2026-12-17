@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="scan_in"
+        android:enabled="true"
+        android:icon="@drawable/ic_add_24"
+        android:shortcutShortLabel="@string/shortcut_scan_in_short"
+        android:shortcutLongLabel="@string/shortcut_scan_in_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dispensa://pantry/scan?mode=in" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@string/shortcut_scan_in_long" />
+        </capability-binding>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="scan_out"
+        android:enabled="true"
+        android:icon="@drawable/ic_remove_24"
+        android:shortcutShortLabel="@string/shortcut_scan_out_short"
+        android:shortcutLongLabel="@string/shortcut_scan_out_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dispensa://pantry/scan?mode=out" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@string/shortcut_scan_out_long" />
+        </capability-binding>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shopping_list"
+        android:enabled="true"
+        android:icon="@drawable/shopping_cart_24px"
+        android:shortcutShortLabel="@string/shortcut_shopping_short"
+        android:shortcutLongLabel="@string/shortcut_shopping_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dispensa://shopping/add" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@string/shortcut_shopping_long" />
+        </capability-binding>
+    </shortcut>
+
+    <capability android:name="actions.intent.OPEN_APP_FEATURE">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="eu.frigo.dispensa.activity.MainActivity"
+            android:targetPackage="eu.frigo.dispensa">
+            <parameter
+                android:name="feature"
+                android:key="feature" />
+        </intent>
+    </capability>
+
+    <capability android:name="actions.intent.CREATE_ITEM_LIST">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="eu.frigo.dispensa.activity.MainActivity"
+            android:targetPackage="eu.frigo.dispensa">
+            <url-template android:value="dispensa://shopping/add{?item}" />
+            <parameter
+                android:name="itemList.itemListElement.name"
+                android:key="item" />
+        </intent>
+    </capability>
+
+</shortcuts>

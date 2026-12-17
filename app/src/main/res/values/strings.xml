@@ -361,4 +361,17 @@
     <string name="consume_lot_status_closed">Sealed 100%</string>
     <string name="consume_lot_expiry_short">Exp. %s</string>
     <string name="consume_lot_quantity_short">%d pcs</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Add product</string>
+    <string name="shortcut_scan_in_long">Add product</string>
+    <string name="shortcut_scan_out_short">Remove product</string>
+    <string name="shortcut_scan_out_long">Remove product</string>
+    <string name="shortcut_shopping_short">Shopping list</string>
+    <string name="shortcut_shopping_long">Show shopping list</string>
+    <string name="deeplink_shopping_added">Added \"%s\" to shopping list</string>
+    <string name="deeplink_consume_not_found">No product found matching \"%s\"</string>
+    <string name="deeplink_manual_added">Added \"%1$s\" to %2$s</string>
+    <string name="deeplink_manual_added_invalid_expiry">Added \"%1$s\" to %2$s (invalid expiry date ignored)</string>
+    <string name="deeplink_invalid_parameters">Invalid deep link parameters</string>
 </resources>

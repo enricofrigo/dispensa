@@ -23,6 +23,7 @@ public class Dispensa extends Application {
         ThemeHelper.applyTheme(this);
         createNotificationChannel();
         ExpiryCheckWorkerScheduler.scheduleWorker(this);
+        eu.frigo.dispensa.shortcut.AppShortcutHelper.publishDynamicShortcuts(this);
 
         // Pulisce le immagini con percorsi non validi o orfani all'avvio dell'app
         eu.frigo.dispensa.data.Repository.cleanOrphanImages(this, null);

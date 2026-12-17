@@ -357,4 +357,17 @@
     <string name="consume_lot_status_closed">Verschlossen 100%</string>
     <string name="consume_lot_expiry_short">MHD %s</string>
     <string name="consume_lot_quantity_short">%d Stk.</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Produkt hinzufügen</string>
+    <string name="shortcut_scan_in_long">Produkt hinzufügen</string>
+    <string name="shortcut_scan_out_short">Produkt entfernen</string>
+    <string name="shortcut_scan_out_long">Produkt entfernen</string>
+    <string name="shortcut_shopping_short">Einkaufsliste</string>
+    <string name="shortcut_shopping_long">Einkaufsliste anzeigen</string>
+    <string name="deeplink_shopping_added">\"%s\" zur Einkaufsliste hinzugefügt</string>
+    <string name="deeplink_consume_not_found">Kein Produkt gefunden für \"%s\"</string>
+    <string name="deeplink_manual_added">\"%1$s\" zu %2$s hinzugefügt</string>
+    <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" zu %2$s hinzugefügt (ungültiges Ablaufdatum ignoriert)</string>
+    <string name="deeplink_invalid_parameters">Ungültige Link-Parameter</string>
 </resources>

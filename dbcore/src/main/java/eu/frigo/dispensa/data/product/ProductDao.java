@@ -59,6 +59,9 @@ public interface ProductDao {
     List<Product> getAllProductsListStatic();
     @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId ORDER BY expiry_date ASC")
     List<Product> getAllProductsListStatic(int dispensaId);
+
+    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId AND quantity > 0 ORDER BY expiry_date ASC")
+    List<Product> getActiveProductsByDispensaSync(int dispensaId);
     @Query("SELECT * FROM products ORDER BY expiry_date ASC")
     LiveData<List<Product>> getAllProducts();
 

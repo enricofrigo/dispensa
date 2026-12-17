@@ -57,6 +57,7 @@ import java.util.Objects;
 import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.adapter.LocationViewPagerAdapter;
 import eu.frigo.dispensa.adapter.ProductListAdapter;
+import eu.frigo.dispensa.deeplink.DeepLinkHandler;
 import eu.frigo.dispensa.ui.ConsumeBottomSheetHelper;
 import eu.frigo.dispensa.ui.ConsumeLotCandidate;
 import eu.frigo.dispensa.ui.ConsumeLotSelector;
@@ -101,6 +102,7 @@ public class MainActivity extends AppCompatActivity
     private io.reactivex.rxjava3.disposables.Disposable syncDisposable;
     private BadgeDrawable shoppingBadge;
     private boolean isOwner = true;
+    private DeepLinkHandler deepLinkHandler;
     private final ActivityResultLauncher<String> requestPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
@@ -377,22 +379,138 @@ public class MainActivity extends AppCompatActivity
             return windowInsets;
         });
 
-        fab.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, AddProductActivity.class);
-            if (locationViewPagerAdapter != null && locationViewPagerAdapter.getItemCount() > 0) {
-                int currentItemPosition = viewPager.getCurrentItem();
-                String currentLocationInternalKey = locationViewPagerAdapter
-                        .getLocationInternalKeyAt(currentItemPosition);
-                intent.putExtra(AddProductActivity.PRESELECTED_LOCATION_INTERNAL_KEY, currentLocationInternalKey);
+        fab.setOnClickListener(view -> launchAddProductScanner());
+
+        fabConsume.setOnClickListener(view -> launchConsumeScanner());
+
+        deepLinkHandler = new DeepLinkHandler(createDeepLinkHost(), productViewModel, shoppingListViewModel);
+        if (savedInstanceState == null) {
+            processDeepLinkIntent(getIntent());
+        }
+
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        processDeepLinkIntent(intent);
+    }
+
+    private void processDeepLinkIntent(Intent intent) {
+        if (deepLinkHandler != null && deepLinkHandler.handleIntent(intent)) {
+            if (intent != null) {
+                intent.setData(null);
             }
-            addProductActivityLauncher.launch(intent);
-        });
+        }
+    }
 
-        fabConsume.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, ConsumeScannerActivity.class);
-            consumeScannerLauncher.launch(intent);
-        });
+    private void launchAddProductScanner() {
+        Intent intent = new Intent(MainActivity.this, AddProductActivity.class);
+        if (locationViewPagerAdapter != null && locationViewPagerAdapter.getItemCount() > 0) {
+            int currentItemPosition = viewPager.getCurrentItem();
+            String currentLocationInternalKey = locationViewPagerAdapter
+                    .getLocationInternalKeyAt(currentItemPosition);
+            intent.putExtra(AddProductActivity.PRESELECTED_LOCATION_INTERNAL_KEY, currentLocationInternalKey);
+        }
+        addProductActivityLauncher.launch(intent);
+    }
 
+    private void launchConsumeScanner() {
+        Intent intent = new Intent(MainActivity.this, ConsumeScannerActivity.class);
+        consumeScannerLauncher.launch(intent);
+    }
+
+    private DeepLinkHandler.Host createDeepLinkHost() {
+        return new DeepLinkHandler.Host() {
+            @androidx.annotation.NonNull
+            @Override
+            public Context getContext() {
+                return MainActivity.this;
+            }
+
+            @Override
+            public void runOnUi(@androidx.annotation.NonNull Runnable action) {
+                runOnUiThread(action);
+            }
+
+            @Override
+            public void openShoppingList(@androidx.annotation.Nullable String addedItemName, int addedQuantity) {
+                Intent intent = new Intent(MainActivity.this, ShoppingListActivity.class);
+                if (addedItemName != null && !addedItemName.trim().isEmpty()) {
+                    intent.putExtra(ShoppingListActivity.EXTRA_ADDED_ITEM_NAME, addedItemName);
+                    intent.putExtra(ShoppingListActivity.EXTRA_ADDED_ITEM_QTY, addedQuantity);
+                }
+                startActivity(intent);
+            }
+
+            @Override
+            public void launchScannerIn() {
+                launchAddProductScanner();
+            }
+
+            @Override
+            public void launchScannerOut() {
+                launchConsumeScanner();
+            }
+
+            @Override
+            public void consumeProductImmediately(@androidx.annotation.NonNull Product product) {
+                consumeOne(product);
+            }
+
+            @Override
+            public void showConsumeCandidates(
+                    @androidx.annotation.NonNull List<Product> matches,
+                    @androidx.annotation.NonNull java.util.Map<Integer, String> dispensaNamesById,
+                    @androidx.annotation.NonNull java.util.Map<String, String> locationNamesByKey) {
+                int activeDispensaId = currentDispensa != null
+                        ? currentDispensa.id
+                        : (dispensaViewModel.getCurrentDispensaId().getValue() != null
+                                ? dispensaViewModel.getCurrentDispensaId().getValue()
+                                : -1);
+                List<ConsumeLotCandidate> candidates = ConsumeLotSelector.sortAndPrepareCandidates(
+                        matches, dispensaNamesById, locationNamesByKey, activeDispensaId, null);
+                if (!candidates.isEmpty()) {
+                    showConsumeBottomSheet(candidates);
+                }
+            }
+
+            @Override
+            public void selectLocationTab(@androidx.annotation.Nullable String internalKey) {
+                if (internalKey == null || locationViewPagerAdapter == null || viewPager == null) {
+                    return;
+                }
+                int count = locationViewPagerAdapter.getItemCount();
+                for (int i = 0; i < count; i++) {
+                    if (internalKey.equals(locationViewPagerAdapter.getLocationInternalKeyAt(i))) {
+                        viewPager.setCurrentItem(i, true);
+                        return;
+                    }
+                }
+            }
+
+            @Override
+            public void showSnackbar(@androidx.annotation.NonNull String message,
+                    @androidx.annotation.Nullable String actionLabel,
+                    @androidx.annotation.Nullable Runnable action) {
+                View targetLayout = mainCoordinatorLayout != null
+                        ? mainCoordinatorLayout
+                        : findViewById(R.id.main_coordinator_layout);
+                if (targetLayout != null) {
+                    Snackbar snackbar = Snackbar.make(targetLayout, message, Snackbar.LENGTH_LONG);
+                    if (fabContainer != null) {
+                        snackbar.setAnchorView(fabContainer);
+                    }
+                    if (actionLabel != null && action != null) {
+                        snackbar.setAction(actionLabel, v -> action.run());
+                    }
+                    snackbar.show();
+                } else {
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+            }
+        };
     }
 
     private void observeSyncEvents() {

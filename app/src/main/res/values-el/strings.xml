@@ -362,4 +362,17 @@
     <string name="consume_lot_status_closed">Σφραγισμένο 100%</string>
     <string name="consume_lot_expiry_short">Λήξη %s</string>
     <string name="consume_lot_quantity_short">%d τεμ.</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Προσθήκη προϊόντος</string>
+    <string name="shortcut_scan_in_long">Προσθήκη προϊόντος</string>
+    <string name="shortcut_scan_out_short">Αφαίρεση προϊόντος</string>
+    <string name="shortcut_scan_out_long">Αφαίρεση προϊόντος</string>
+    <string name="shortcut_shopping_short">Λίστα αγορών</string>
+    <string name="shortcut_shopping_long">Εμφάνιση λίστας αγορών</string>
+    <string name="deeplink_shopping_added">Προστέθηκε το \"%s\" στη λίστα αγορών</string>
+    <string name="deeplink_consume_not_found">Δεν βρέθηκε προϊόν για \"%s\"</string>
+    <string name="deeplink_manual_added">Προστέθηκε το \"%1$s\" σε %2$s</string>
+    <string name="deeplink_manual_added_invalid_expiry">Προστέθηκε το \"%1$s\" σε %2$s (αγνοήθηκε μη έγκυρη ημερομηνία)</string>
+    <string name="deeplink_invalid_parameters">Μη έγκυρες παράμετροι συνδέσμου</string>
 </resources>

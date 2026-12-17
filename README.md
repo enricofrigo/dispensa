@@ -24,18 +24,6 @@ Dispensa è progettata per offrire un controllo rapido e intuitivo sulle scorte 
 
 ---
 
-## 📸 Screenshots
-
-| Dispensa (Light) | Dettaglio / Aggiunta (Light) | Lista Spesa (Light) | Dispensa Condivisa (Light) |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/screenshots/it/01_main_activity_light.jpeg" width="200" alt="Home Dispensa" /> | <img src="docs/assets/screenshots/it/02_add_product_activity_light.jpeg" width="200" alt="Aggiunta Prodotto" /> | <img src="docs/assets/screenshots/it/03_shopping_list_activity_light.jpeg" width="200" alt="Lista Spesa" /> | <img src="docs/assets/screenshots/it/05_shared_dispense_activity_light.jpeg" width="200" alt="Dispensa Condivisa" /> |
-
-| Dispensa (Dark) | Dettaglio / Aggiunta (Dark) | Lista Spesa (Dark) | Collocazioni (Dark) |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/assets/screenshots/it/01_main_activity_dark.jpeg" width="200" alt="Home Dark" /> | <img src="docs/assets/screenshots/it/02_add_product_activity_dark.jpeg" width="200" alt="Aggiunta Dark" /> | <img src="docs/assets/screenshots/it/03_shopping_list_activity_dark.jpeg" width="200" alt="Lista Spesa Dark" /> | <img src="docs/assets/screenshots/it/11_manage_locations_activity_dark.jpeg" width="200" alt="Collocazioni Dark" /> |
-
----
-
 ## 🏗️ Architettura & Modularità
 
 Il progetto segue i principi dell'architettura pulita (Clean Architecture) con pattern **MVVM (Model-View-ViewModel)**, disaccoppiamento dei layer tramite moduli Gradle indipendenti e pattern Event-Sourcing per la sincronizzazione:

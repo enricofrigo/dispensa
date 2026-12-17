@@ -1012,6 +1012,13 @@ public class AddProductActivity extends AppCompatActivity {
             Toast.makeText(this, getString(R.string.err_barcode), Toast.LENGTH_SHORT).show();
             return;
         }
+        if (eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator.isSynthetic(barcode)) {
+            Log.d("OpenFoodFacts", "Skipping Open Food Facts lookup for synthetic barcode: " + barcode);
+            return;
+        }
+        if (!OpenFoodFactsRetrofitClient.canFetchFromApi(getApplicationContext(), barcode)) {
+            return;
+        }
 
         Log.d("OpenFoodFacts", "Fetching details for barcode: " + barcode);
         Toast.makeText(this, getString(R.string.notify_load_product), Toast.LENGTH_SHORT).show();
