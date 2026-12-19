@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android's network-security-config does not support CIDR ranges (e.g. 10.0.0.0/8, 192.168.0.0/16).
+  Cleartext traffic is therefore enabled at the OS policy layer to allow local/LAN WebDAV servers,
+  while strictly enforced at the application layer:
+  - WebDavClient / WebDavUrlPolicy blocks http:// for any non-local host or resolved public IP.
+  - OpenFoodFactsRetrofitClient and OpenFoodFactCacheManager strictly enforce HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
