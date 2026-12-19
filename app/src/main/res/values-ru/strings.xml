@@ -206,10 +206,17 @@
     <string name="set_as_default">Сделать по умолчанию</string>
 
     <!-- Tooltips -->
-    <string name="hint_add_product">Добавьте здесь свой первый продукт</string>
-    <string name="hint_consume_product">Отсканируйте продукт, чтобы отметить использование</string>
-    <string name="hint_manage_locations">Нажмите здесь, чтобы управлять местами хранения</string>
+    <string name="hint_add_product">Добавьте продукт, отсканировав штрих-код или введя вручную</string>
+    <string name="hint_consume_product">Отсканируйте продукт, чтобы быстро отметить расход или удалить его</string>
+    <string name="hint_manage_locations">Настройте места хранения (Кладовая, Холодильник, Морозильник…)</string>
+    <string name="hint_manage_pantries">Нажмите на заголовок, чтобы управлять несколькими кладовыми и общим доступом</string>
     <string name="hint_manage_settings">Нажмите здесь, чтобы импортировать/экспортировать продукты или изменить настройки</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_done">Готово</string>
+    <string name="pref_replay_onboarding_title">Повторить обучение</string>
+    <string name="pref_replay_onboarding_summary">Снова показать краткий тур на главном экране</string>
 
     <!-- Consume Scanner -->
     <string name="consume_product_not_found">Для этого штрихкода продукт не найден</string>
@@ -268,6 +275,8 @@
     <string name="pairing_code_hint">Введите код (например, AB-CDEF)</string>
     <string name="sync_setup_title">Настройка синхронизации</string>
     <string name="sync_webdav_url">URL WebDAV</string>
+    <string name="sync_webdav_invalid_url">Недопустимый URL WebDAV. Используйте https:// (или http:// для адресов локальной сети).</string>
+    <string name="sync_webdav_http_local_only">HTTP разрешён только для адресов локальной сети. Используйте HTTPS для публичных серверов.</string>
     <string name="sync_webdav_user">Имя пользователя</string>
     <string name="sync_webdav_pass">Пароль / токен приложения</string>
     <string name="sync_webdav_path">Путь к удалённой папке</string>
@@ -378,5 +387,13 @@
     <string name="deeplink_manual_added">\"%1$s\" добавлено в %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" добавлено в %2$s (неверная дата игнорирована)</string>
     <string name="deeplink_invalid_parameters">Неверные параметры ссылки</string>
+
+    <!-- Sample products shown on first launch -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti №5</string>
+    <string name="sample_product_pasta_note">Пример продукта: нажмите для редактирования, используйте кнопку расхода или удалите, когда будете готовы.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Пример продукта: открыт (осталось 60%) и скоро истекает срок годности, чтобы показать предупреждения.</string>
+    <string name="sample_product_milk_name">Молоко Parmalat</string>
+    <string name="sample_product_milk_note">Пример продукта в холодильнике, чтобы показать работу мест хранения.</string>
 
 </resources>

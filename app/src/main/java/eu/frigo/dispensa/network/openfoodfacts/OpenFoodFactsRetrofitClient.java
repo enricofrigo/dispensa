@@ -5,12 +5,14 @@ import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheManager;
 import eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator;
 import eu.frigo.dispensa.ui.SettingsFragment;
+import okhttp3.ConnectionSpec;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import retrofit2.Retrofit;
@@ -26,6 +28,7 @@ public class OpenFoodFactsRetrofitClient {
             OkHttpClient okHttpClient = new OkHttpClient.Builder()
                     .connectTimeout(10, TimeUnit.SECONDS)
                     .readTimeout(15, TimeUnit.SECONDS)
+                    .connectionSpecs(Arrays.asList(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
                     .addInterceptor(chain -> {
                         Request original = chain.request();
                         Request requestWithUserAgent = original.newBuilder()

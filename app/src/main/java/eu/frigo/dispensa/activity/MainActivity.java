@@ -61,6 +61,7 @@ import eu.frigo.dispensa.deeplink.DeepLinkHandler;
 import eu.frigo.dispensa.ui.ConsumeBottomSheetHelper;
 import eu.frigo.dispensa.ui.ConsumeLotCandidate;
 import eu.frigo.dispensa.ui.ConsumeLotSelector;
+import eu.frigo.dispensa.ui.OnboardingTourHelper;
 import eu.frigo.dispensa.data.AppDatabase;
 import eu.frigo.dispensa.data.backup.BackupManager;
 import eu.frigo.dispensa.data.category.ProductWithCategoryDefinitions;
@@ -103,13 +104,17 @@ public class MainActivity extends AppCompatActivity
     private BadgeDrawable shoppingBadge;
     private boolean isOwner = true;
     private DeepLinkHandler deepLinkHandler;
+    private OnboardingTourHelper onboardingTourHelper;
+    private boolean waitingForNotificationPermission = false;
     private final ActivityResultLauncher<String> requestPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), isGranted -> {
+                waitingForNotificationPermission = false;
                 if (isGranted) {
                     Toast.makeText(this, getString(R.string.notify_permission_accpeted), Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(this, getString(R.string.notify_permission_denied), Toast.LENGTH_LONG).show();
                 }
+                startOnboardingTourIfNeeded();
             });
     private final ActivityResultLauncher<Intent> addProductActivityLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -223,7 +228,7 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
-    private void askForNotificationPermission() {
+    private boolean askForNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this,
                     Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -232,13 +237,23 @@ public class MainActivity extends AppCompatActivity
                             .setTitle(getString(R.string.notify_permission_title))
                             .setMessage(getString(R.string.notify_permission_description))
                             .setPositiveButton(getString(R.string.ok), (dialog, which) -> requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS))
-                            .setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss())
+                            .setNegativeButton(getString(R.string.cancel), (dialog, which) -> {
+                                waitingForNotificationPermission = false;
+                                dialog.dismiss();
+                                startOnboardingTourIfNeeded();
+                            })
+                            .setOnCancelListener(dialog -> {
+                                waitingForNotificationPermission = false;
+                                startOnboardingTourIfNeeded();
+                            })
                             .create().show();
                 } else {
                     requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
                 }
+                return true;
             }
         }
+        return false;
     }
 
     @Override
@@ -250,7 +265,6 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        askForNotificationPermission();
         EdgeToEdge.enable(this);
         LocaleHelper.applyLocaleOnCreate(this);
         setContentView(R.layout.activity_main);
@@ -280,7 +294,6 @@ public class MainActivity extends AppCompatActivity
         productViewModel = new ViewModelProvider(this).get(ProductViewModel.class);
         locationViewModel = new ViewModelProvider(this).get(LocationViewModel.class);
         dispensaViewModel = new ViewModelProvider(this).get(DispensaViewModel.class);
-        productViewModel.getAllProducts().observe(this, products -> showHintsIfNeeded());
 
         // Osserva la dispensa corrente per aggiornare il titolo e la proprietà
         dispensaViewModel.getCurrentDispensa().observe(this, dispensa -> {
@@ -386,6 +399,12 @@ public class MainActivity extends AppCompatActivity
         deepLinkHandler = new DeepLinkHandler(createDeepLinkHost(), productViewModel, shoppingListViewModel);
         if (savedInstanceState == null) {
             processDeepLinkIntent(getIntent());
+        }
+
+        onboardingTourHelper = new OnboardingTourHelper(this, this);
+        waitingForNotificationPermission = askForNotificationPermission();
+        if (!waitingForNotificationPermission) {
+            startOnboardingTourIfNeeded();
         }
 
     }
@@ -534,78 +553,36 @@ public class MainActivity extends AppCompatActivity
                 .show();
     }
 
-    private void showHintsIfNeeded() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        boolean hintsShown = prefs.getBoolean("main_hints_shown", false);
-        if(!Objects.requireNonNull(productViewModel.getAllProducts().getValue()).isEmpty())
-            prefs.edit().putBoolean("main_hints_shown", true).apply();
-        if (!hintsShown) {
-            prefs.edit().putBoolean("main_hints_shown", true).apply();
-
-            ImageButton btnManageLocations = findViewById(R.id.button_manage_locations);
-            showHintBalloon(fab, getString(R.string.hint_add_product), ArrowOrientation.END, 0.5f);
-            showHintBalloon(fabConsume, getString(R.string.hint_consume_product), ArrowOrientation.BOTTOM, 0.8f);
-            showHintBalloon(btnManageLocations, getString(R.string.hint_manage_locations), ArrowOrientation.TOP, 0.1f);
-
-            Toolbar toolbar = findViewById(R.id.toolbar);
-            if (toolbar != null) {
-                toolbar.post(() -> {
-                    for (int i = 0; i < toolbar.getChildCount(); i++) {
-                        View child = toolbar.getChildAt(i);
-                        if (child instanceof ActionMenuView menuView) {
-                            View overflowIcon = menuView.getChildAt(menuView.getChildCount() - 1);
-                            if (overflowIcon != null) {
-                                // Rimuoviamo il post() extra qui poiché siamo già all'interno di un target handler garantito
-                                com.skydoves.balloon.Balloon balloonLoc = new com.skydoves.balloon.Balloon.Builder(this)
-                                        .setArrowSize(10)
-                                        .setArrowOrientation(ArrowOrientation.TOP)
-                                        .setArrowPosition(0.9f)
-                                        .setPadding(8)
-                                        .setCornerRadius(8f)
-                                        .setAlpha(0.9f)
-                                        .setText(getString(R.string.hint_manage_settings))
-                                        .setTextColorResource(R.color.white)
-                                        .setBackgroundColorResource(R.color.md_theme_primary)
-                                        .setBalloonAnimation(com.skydoves.balloon.BalloonAnimation.FADE)
-                                        .setLifecycleOwner(this)
-                                        .setDismissWhenTouchOutside(true)
-                                        .build();
-                                balloonLoc.showAlignBottom(overflowIcon);
-                            }
-                            break;
-                        }
-                    }
-                });
-            }
+    private void startOnboardingTourIfNeeded() {
+        if (onboardingTourHelper == null || waitingForNotificationPermission) {
+            return;
         }
-    }
+        ImageButton btnManageLocations = findViewById(R.id.button_manage_locations);
+        View layoutDispensaTitle = findViewById(R.id.layout_dispensa_title);
 
-    private void showHintBalloon(View anchor, String text, ArrowOrientation orientation, float arrowPosition) {
-        if (anchor == null) return;
-        anchor.post(() -> {
-            com.skydoves.balloon.Balloon balloon = new com.skydoves.balloon.Balloon.Builder(this)
-                    .setArrowSize(10)
-                    .setArrowOrientation(orientation)
-                    .setArrowPosition(arrowPosition)
-                    .setPadding(8)
-                    .setCornerRadius(8f)
-                    .setAlpha(0.9f)
-                    .setText(text)
-                    .setTextColorResource(R.color.white)
-                    .setBackgroundColorResource(R.color.md_theme_primary)
-                    .setBalloonAnimation(com.skydoves.balloon.BalloonAnimation.FADE)
-                    .setLifecycleOwner(this)
-                    .setDismissWhenTouchOutside(true)
-                    .build();
+        List<OnboardingTourHelper.TourStep> steps = new ArrayList<>(4);
+        steps.add(new OnboardingTourHelper.TourStep(
+                fab,
+                getString(R.string.hint_add_product),
+                ArrowOrientation.BOTTOM,
+                true));
+        steps.add(new OnboardingTourHelper.TourStep(
+                fabConsume,
+                getString(R.string.hint_consume_product),
+                ArrowOrientation.BOTTOM,
+                true));
+        steps.add(new OnboardingTourHelper.TourStep(
+                btnManageLocations,
+                getString(R.string.hint_manage_locations),
+                ArrowOrientation.TOP,
+                true));
+        steps.add(new OnboardingTourHelper.TourStep(
+                layoutDispensaTitle,
+                getString(R.string.hint_manage_pantries),
+                ArrowOrientation.TOP,
+                false));
 
-            if (orientation == ArrowOrientation.BOTTOM) {
-                balloon.showAlignTop(anchor);
-            } else if (orientation == ArrowOrientation.END) {
-                balloon.showAlignStart(anchor);
-            } else {
-                balloon.showAlignBottom(anchor);
-            }
-        });
+        onboardingTourHelper.startIfNeeded(steps);
     }
 
     private void observeLocationsForTabs() {
@@ -1134,6 +1111,9 @@ public class MainActivity extends AppCompatActivity
         if (locationViewPagerAdapter != null) {
             locationViewPagerAdapter.notifyDataSetChanged();
         }
+        if (!waitingForNotificationPermission) {
+            startOnboardingTourIfNeeded();
+        }
     }
 
     @Override
@@ -1147,6 +1127,9 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (onboardingTourHelper != null) {
+            onboardingTourHelper.dismiss();
+        }
         if (viewPager != null) {
             viewPager.unregisterOnPageChangeCallback(pageChangeCallback);
         }

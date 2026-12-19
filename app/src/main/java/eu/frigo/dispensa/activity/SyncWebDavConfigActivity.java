@@ -27,6 +27,7 @@ import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClient;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClientFactory;
+import eu.frigo.dispensa.sync.webdav.client.WebDavUrlPolicy;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -126,6 +127,16 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
 
         if (url.isEmpty() || (!isShared && user.isEmpty()) || pass.isEmpty()) {
             Toast.makeText(this, R.string.warn_mandatory_fields, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        WebDavUrlPolicy.ValidationResult urlValidation = WebDavUrlPolicy.validate(url);
+        if (urlValidation == WebDavUrlPolicy.ValidationResult.INVALID_URL) {
+            Toast.makeText(this, R.string.sync_webdav_invalid_url, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (urlValidation == WebDavUrlPolicy.ValidationResult.CLEARTEXT_NOT_ALLOWED_FOR_PUBLIC_HOST) {
+            Toast.makeText(this, R.string.sync_webdav_http_local_only, Toast.LENGTH_LONG).show();
             return;
         }
 

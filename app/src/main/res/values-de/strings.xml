@@ -207,10 +207,17 @@
     <string name="set_as_default">Als Standard festlegen</string>
 
     <!-- Tooltips -->
-    <string name="hint_add_product">Füge hier dein erstes Produkt hinzu</string>
-    <string name="hint_consume_product">Scannen, um das Produkt zu verbrauchen</string>
-    <string name="hint_manage_locations">Klicken Sie hier, um Ihre Lagerorte zu verwalten</string>
+    <string name="hint_add_product">Füge ein Produkt per Barcode-Scan oder manuell hinzu</string>
+    <string name="hint_consume_product">Scanne ein Produkt, um es schnell zu verbrauchen oder zu entfernen</string>
+    <string name="hint_manage_locations">Passe deine Lagerorte an (Vorratskammer, Kühlschrank, Gefrierschrank…)</string>
+    <string name="hint_manage_pantries">Tippe auf den Titel, um mehrere Vorratskammern zu verwalten und zu teilen</string>
     <string name="hint_manage_settings">Klicken Sie hier, um Ihre Produkte zu importieren/exportieren oder Ihre Einstellungen zu verwalten</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_done">Fertig</string>
+    <string name="pref_replay_onboarding_title">Einführungstour wiederholen</string>
+    <string name="pref_replay_onboarding_summary">Die geführte Tour auf dem Startbildschirm erneut anzeigen</string>
 
     <!-- Consume Scanner -->
     <string name="consume_product_not_found">Kein Produkt für diesen Barcode gefunden</string>
@@ -266,6 +273,8 @@
     <string name="pairing_code_hint">Code eingeben (z. B. AB-CDEF)</string>
     <string name="sync_setup_title">Synchronisierung einrichten</string>
     <string name="sync_webdav_url">WebDAV-URL</string>
+    <string name="sync_webdav_invalid_url">Ungültige WebDAV-URL. Verwenden Sie https:// (oder http:// für lokale Netzwerkadressen).</string>
+    <string name="sync_webdav_http_local_only">HTTP ist nur für lokale Netzwerkadressen erlaubt. Verwenden Sie HTTPS für öffentliche Server.</string>
     <string name="sync_webdav_user">Benutzername</string>
     <string name="sync_webdav_pass">Passwort / App-Token</string>
     <string name="sync_webdav_path">Pfad zum Remote-Ordner</string>
@@ -370,4 +379,12 @@
     <string name="deeplink_manual_added">\"%1$s\" zu %2$s hinzugefügt</string>
     <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" zu %2$s hinzugefügt (ungültiges Ablaufdatum ignoriert)</string>
     <string name="deeplink_invalid_parameters">Ungültige Link-Parameter</string>
+
+    <!-- Sample products shown on first launch -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti Nr. 5</string>
+    <string name="sample_product_pasta_note">Beispielprodukt: Tippe zum Bearbeiten, nutze die Verbrauch-Taste oder lösche es, sobald du bereit bist.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Beispielprodukt: Als geöffnet markiert (60 % übrig) und bald ablaufend, um Ablaufwarnungen zu zeigen.</string>
+    <string name="sample_product_milk_name">Parmalat Milch</string>
+    <string name="sample_product_milk_note">Beispielprodukt im Kühlschrank-Tab, um die Verwaltung von Lagerorten zu zeigen.</string>
 </resources>

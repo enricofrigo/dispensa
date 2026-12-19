@@ -6,11 +6,13 @@ import android.app.NotificationManager;
 
 import androidx.lifecycle.ProcessLifecycleOwner;
 
+import eu.frigo.dispensa.data.AppDatabase;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.core.lifecycle.AppLifecycleObserver;
 import eu.frigo.dispensa.sync.local.LocalSafSyncProviderLoader;
 import eu.frigo.dispensa.sync.webdav.WebDavSyncProviderLoader;
+import eu.frigo.dispensa.util.SampleProductsSeeder;
 import eu.frigo.dispensa.util.ThemeHelper;
 import eu.frigo.dispensa.work.ExpiryCheckWorker;
 import eu.frigo.dispensa.work.ExpiryCheckWorkerScheduler;
@@ -24,6 +26,9 @@ public class Dispensa extends Application {
         createNotificationChannel();
         ExpiryCheckWorkerScheduler.scheduleWorker(this);
         eu.frigo.dispensa.shortcut.AppShortcutHelper.publishDynamicShortcuts(this);
+
+        // Registra il seeder dei prodotti di esempio prima del primo accesso al database
+        AppDatabase.setInitialDataSeeder(new SampleProductsSeeder());
 
         // Pulisce le immagini con percorsi non validi o orfani all'avvio dell'app
         eu.frigo.dispensa.data.Repository.cleanOrphanImages(this, null);

@@ -1,8 +1,16 @@
 package eu.frigo.dispensa.sync.webdav.client;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
+import okhttp3.Connection;
 import okhttp3.Credentials;
+import okhttp3.Dns;
+import okhttp3.HttpUrl;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -15,13 +23,65 @@ public class WebDavClient {
     private final String authHeader;
 
     public WebDavClient(String baseUrl, String username, String password) {
-        this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+        this(baseUrl, username, password, Dns.SYSTEM);
+    }
+
+    WebDavClient(String baseUrl, String username, String password, Dns dns) {
+        String safeBase = baseUrl != null ? baseUrl : "";
+        this.baseUrl = safeBase.endsWith("/") ? safeBase : safeBase + "/";
         String plainPass = eu.frigo.dispensa.sync.core.crypto.CredentialCipher.decryptIfNeeded(password);
         this.authHeader = Credentials.basic(username != null ? username : "", plainPass != null ? plainPass : "");
-        this.okHttpClient = new OkHttpClient.Builder()
+
+        HttpUrl parsedBase = HttpUrl.parse(this.baseUrl);
+        boolean isCleartextBase = parsedBase != null && !parsedBase.isHttps();
+        Dns effectiveDns = dns != null ? dns : Dns.SYSTEM;
+
+        OkHttpClient.Builder clientBuilder = new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
-                .build();
+                .addInterceptor(chain -> {
+                    Request request = chain.request();
+                    if (!WebDavUrlPolicy.isAllowed(request.url())) {
+                        throw new IOException("Cleartext HTTP is only allowed for local network addresses: " + request.url().host());
+                    }
+                    return chain.proceed(request);
+                })
+                .addNetworkInterceptor(chain -> {
+                    Request request = chain.request();
+                    if (!request.isHttps()) {
+                        Connection connection = chain.connection();
+                        InetSocketAddress socketAddress = connection != null ? connection.route().socketAddress() : null;
+                        InetAddress remoteAddress = socketAddress != null ? socketAddress.getAddress() : null;
+                        if (!WebDavUrlPolicy.isLocalAddress(remoteAddress)) {
+                            throw new IOException("Cleartext HTTP connection blocked for non-local resolved address: "
+                                    + (remoteAddress != null ? remoteAddress.getHostAddress() : request.url().host()));
+                        }
+                    }
+                    return chain.proceed(request);
+                });
+
+        if (isCleartextBase) {
+            clientBuilder.dns(hostname -> {
+                List<InetAddress> resolved = effectiveDns.lookup(hostname);
+                if (!WebDavUrlPolicy.isLocalHost(hostname)) {
+                    return resolved;
+                }
+                List<InetAddress> localOnly = new ArrayList<>();
+                for (InetAddress address : resolved) {
+                    if (WebDavUrlPolicy.isLocalAddress(address)) {
+                        localOnly.add(address);
+                    }
+                }
+                if (localOnly.isEmpty()) {
+                    throw new UnknownHostException("Cleartext HTTP blocked: host '" + hostname + "' did not resolve to a local address");
+                }
+                return localOnly;
+            });
+        } else {
+            clientBuilder.dns(effectiveDns);
+        }
+
+        this.okHttpClient = clientBuilder.build();
     }
 
     public Response get(String path) throws IOException {

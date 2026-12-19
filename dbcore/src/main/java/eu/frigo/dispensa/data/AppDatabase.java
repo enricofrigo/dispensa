@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
@@ -56,10 +57,19 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract DispensaDao dispensaDao();
     public abstract JoinedPantryConfigDao joinedPantryConfigDao();
 
+    public interface InitialDataSeeder {
+        void seedInitialData(@NonNull Context context, @NonNull AppDatabase database, int defaultDispensaId);
+    }
+
     private static volatile AppDatabase INSTANCE;
+    private static volatile InitialDataSeeder initialDataSeeder;
     private static final int NUMBER_OF_THREADS = 1;
     public static final ExecutorService databaseWriteExecutor =
             Executors.newFixedThreadPool(NUMBER_OF_THREADS);
+
+    public static void setInitialDataSeeder(@Nullable InitialDataSeeder seeder) {
+        initialDataSeeder = seeder;
+    }
 
     static final Migration MIGRATION_10_11 = new Migration(10, 11) {
         @Override
@@ -237,6 +247,15 @@ public abstract class AppDatabase extends RoomDatabase {
                                     if (storageDao.countAllLocations() == 0) {
                                         storageDao.insertAll(PredefinedData.getInitialStorageLocations((int) dispensaId));
                                         Log.d("AppDatabase", "Prepopolamento Dispensa e StorageLocations completato.");
+                                    }
+
+                                    InitialDataSeeder seeder = initialDataSeeder;
+                                    if (seeder != null) {
+                                        try {
+                                            seeder.seedInitialData(context.getApplicationContext(), database, (int) dispensaId);
+                                        } catch (Exception e) {
+                                            Log.e("AppDatabase", "Errore durante il seeding iniziale dei dati", e);
+                                        }
                                     }
                                 }
                             });

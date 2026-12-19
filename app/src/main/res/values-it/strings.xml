@@ -208,10 +208,17 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="set_as_default">Seleziona default</string>
 
     <!-- Tooltips -->
-    <string name="hint_add_product">Aggiungi qui il tuo primo prodotto</string>
-    <string name="hint_consume_product">Scansiona per consumare un prodotto</string>
-    <string name="hint_manage_locations">Clicca qui per gestire le tue dispense</string>
+    <string name="hint_add_product">Aggiungi un prodotto scansionando il codice a barre o inserendolo manualmente</string>
+    <string name="hint_consume_product">Scansiona un prodotto per consumarlo o scaricarlo rapidamente</string>
+    <string name="hint_manage_locations">Personalizza le tue posizioni di deposito (Dispensa, Frigorifero, Congelatore…)</string>
+    <string name="hint_manage_pantries">Tocca il titolo per gestire più dispense e condividerle tra dispositivi</string>
     <string name="hint_manage_settings">Clicca qui per importare/esportare i tuoi prodotti o gestire le tue impostazioni</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_next">Avanti</string>
+    <string name="onboarding_done">Fine</string>
+    <string name="pref_replay_onboarding_title">Rivedi guida iniziale</string>
+    <string name="pref_replay_onboarding_summary">Mostra di nuovo il tour guidato nella schermata principale</string>
 
     <!-- Consume Scanner -->
     <string name="consume_product_not_found">Nessun prodotto trovato con questo codice a barre</string>
@@ -268,6 +275,8 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="pairing_code_hint">Inserisci il codice (es. AB-CDEF)</string>
     <string name="sync_setup_title">Configurazione della sincronizzazione</string>
     <string name="sync_webdav_url">URL WebDAV</string>
+    <string name="sync_webdav_invalid_url">URL WebDAV non valido. Usa https:// (oppure http:// per indirizzi di rete locale).</string>
+    <string name="sync_webdav_http_local_only">HTTP è consentito solo per indirizzi di rete locale. Usa HTTPS per server pubblici.</string>
     <string name="sync_webdav_user">Nome utente</string>
     <string name="sync_webdav_pass">Password / Token app</string>
     <string name="sync_webdav_path">Percorso cartella remota</string>
@@ -374,4 +383,12 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="deeplink_manual_added">Aggiunto \"%1$s\" in %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">Aggiunto \"%1$s\" in %2$s (scadenza non valida ignorata)</string>
     <string name="deeplink_invalid_parameters">Parametri del collegamento non validi</string>
+
+    <!-- Sample products shown on first launch -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti n.5</string>
+    <string name="sample_product_pasta_note">Prodotto di esempio: tocca per modificarlo, usa il tasto consuma per aggiornare la quantità oppure eliminalo.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Prodotto di esempio: aperto (60% residuo) e in scadenza a breve per mostrarti gli avvisi di scadenza.</string>
+    <string name="sample_product_milk_name">Latte Parmalat</string>
+    <string name="sample_product_milk_note">Prodotto di esempio salvato nel Frigorifero per mostrarti come funzionano le posizioni di deposito.</string>
 </resources>

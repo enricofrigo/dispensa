@@ -208,10 +208,17 @@
     <string name="set_as_default">Ορισμός ως προεπιλογή</string>
 
     <!-- Tooltips -->
-    <string name="hint_add_product">Πρόσθεσε εδώ το πρώτο σου προϊόν</string>
-    <string name="hint_consume_product">Σάρωσε για να καταναλώσεις ένα προϊόν</string>
-    <string name="hint_manage_locations">Πάτησε εδώ για να διαχειριστείς τις τοποθεσίες αποθήκευσης</string>
+    <string name="hint_add_product">Πρόσθεσε ένα προϊόν σαρώνοντας το barcode ή εισάγοντάς το χειροκίνητα</string>
+    <string name="hint_consume_product">Σάρωσε ένα προϊόν για να το καταναλώσεις ή να το αφαιρέσεις γρήγορα</string>
+    <string name="hint_manage_locations">Προσάρμοσε τις τοποθεσίες αποθήκευσης (Ντουλάπι, Ψυγείο, Κατάψυξη…)</string>
+    <string name="hint_manage_pantries">Πάτησε τον τίτλο για να διαχειριστείς πολλαπλά ντουλάπια και κοινή χρήση</string>
     <string name="hint_manage_settings">Πάτησε εδώ για εισαγωγή/εξαγωγή προϊόντων ή διαχείριση των ρυθμίσεων</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Παράλειψη</string>
+    <string name="onboarding_next">Επόμενο</string>
+    <string name="onboarding_done">Τέλος</string>
+    <string name="pref_replay_onboarding_title">Επανάληψη αρχικού οδηγού</string>
+    <string name="pref_replay_onboarding_summary">Εμφάνιση ξανά της σύντομης ξενάγησης στην αρχική οθόνη</string>
 
     <!-- Consume Scanner -->
     <string name="consume_product_not_found">Δεν βρέθηκε προϊόν με αυτό το γραμμοκώδικα</string>
@@ -269,6 +276,8 @@
     <string name="pairing_code_hint">Εισήγαγε κωδικό (π.χ. ΑΒ-ΓΔΕΖ)</string>
     <string name="sync_setup_title">Ρύθμιση συγχρονισμού</string>
     <string name="sync_webdav_url">Σύνδεσμος WebDAV</string>
+    <string name="sync_webdav_invalid_url">Μη έγκυρη διεύθυνση URL WebDAV. Χρησιμοποιήστε https:// (ή http:// για διευθύνσεις τοπικού δικτύου).</string>
+    <string name="sync_webdav_http_local_only">Το HTTP επιτρέπεται μόνο για διευθύνσεις τοπικού δικτύου. Χρησιμοποιήστε HTTPS για δημόσιους διακομιστές.</string>
     <string name="sync_webdav_user">Όνομα χρήστη</string>
     <string name="sync_webdav_pass">Κωδικός πρόσβασης / Token εφαρμογής</string>
     <string name="sync_webdav_path">Διαδρομή απομακρυσμένου φακέλου</string>
@@ -375,4 +384,12 @@
     <string name="deeplink_manual_added">Προστέθηκε το \"%1$s\" σε %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">Προστέθηκε το \"%1$s\" σε %2$s (αγνοήθηκε μη έγκυρη ημερομηνία)</string>
     <string name="deeplink_invalid_parameters">Μη έγκυρες παράμετροι συνδέσμου</string>
+
+    <!-- Sample products shown on first launch -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti No.5</string>
+    <string name="sample_product_pasta_note">Δείγμα προϊόντος: πατήστε για επεξεργασία, χρησιμοποιήστε την κατανάλωση για αλλαγή ποσότητας ή διαγράψτε το.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Δείγμα προϊόντος: ανοιγμένο (60% υπόλοιπο) και κοντά στη λήξη, για να δείτε τις ειδοποιήσεις λήξης.</string>
+    <string name="sample_product_milk_name">Γάλα Parmalat</string>
+    <string name="sample_product_milk_note">Δείγμα προϊόντος αποθηκευμένο στο Ψυγείο για να δείτε πώς λειτουργούν οι θέσεις αποθήκευσης.</string>
 </resources>

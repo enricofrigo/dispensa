@@ -79,6 +79,15 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             });
         }
 
+        Preference replayOnboardingPref = findPreference("pref_replay_onboarding");
+        if (replayOnboardingPref != null) {
+            replayOnboardingPref.setOnPreferenceClickListener(preference -> {
+                OnboardingTourHelper.resetTour(requireContext());
+                requireActivity().finish();
+                return true;
+            });
+        }
+
         Preference syncConfigPref = findPreference(KEY_SYNC_CONFIG);
         if (syncConfigPref != null) {
             syncConfigPref.setOnPreferenceClickListener(preference -> {

@@ -206,10 +206,17 @@
     <string name="set_as_default">Set as default</string>
 
     <!-- Tooltips -->
-    <string name="hint_add_product">Add your first product here</string>
-    <string name="hint_consume_product">Scan to consume product</string>
-    <string name="hint_manage_locations">Click here to manage your storage locations</string>
+    <string name="hint_add_product">Add a product by scanning its barcode or entering it manually</string>
+    <string name="hint_consume_product">Scan a product to quickly consume or remove it</string>
+    <string name="hint_manage_locations">Customize your storage locations (Pantry, Fridge, Freezer…)</string>
+    <string name="hint_manage_pantries">Tap the title to manage multiple pantries and share them across devices</string>
     <string name="hint_manage_settings">Click here to import/export your products or manage your settings</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_done">Done</string>
+    <string name="pref_replay_onboarding_title">Replay quick tour</string>
+    <string name="pref_replay_onboarding_summary">Show the initial guided tour again on the main screen</string>
 
     <!-- Consume Scanner -->
     <string name="consume_product_not_found">No product found for this barcode</string>
@@ -268,6 +275,8 @@
     <string name="pairing_code_hint">Enter code (e.g. AB-CDEF)</string>
     <string name="sync_setup_title">Sync Setup</string>
     <string name="sync_webdav_url">WebDAV URL</string>
+    <string name="sync_webdav_invalid_url">Invalid WebDAV URL. Use https:// (or http:// for local network addresses).</string>
+    <string name="sync_webdav_http_local_only">HTTP is only allowed for local network addresses. Use HTTPS for public servers.</string>
     <string name="sync_webdav_user">Username</string>
     <string name="sync_webdav_pass">Password / App Token</string>
     <string name="sync_webdav_path">Remote Folder Path</string>
@@ -374,4 +383,12 @@
     <string name="deeplink_manual_added">Added \"%1$s\" to %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">Added \"%1$s\" to %2$s (invalid expiry date ignored)</string>
     <string name="deeplink_invalid_parameters">Invalid deep link parameters</string>
+
+    <!-- Sample products shown on first launch -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti No.5</string>
+    <string name="sample_product_pasta_note">Sample product: tap to edit, use the consume button to update quantity, or delete it when ready.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Sample product: marked as opened (60% left) and expiring soon so you can see expiry highlights.</string>
+    <string name="sample_product_milk_name">Parmalat Milk</string>
+    <string name="sample_product_milk_note">Sample product stored in the Fridge tab to show how storage locations work.</string>
 </resources>

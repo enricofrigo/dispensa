@@ -114,6 +114,10 @@ public class OpenFoodFactCacheManager {
             }
 
             URL url = new URL(imageUrl);
+            if (!"https".equalsIgnoreCase(url.getProtocol())) {
+                Log.w("OpenFoodFactCacheManager", "Blocked non-HTTPS image URL: " + imageUrl);
+                return null;
+            }
             connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
