@@ -392,4 +392,10 @@
     <string name="sample_product_cookies_note">Δείγμα προϊόντος: ανοιγμένο (60% υπόλοιπο) και κοντά στη λήξη, για να δείτε τις ειδοποιήσεις λήξης.</string>
     <string name="sample_product_milk_name">Γάλα Parmalat</string>
     <string name="sample_product_milk_note">Δείγμα προϊόντος αποθηκευμένο στο Ψυγείο για να δείτε πώς λειτουργούν οι θέσεις αποθήκευσης.</string>
+    <string name="pref_cat_support_title">Υποστήριξη &amp; Σχόλια</string>
+    <string name="pref_report_issue_telegram_title">Αναφορά προβλήματος στο Telegram</string>
+    <string name="pref_report_issue_telegram_summary">Αναφέρετε σφάλματα ή προτείνετε ιδέες με το @dispensaissuesbot (χωρίς λογαριασμό GitHub)</string>
+    <string name="pref_report_issue_github_title">Αναφορά στο GitHub</string>
+    <string name="pref_report_issue_github_summary">Ανοίξτε ή δείτε ζητήματα στο GitHub</string>
+    <string name="error_no_app_for_link">Δεν υπάρχει διαθέσιμη εφαρμογή για το άνοιγμα αυτού του συνδέσμου.</string>
 </resources>

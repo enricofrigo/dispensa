@@ -395,4 +395,10 @@
     <string name="sample_product_cookies_note">Produto de exemplo: marcado como aberto (60% restante) e perto do vencimento para mostrar os avisos de validade.</string>
     <string name="sample_product_milk_name">Leite Parmalat</string>
     <string name="sample_product_milk_note">Produto de exemplo salvo na Geladeira para mostrar como funcionam os locais de armazenamento.</string>
+    <string name="pref_cat_support_title">Suporte e Feedback</string>
+    <string name="pref_report_issue_telegram_title">Relatar um problema no Telegram</string>
+    <string name="pref_report_issue_telegram_summary">Relate bugs ou sugira ideias com @dispensaissuesbot (sem conta no GitHub)</string>
+    <string name="pref_report_issue_github_title">Relatar no GitHub</string>
+    <string name="pref_report_issue_github_summary">Abrir ou consultar issues no GitHub</string>
+    <string name="error_no_app_for_link">Nenhum aplicativo disponível para abrir este link.</string>
 </resources>

@@ -126,6 +126,15 @@ Il progetto adotta la flavor dimension `store` per separare la versione distribu
 
 ---
 
+## 🐛 Segnalazione Bug & Idee / Report Issues
+
+Hai trovato un bug o vuoi proporre una nuova funzionalità?
+
+- ✈️ **Bot Telegram (rapido, senza account GitHub):** [@dispensaissuesbot](https://t.me/dispensaissuesbot)
+- 🐙 **GitHub Issues:** [github.com/enricofrigo/dispensa/issues](https://github.com/enricofrigo/dispensa/issues)
+
+---
+
 ## ☕ Sostieni il Progetto / Support the Project
 
 **Dispensa** è un'applicazione libera, 100% gratuita, open source e priva di annunci pubblicitari o profilazione.

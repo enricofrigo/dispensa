@@ -387,4 +387,10 @@
     <string name="sample_product_cookies_note">Beispielprodukt: Als geöffnet markiert (60 % übrig) und bald ablaufend, um Ablaufwarnungen zu zeigen.</string>
     <string name="sample_product_milk_name">Parmalat Milch</string>
     <string name="sample_product_milk_note">Beispielprodukt im Kühlschrank-Tab, um die Verwaltung von Lagerorten zu zeigen.</string>
+    <string name="pref_cat_support_title">Support &amp; Feedback</string>
+    <string name="pref_report_issue_telegram_title">Problem auf Telegram melden</string>
+    <string name="pref_report_issue_telegram_summary">Fehler melden oder Ideen vorschlagen mit @dispensaissuesbot (ohne GitHub-Konto)</string>
+    <string name="pref_report_issue_github_title">Auf GitHub melden</string>
+    <string name="pref_report_issue_github_summary">Issues auf GitHub öffnen oder durchsuchen</string>
+    <string name="error_no_app_for_link">Keine App zum Öffnen dieses Links verfügbar.</string>
 </resources>

@@ -391,4 +391,10 @@
     <string name="sample_product_cookies_note">Sample product: marked as opened (60% left) and expiring soon so you can see expiry highlights.</string>
     <string name="sample_product_milk_name">Parmalat Milk</string>
     <string name="sample_product_milk_note">Sample product stored in the Fridge tab to show how storage locations work.</string>
+    <string name="pref_cat_support_title">Support &amp; Feedback</string>
+    <string name="pref_report_issue_telegram_title">Report an issue on Telegram</string>
+    <string name="pref_report_issue_telegram_summary">Report bugs or suggest ideas with @dispensaissuesbot (no GitHub account needed)</string>
+    <string name="pref_report_issue_github_title">Report on GitHub</string>
+    <string name="pref_report_issue_github_summary">Open or browse issues on GitHub</string>
+    <string name="error_no_app_for_link">No app available to open this link.</string>
 </resources>

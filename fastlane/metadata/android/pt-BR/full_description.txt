@@ -36,4 +36,5 @@ Convide familiares em segundos simplesmente escaneando um QR Code criptografado!
 🤝 CÓDIGO ABERTO & SUPORTE
 O Dispensa é um projeto open-source em constante evolução!
 Encontrou um bug, tem uma sugestão ou quer contribuir?
-Relate no GitHub: github.com/enricofrigo/dispensa/issues
+Relate rapidamente pelo nosso bot no Telegram (sem conta no GitHub): t.me/dispensaissuesbot
+Ou abra uma issue no GitHub: github.com/enricofrigo/dispensa/issues

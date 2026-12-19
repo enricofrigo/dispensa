@@ -36,4 +36,5 @@ Dispensa — это бесплатный помощник без рекламы 
 🤝 ОТКРЫТЫЙ КОД И ПОДДЕРЖКА
 Dispensa — развивающийся проект с открытым исходным кодом!
 Нашли ошибку, есть идея или хотите помочь?
-Сообщите на GitHub: github.com/enricofrigo/dispensa/issues
+Сообщите быстро через нашего Telegram-бота (без аккаунта GitHub): t.me/dispensaissuesbot
+Или откройте issue на GitHub: github.com/enricofrigo/dispensa/issues

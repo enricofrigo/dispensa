@@ -391,4 +391,10 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="sample_product_cookies_note">Prodotto di esempio: aperto (60% residuo) e in scadenza a breve per mostrarti gli avvisi di scadenza.</string>
     <string name="sample_product_milk_name">Latte Parmalat</string>
     <string name="sample_product_milk_note">Prodotto di esempio salvato nel Frigorifero per mostrarti come funzionano le posizioni di deposito.</string>
+    <string name="pref_cat_support_title">Supporto e Feedback</string>
+    <string name="pref_report_issue_telegram_title">Segnala un problema su Telegram</string>
+    <string name="pref_report_issue_telegram_summary">Segnala bug o proponi un\'idea con @dispensaissuesbot (senza account GitHub)</string>
+    <string name="pref_report_issue_github_title">Segnala su GitHub</string>
+    <string name="pref_report_issue_github_summary">Apri o consulta le segnalazioni su GitHub</string>
+    <string name="error_no_app_for_link">Nessuna app disponibile per aprire questo link.</string>
 </resources>

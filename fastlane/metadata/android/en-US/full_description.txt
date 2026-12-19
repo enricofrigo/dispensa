@@ -36,4 +36,5 @@ Invite family members in seconds simply by scanning an encrypted QR Code!
 🤝 OPEN SOURCE & SUPPORT
 Dispensa is an evolving open-source project!
 Found a bug, have a feature request, or want to contribute?
-Report it on GitHub: github.com/enricofrigo/dispensa/issues
+Report it quickly via our Telegram bot (no GitHub account needed): t.me/dispensaissuesbot
+Or open an issue on GitHub: github.com/enricofrigo/dispensa/issues

@@ -36,4 +36,5 @@
 🤝 ΑΝΟΙΧΤΟΣ ΚΩΔΙΚΑΣ & ΥΠΟΣΤΗΡΙΞΗ
 Το Dispensa είναι ένα έργο ανοιχτού κώδικα σε συνεχή εξέλιξη!
 Βρήκες κάποιο σφάλμα, έχεις μια ιδέα ή θέλεις να συνεισφέρεις;
-Ανάφερέ το στο GitHub: github.com/enricofrigo/dispensa/issues
+Ανάφερέ το γρήγορα μέσω του Telegram bot μας (χωρίς λογαριασμό GitHub): t.me/dispensaissuesbot
+Ή άνοιξε ένα ζήτημα στο GitHub: github.com/enricofrigo/dispensa/issues

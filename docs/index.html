@@ -719,6 +719,108 @@
       color: #ffffff;
     }
 
+    /* Feedback / Telegram Bot Card */
+    .feedback-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      max-width: 740px;
+      margin: 0 auto 28px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .feedback-body {
+      text-align: left;
+    }
+
+    .feedback-body h2 {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .feedback-body p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    .feedback-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-telegram {
+      background: #229ed9;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(34, 158, 217, 0.28);
+    }
+
+    .btn-telegram:hover {
+      background: #1a8bc2;
+      color: #ffffff;
+    }
+
+    .feedback-qr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .feedback-qr a {
+      display: inline-block;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feedback-qr a:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feedback-qr img {
+      width: 148px;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .feedback-qr span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 680px) {
+      .feedback-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 32px 24px;
+      }
+
+      .feedback-body {
+        text-align: center;
+      }
+
+      .feedback-actions {
+        justify-content: center;
+      }
+    }
+
     /* Footer */
     footer {
       padding: 48px 0;
@@ -768,7 +870,7 @@
     }
 
     @media (max-width: 600px) {
-      .bento-grid {
+      <div class="bento-gri"></div>d {
         grid-template-columns: 1fr;
       }
 
@@ -1052,6 +1154,38 @@
       </div>
     </section>
 
+    <!-- Feedback & Telegram Bot Section -->
+    <section id="feedback" style="padding-bottom: 0;">
+      <div class="container">
+        <div class="feedback-card">
+          <div class="feedback-body">
+            <span class="section-eyebrow" data-i18n="feedback_eyebrow">Segnalazioni &amp; Idee</span>
+            <h2 data-i18n="feedback_title">Hai trovato un bug o hai un'idea?</h2>
+            <p data-i18n="feedback_desc">
+              Usa il nostro bot Telegram <strong>@dispensaissuesbot</strong> per aprire una segnalazione o proporre nuove funzionalità in pochi secondi — senza bisogno di un account GitHub.
+            </p>
+            <div class="feedback-actions">
+              <a href="https://t.me/dispensaissuesbot" target="_blank" rel="noopener" class="btn btn-telegram">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21.93 4.28c-.19-.79-.89-1.18-1.66-.92L2.96 9.99c-.83.32-.82 1.49.02 1.79l4.41 1.56 1.7 5.29c.22.68 1.07.91 1.6.43l2.53-2.31 4.48 3.29c.66.48 1.6.12 1.77-.68l2.5-14.37c.05-.25.03-.49-.04-.71zm-3.79 3.19-7.82 7.06c-.13.12-.22.28-.25.45l-.31 2.24c-.02.15-.23.17-.28.02l-1.15-3.67c-.08-.25.02-.52.24-.66l9.29-5.82c.25-.16.51.17.28.38z"/>
+                </svg>
+                <span data-i18n="btn_telegram_bot">Apri su Telegram</span>
+              </a>
+              <a href="https://github.com/enricofrigo/dispensa/issues" target="_blank" rel="noopener" class="btn btn-secondary">
+                <span data-i18n="btn_github_issues">GitHub Issues</span>
+              </a>
+            </div>
+          </div>
+          <div class="feedback-qr">
+            <a href="https://t.me/dispensaissuesbot" target="_blank" rel="noopener" title="@dispensaissuesbot">
+              <img src="assets/telegram-bot-qr.png" alt="QR Code @dispensaissuesbot" loading="lazy" />
+            </a>
+            <span data-i18n="feedback_qr_caption">Scansiona dal telefono</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Support Section -->
     <section id="support">
       <div class="container">
@@ -1100,6 +1234,7 @@
         <a href="privacy.html" data-i18n="footer_privacy">Privacy Policy</a>
         <a href="terms.html" data-i18n="footer_terms">Termini di Servizio</a>
         <a href="https://github.com/enricofrigo/dispensa" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://t.me/dispensaissuesbot" target="_blank" rel="noopener" data-i18n="footer_telegram_bot">✈️ Bot Telegram</a>
         <a href="https://github.com/enricofrigo/dispensa/issues" target="_blank" rel="noopener" data-i18n="footer_issues">Segnala un problema</a>
       </div>
     </div>
@@ -1162,9 +1297,16 @@
         support_desc: "Dispensa è un'applicazione libera, 100% gratuita, open source e priva di annunci pubblicitari o tracciamenti. Se l'app ti aiuta a ridurre gli sprechi e a organizzare la tua cucina, puoi supportarne lo sviluppo continuo con una donazione libera o offrendomi un caffè.",
         btn_kofi: "Offri un caffè su Ko-fi",
         btn_paypal: "Dona con PayPal",
+        feedback_eyebrow: "Segnalazioni & Idee",
+        feedback_title: "Hai trovato un bug o hai un'idea?",
+        feedback_desc: "Usa il nostro bot Telegram @dispensaissuesbot per aprire una segnalazione o proporre nuove funzionalità in pochi secondi — senza bisogno di un account GitHub.",
+        btn_telegram_bot: "Apri su Telegram",
+        btn_github_issues: "GitHub Issues",
+        feedback_qr_caption: "Scansiona dal telefono",
         footer_copy: "Sviluppata da Enrico Frigo. Progetto Open Source.",
         footer_privacy: "Privacy Policy",
         footer_terms: "Termini di Servizio",
+        footer_telegram_bot: "✈️ Bot Telegram",
         footer_issues: "Segnala un problema"
       },
       en: {
@@ -1222,9 +1364,16 @@
         support_desc: "Dispensa is 100% free, open-source, and free of ads or tracking. If the app helps you cut down food waste and organize your kitchen, consider supporting its ongoing development with a donation or buying me a coffee.",
         btn_kofi: "Buy me a coffee on Ko-fi",
         btn_paypal: "Donate via PayPal",
+        feedback_eyebrow: "Feedback & Issues",
+        feedback_title: "Found a bug or have an idea?",
+        feedback_desc: "Use our Telegram bot @dispensaissuesbot to report bugs or suggest new features in seconds — no GitHub account required.",
+        btn_telegram_bot: "Open on Telegram",
+        btn_github_issues: "GitHub Issues",
+        feedback_qr_caption: "Scan with your phone",
         footer_copy: "Developed by Enrico Frigo. Open Source Project.",
         footer_privacy: "Privacy Policy",
         footer_terms: "Terms of Service",
+        footer_telegram_bot: "✈️ Telegram Bot",
         footer_issues: "Report an Issue"
       },
       de: {
@@ -1282,9 +1431,16 @@
         support_desc: "Dispensa ist 100 % kostenlos, Open Source und frei von Werbung oder Tracking. Wenn dir die App hilft, Lebensmittelverschwendung zu reduzieren, kannst du die Weiterentwicklung mit einer freien Spende oder einem Kaffee unterstützen.",
         btn_kofi: "Kaffee auf Ko-fi ausgeben",
         btn_paypal: "Über PayPal spenden",
+        feedback_eyebrow: "Feedback & Meldungen",
+        feedback_title: "Fehler gefunden oder eine Idee?",
+        feedback_desc: "Nutze unseren Telegram-Bot @dispensaissuesbot, um in wenigen Sekunden Fehler zu melden oder Funktionen vorzuschlagen — ganz ohne GitHub-Konto.",
+        btn_telegram_bot: "Auf Telegram öffnen",
+        btn_github_issues: "GitHub Issues",
+        feedback_qr_caption: "Mit dem Handy scannen",
         footer_copy: "Entwickelt von Enrico Frigo. Open-Source-Projekt.",
         footer_privacy: "Datenschutz",
         footer_terms: "Nutzungsbedingungen",
+        footer_telegram_bot: "✈️ Telegram-Bot",
         footer_issues: "Problem melden"
       },
       el: {
@@ -1342,9 +1498,16 @@
         support_desc: "Το Dispensa είναι 100% δωρεάν, ανοιχτού κώδικα και χωρίς διαφημίσεις ή παρακολούθηση. Αν σε βοηθά να μειώσεις τη σπατάλη τροφίμων και να οργανώσεις την κουζίνα σου, μπορείς να στηρίξεις την ανάπτυξή του με μια δωρεά ή κερνώντας έναν καφέ.",
         btn_kofi: "Κέρασε έναν καφέ στο Ko-fi",
         btn_paypal: "Δωρεά μέσω PayPal",
+        feedback_eyebrow: "Αναφορές & Ιδέες",
+        feedback_title: "Βρήκες κάποιο σφάλμα ή έχεις μια ιδέα;",
+        feedback_desc: "Χρησιμοποίησε το Telegram bot μας @dispensaissuesbot για να αναφέρεις σφάλματα ή να προτείνεις νέες λειτουργίες σε δευτερόλεπτα — χωρίς λογαριασμό GitHub.",
+        btn_telegram_bot: "Άνοιγμα στο Telegram",
+        btn_github_issues: "GitHub Issues",
+        feedback_qr_caption: "Σάρωσε από το κινητό",
         footer_copy: "Αναπτύχθηκε από τον Enrico Frigo. Έργο Ανοιχτού Κώδικα.",
         footer_privacy: "Πολιτική Απορρήτου",
         footer_terms: "Όροι Χρήσης",
+        footer_telegram_bot: "✈️ Telegram Bot",
         footer_issues: "Αναφορά προβλήματος"
       },
       "pt-BR": {
@@ -1402,9 +1565,16 @@
         support_desc: "O Dispensa é um aplicativo livre, 100% gratuito, de código aberto e sem anúncios ou rastreamento. Se ele ajuda você a reduzir o desperdício e organizar sua cozinha, considere apoiar o desenvolvimento contínuo com uma doação ou pagando um café.",
         btn_kofi: "Pague um café no Ko-fi",
         btn_paypal: "Doar via PayPal",
+        feedback_eyebrow: "Feedback e Sugestões",
+        feedback_title: "Encontrou um bug ou tem uma ideia?",
+        feedback_desc: "Use nosso bot do Telegram @dispensaissuesbot para relatar bugs ou sugerir novos recursos em segundos — sem precisar de conta no GitHub.",
+        btn_telegram_bot: "Abrir no Telegram",
+        btn_github_issues: "GitHub Issues",
+        feedback_qr_caption: "Escaneie com o celular",
         footer_copy: "Desenvolvido por Enrico Frigo. Projeto Open Source.",
         footer_privacy: "Política de Privacidade",
         footer_terms: "Termos de Serviço",
+        footer_telegram_bot: "✈️ Bot do Telegram",
         footer_issues: "Relatar um problema"
       },
       ru: {
@@ -1462,9 +1632,16 @@
         support_desc: "Dispensa — полностью бесплатное приложение с открытым исходным кодом, без рекламы и слежки. Если оно помогает вам сокращать пищевые отходы и наводить порядок на кухне, вы можете поддержать разработку добровольным пожертвованием или чашкой кофе.",
         btn_kofi: "Угостить кофе на Ko-fi",
         btn_paypal: "Поддержать через PayPal",
+        feedback_eyebrow: "Обратная связь и идеи",
+        feedback_title: "Нашли ошибку или есть идея?",
+        feedback_desc: "Используйте нашего Telegram-бота @dispensaissuesbot, чтобы сообщить об ошибке или предложить новую функцию за секунды — без аккаунта GitHub.",
+        btn_telegram_bot: "Открыть в Telegram",
+        btn_github_issues: "GitHub Issues",
+        feedback_qr_caption: "Сканируйте с телефона",
         footer_copy: "Разработано Энрико Фриго. Проект с открытым исходным кодом.",
         footer_privacy: "Политика конфиденциальности",
         footer_terms: "Условия использования",
+        footer_telegram_bot: "✈️ Telegram-бот",
         footer_issues: "Сообщить о проблеме"
       }
     };

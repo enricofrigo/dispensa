@@ -178,4 +178,24 @@
 
     </PreferenceCategory>
 
+    <!-- 💬 Categoria 5: Supporto e Feedback -->
+    <PreferenceCategory
+        app:key="pref_cat_support"
+        app:title="@string/pref_cat_support_title"
+        app:layout="@layout/custom_category">
+
+        <Preference
+            app:key="pref_report_issue_telegram"
+            app:title="@string/pref_report_issue_telegram_title"
+            app:summary="@string/pref_report_issue_telegram_summary"
+            app:icon="@drawable/ic_telegram_24"/>
+
+        <Preference
+            app:key="pref_report_issue_github"
+            app:title="@string/pref_report_issue_github_title"
+            app:summary="@string/pref_report_issue_github_summary"
+            app:icon="@drawable/ic_bug_report_24"/>
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

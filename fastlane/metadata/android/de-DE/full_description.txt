@@ -36,4 +36,5 @@ Lade Familienmitglieder in Sekunden per verschlüsseltem QR-Code ein!
 🤝 OPEN SOURCE & SUPPORT
 Dispensa ist ein aktives Open-Source-Projekt!
 Fehler gefunden, Funktionswunsch oder Lust mitzuhelfen?
-Melde dich auf GitHub: github.com/enricofrigo/dispensa/issues
+Melde es schnell über unseren Telegram-Bot (ohne GitHub-Konto): t.me/dispensaissuesbot
+Oder öffne ein Issue auf GitHub: github.com/enricofrigo/dispensa/issues

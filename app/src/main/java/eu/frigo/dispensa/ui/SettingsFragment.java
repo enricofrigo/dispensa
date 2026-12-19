@@ -3,9 +3,11 @@ package eu.frigo.dispensa.ui;
 import static eu.frigo.dispensa.sync.core.store.SyncCursorStoreImpl.KEY_LAST_SYNC;
 import static eu.frigo.dispensa.sync.core.store.SyncCursorStoreImpl.PREF_NAME;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.util.Log;
@@ -48,6 +50,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
     public static final String KEY_SYNC_STATUS = "pref_sync_status";
     public static final String KEY_THEME_PREFERENCE = "theme_preference";
     public static final String KEY_DEVICE_NAME = "pref_key_device_name";
+    public static final String KEY_REPORT_ISSUE_TELEGRAM = "pref_report_issue_telegram";
+    public static final String KEY_REPORT_ISSUE_GITHUB = "pref_report_issue_github";
+
+    public static final String URL_TELEGRAM_ISSUES_BOT = "https://t.me/dispensaissuesbot";
+    public static final String URL_GITHUB_ISSUES = "https://github.com/enricofrigo/dispensa/issues";
 
     private Preference notificationTimePreference;
     private ListPreference languagePreference;
@@ -84,6 +91,22 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             replayOnboardingPref.setOnPreferenceClickListener(preference -> {
                 OnboardingTourHelper.resetTour(requireContext());
                 requireActivity().finish();
+                return true;
+            });
+        }
+
+        Preference reportTelegramPref = findPreference(KEY_REPORT_ISSUE_TELEGRAM);
+        if (reportTelegramPref != null) {
+            reportTelegramPref.setOnPreferenceClickListener(preference -> {
+                openExternalUrl(URL_TELEGRAM_ISSUES_BOT);
+                return true;
+            });
+        }
+
+        Preference reportGithubPref = findPreference(KEY_REPORT_ISSUE_GITHUB);
+        if (reportGithubPref != null) {
+            reportGithubPref.setOnPreferenceClickListener(preference -> {
+                openExternalUrl(URL_GITHUB_ISSUES);
                 return true;
             });
         }
@@ -429,5 +452,18 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             return true;
         }
         return super.onPreferenceTreeClick(preference);
+    }
+
+    private void openExternalUrl(String url) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            android.widget.Toast.makeText(
+                    requireContext(),
+                    R.string.error_no_app_for_link,
+                    android.widget.Toast.LENGTH_SHORT
+            ).show();
+        }
     }
 }

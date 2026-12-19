@@ -395,5 +395,11 @@
     <string name="sample_product_cookies_note">Пример продукта: открыт (осталось 60%) и скоро истекает срок годности, чтобы показать предупреждения.</string>
     <string name="sample_product_milk_name">Молоко Parmalat</string>
     <string name="sample_product_milk_note">Пример продукта в холодильнике, чтобы показать работу мест хранения.</string>
+    <string name="pref_cat_support_title">Поддержка и отзывы</string>
+    <string name="pref_report_issue_telegram_title">Сообщить о проблеме в Telegram</string>
+    <string name="pref_report_issue_telegram_summary">Сообщайте об ошибках или предлагайте идеи через @dispensaissuesbot (без аккаунта GitHub)</string>
+    <string name="pref_report_issue_github_title">Сообщить на GitHub</string>
+    <string name="pref_report_issue_github_summary">Открыть или просмотреть issues на GitHub</string>
+    <string name="error_no_app_for_link">Нет приложения для открытия этой ссылки.</string>
 
 </resources>
