@@ -1,0 +1,5 @@
+• Seleção rápida de lote ao consumir produtos com várias embalagens ou validades
+• Novos atalhos no ícone do app e deep links (adicionar, consumir, lista de compras)
+• Tour interativo e produtos de exemplo na primeira abertura
+• Suporte a WebDAV via HTTP em redes locais domésticas (LAN)
+• Nova seção Suporte nas Configurações com bot do Telegram (@dispensaissuesbot)

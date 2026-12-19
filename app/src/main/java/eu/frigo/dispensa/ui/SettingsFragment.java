@@ -26,6 +26,7 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.Objects;
 
+import eu.frigo.dispensa.BuildConfig;
 import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.sync.core.engine.InstallationIdProvider;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
@@ -98,7 +99,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         Preference reportTelegramPref = findPreference(KEY_REPORT_ISSUE_TELEGRAM);
         if (reportTelegramPref != null) {
             reportTelegramPref.setOnPreferenceClickListener(preference -> {
-                openExternalUrl(URL_TELEGRAM_ISSUES_BOT);
+                openExternalUrl(buildTelegramBotUrl(
+                        BuildConfig.VERSION_NAME,
+                        BuildConfig.FLAVOR,
+                        android.os.Build.VERSION.SDK_INT
+                ));
                 return true;
             });
         }
@@ -465,5 +470,33 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
                     android.widget.Toast.LENGTH_SHORT
             ).show();
         }
+    }
+
+    static String buildTelegramBotUrl(String versionName, String flavor, int sdkInt) {
+        String safeVersion = (versionName == null ? "" : versionName.trim())
+                .replace('.', '_')
+                .replaceAll("[^A-Za-z0-9_-]", "");
+        String safeFlavor = (flavor == null ? "" : flavor.trim())
+                .replaceAll("[^A-Za-z0-9_-]", "");
+        if (!safeFlavor.isEmpty() && safeVersion.endsWith("-" + safeFlavor)) {
+            safeVersion = safeVersion.substring(0, safeVersion.length() - safeFlavor.length() - 1);
+        }
+        StringBuilder payload = new StringBuilder();
+        if (!safeVersion.isEmpty()) {
+            payload.append("v").append(safeVersion);
+        }
+        if (!safeFlavor.isEmpty()) {
+            if (payload.length() > 0) payload.append("_");
+            payload.append(safeFlavor);
+        }
+        if (sdkInt > 0) {
+            if (payload.length() > 0) payload.append("_");
+            payload.append("api").append(sdkInt);
+        }
+        if (payload.length() == 0) {
+            return URL_TELEGRAM_ISSUES_BOT;
+        }
+        String startParam = payload.length() > 64 ? payload.substring(0, 64) : payload.toString();
+        return URL_TELEGRAM_ISSUES_BOT + "?start=" + startParam;
     }
 }

@@ -1,0 +1,5 @@
+• Selezione rapida della confezione quando consumi un prodotto con più lotti o scadenze
+• Nuove scorciatoie rapide dall'icona app e deep link (aggiungi, consuma, lista spesa)
+• Tour guidato e prodotti di esempio al primo avvio
+• Supporto WebDAV via HTTP nella rete locale domestica (LAN)
+• Nuova sezione Supporto nelle Impostazioni con bot Telegram (@dispensaissuesbot) per segnalare bug o idee

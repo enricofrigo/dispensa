@@ -1,0 +1,5 @@
+• Schnellauswahl der Packung beim Verbrauch von Produkten mit mehreren Chargen oder Daten
+• Neue App-Verknüpfungen und Deep-Links (Hinzufügen, Verbrauchen, Einkaufsliste)
+• Geführte Einführungstour und Beispielprodukte beim ersten Start
+• WebDAV über HTTP im lokalen Heimnetzwerk (LAN) unterstützt
+• Neuer Support-Bereich in den Einstellungen mit Telegram-Bot (@dispensaissuesbot)

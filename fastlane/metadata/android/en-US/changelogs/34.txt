@@ -1,0 +1,5 @@
+• Quick lot picker when consuming a product with multiple packages or expiry dates
+• New app icon shortcuts and deep links (add product, consume, shopping list)
+• Interactive first-launch tour and sample products
+• WebDAV over HTTP support on local home networks (LAN)
+• New Support section in Settings with Telegram bot (@dispensaissuesbot) to report issues or ideas
