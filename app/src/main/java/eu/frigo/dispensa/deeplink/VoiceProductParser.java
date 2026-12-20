@@ -85,26 +85,26 @@ public final class VoiceProductParser {
 
     private static final Pattern LEADING_COMMAND_PATTERN = Pattern.compile(
             "^(?:aggiungi|metti|inserisci|salva|add|put|insert|save)\\b\\s*",
-            Pattern.CASE_INSENSITIVE
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
     private static final String EXPIRY_PREFIX =
             "(?:(?:(?:con\\s+)?(?:data\\s+(?:di\\s+)?)?(?:scade|scadenza|scad\\.?)|(?:che\\s+)?scade|entro|expires?|expiring|expiry(?:\\s+date)?|best\\s+before)\\s*(?:il|al|a|di|in|on|by)?\\s*)?";
 
     private static final Pattern ISO_DATE_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX + "(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?=\\s|$)"
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX + "(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?=\\s|$)"
     );
 
     private static final Pattern NUMERIC_DMY_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|on)\\s+)?(\\d{1,2})[/.\\-](\\d{1,2})(?:[/.\\-](\\d{2,4}))?(?=\\s|$)"
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|on)\\s+)?(\\d{1,2})[/.\\-](\\d{1,2})(?:[/.\\-](\\d{2,4}))?(?=\\s|$)"
     );
 
     private static final Pattern SPACED_DMY_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|on)\\s+)?(\\d{1,2})\\s+(\\d{1,2})\\s+(\\d{4})(?=\\s|$)"
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|on)\\s+)?(\\d{1,2})\\s+(\\d{1,2})\\s+(\\d{4})(?=\\s|$)"
     );
 
     private static final Pattern MONTH_YEAR_NUMERIC_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|a|in|on)\\s+)?(\\d{1,2})[/.\\-](\\d{4})(?=\\s|$)"
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|a|in|on)\\s+)?(\\d{1,2})[/.\\-](\\d{4})(?=\\s|$)"
     );
 
     private static final String EXPIRY_KEYWORD_REQUIRED =
@@ -117,50 +117,50 @@ public final class VoiceProductParser {
             "giorn[oi]|settiman[ae]|mes[ei]|ann[oi]|days?|weeks?|months?|years?";
 
     private static final Pattern RELATIVE_OFFSET_WITH_PREFIX_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_KEYWORD_REQUIRED
+            "(?iu)(?:^|\\s)" + EXPIRY_KEYWORD_REQUIRED
                     + "\\s+(?:(?:tra|fra|in|dopo|a|al|di|da|per|for)\\s+)?(" + NUMBER_WORD_GROUP + ")"
                     + "\\s+(" + TIME_UNIT_GROUP + ")(?=\\s|$)"
     );
 
     private static final Pattern RELATIVE_OFFSET_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)(?:tra|fra|in|dopo|a)\\s+(" + NUMBER_WORD_GROUP + ")"
+            "(?iu)(?:^|\\s)(?:tra|fra|in|dopo|a)\\s+(" + NUMBER_WORD_GROUP + ")"
                     + "\\s+(" + TIME_UNIT_GROUP + ")(?=\\s|$)"
     );
 
     private static final Pattern RELATIVE_DAY_WORD_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX
                     + "(dopodomani|domani|oggi|day\\s+after\\s+tomorrow|tomorrow|today)(?=\\s|$)"
     );
 
     private static final Pattern DAY_MONTH_NAME_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX
                     + "(?:(?:il|al|l|on)\\s+)?(\\d{1,2}|primo|first)(?:[°º]|st|nd|rd|th)?\\s+(?:(?:di|of)\\s+)?(\\p{L}+)(?:\\s+(\\d{2,4}))?(?=\\s|$)"
     );
 
     private static final Pattern MONTH_NAME_DAY_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX
                     + "(?:(?:il|al|on)\\s+)?(\\p{L}+)\\s+(\\d{1,2}|primo|first)(?:[°º]|st|nd|rd|th)?(?:\\s+(\\d{2,4}))?(?=\\s|$)"
     );
 
     private static final Pattern MONTH_NAME_YEAR_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)" + EXPIRY_PREFIX
+            "(?iu)(?:^|\\s)" + EXPIRY_PREFIX
                     + "(?:(?:a|di|in|on)\\s+)?(\\p{L}+)\\s+(\\d{4})(?=\\s|$)"
     );
 
     private static final Pattern LEADING_QTY_PATTERN = Pattern.compile(
-            "(?i)^(\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|one|two|three|four|five|six|seven|eight|nine|ten)\\s+(.+)$"
+            "(?iu)^(\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|one|two|three|four|five|six|seven|eight|nine|ten)\\s+(.+)$"
     );
 
     private static final Pattern EXPLICIT_QTY_PATTERN = Pattern.compile(
-            "(?i)(?:^|\\s)(?:quantita|qty|x)\\s*(\\d+)(?=\\s|$)|(?:^|\\s)(\\d+)x(?=\\s|$)"
+            "(?iu)(?:^|\\s)(?:quantita|qty|x)\\s*(\\d+)(?=\\s|$)|(?:^|\\s)(\\d+)x(?=\\s|$)"
     );
 
     private static final Pattern LEADING_NOISE_WORDS = Pattern.compile(
-            "(?i)^(?:di|da|in|nel|nella|nello|con|che|per|a|e|the|of|for|with|and|to)\\s+"
+            "(?iu)^(?:di|da|in|nel|nella|nello|con|che|per|a|e|the|of|for|with|and|to)\\s+"
     );
 
     private static final Pattern TRAILING_NOISE_WORDS = Pattern.compile(
-            "(?i)\\s+(?:di|da|in|nel|nella|nello|nell|con|che|per|a|e|il|la|lo|scade|scadenza|entro|the|of|for|with|and|to|expires?)$"
+            "(?iu)\\s+(?:di|da|in|nel|nella|nello|nell|con|che|per|a|e|il|la|lo|scade|scadenza|entro|the|of|for|with|and|to|expires?)$"
     );
 
     private static final Map<String, Integer> NUMBER_WORDS = new HashMap<>();
@@ -566,7 +566,7 @@ public final class VoiceProductParser {
                 continue;
             }
             Pattern p = Pattern.compile(
-                    "(?i)(?:^|\\s)(?:(?:in\\s+the|nel|nella|nello|nell|in|al|alla|into|im|na|no)\\s+)?"
+                    "(?iu)(?:^|\\s)(?:(?:in\\s+the|nel|nella|nello|nell|in|al|alla|into|im|na|no)\\s+)?"
                             + Pattern.quote(alias.normalizedPhrase) + "(?=\\s|$)"
             );
             Matcher m = p.matcher(text);
