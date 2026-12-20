@@ -1,0 +1,5 @@
+• Adição por voz sem usar as mãos: dite produto, quantidade, validade e local
+• Recarga em massa de imagens ausentes via OpenFoodFacts após restaurar backup ou nas Configurações
+• Adicionado suporte completo ao idioma tcheco
+• Corrigido o compartilhamento por QR para pastas locais (SAF) com seleção guiada da pasta
+• Bot do Telegram (@dispensaissuesbot): agora também é possível enviar e receber comentários nos chamados

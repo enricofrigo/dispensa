@@ -1,0 +1,5 @@
+• Freihändige Spracheingabe: Produkt, Menge, Ablaufdatum und Lagerort einfach diktieren
+• Automatisches Nachladen fehlender Produktbilder über OpenFoodFacts nach Backup-Wiederherstellung oder in den Einstellungen
+• Vollständige Unterstützung für Tschechisch hinzugefügt
+• QR-Teilen für lokale Ordner (SAF) mit geführter Ordnerauswahl korrigiert
+• Telegram-Bot (@dispensaissuesbot): Kommentare zu Meldungen jetzt direkt schreiben und empfangen

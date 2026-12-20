@@ -1,0 +1,5 @@
+• Hlasové přidávání bez použití rukou: nadiktujte produkt, množství, datum spotřeby a umístění
+• Hromadné stažení chybějících obrázků z OpenFoodFacts po obnovení zálohy nebo v Nastavení
+• Přidána plná podpora češtiny
+• Opraveno sdílení přes QR pro místní složky (SAF) s průvodcem výběru složky
+• Telegram bot (@dispensaissuesbot): nyní lze k hlášením také psát a přijímat komentáře

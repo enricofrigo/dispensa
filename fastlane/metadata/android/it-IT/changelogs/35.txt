@@ -1,0 +1,5 @@
+• Inserimento vocale a mani libere: detta prodotto, quantità, scadenza e posizione
+• Ricaricamento automatico delle immagini mancanti da OpenFoodFacts dopo il ripristino backup o dalle Impostazioni
+• Supporto completo alla lingua ceca
+• Corretta la condivisione via QR per cartelle locali (SAF) con selezione guidata della cartella
+• Bot Telegram (@dispensaissuesbot): ora puoi anche inviare e ricevere commenti sulle segnalazioni, non solo aprirle

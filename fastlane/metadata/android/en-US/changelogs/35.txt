@@ -1,0 +1,5 @@
+• Hands-free voice entry: dictate product name, quantity, expiry date, and storage location
+• Bulk reload of missing product images from OpenFoodFacts after backup restore or from Settings
+• Added full Czech language support
+• Fixed QR sharing for Local Shared Folders (SAF) with guided folder selection when joining
+• Telegram bot (@dispensaissuesbot): you can now also write and receive comments on issues, not just open them
