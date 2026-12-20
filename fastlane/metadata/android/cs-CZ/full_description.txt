@@ -1,0 +1,40 @@
+Mějte vždy přehled o tom, co máte v kuchyni, omezte plýtvání potravinami a ušetřete čas při nákupu s aplikací Dispensa!
+
+Dispensa je bezplatný open-source asistent bez reklam navržený tak, aby vám pomohl během několika sekund zorganizovat lednici, mrazák i spíž — samostatně nebo synchronizovaně v celé domácnosti.
+
+🚀 PŘIDÁVEJTE POLOŽKY BĚHEM SEKUND
+• Skener čárových kódů: naskenujte jakýkoli čárový kód a automaticky načtěte název a obrázek potraviny z Open Food Facts.
+• OCR data spotřeby: naskenujte datum spotřeby přímo z obalu pomocí fotoaparátu místo ručního přepisování.
+• Rychlé odepsání: použijte vyhrazený skener pro rychlé odečtení množství, jakmile potravinu spotřebujete.
+
+🔔 UŽ ŽÁDNÉ PLÝTVÁNÍ POTRAVINAMI
+• Chytrá upozornění: získejte oznámení ještě předtím, než potraviny projdou.
+• Sledování po otevření: nastavte trvanlivost po otevření (např. mléko spotřebovat do 3 dnů od otevření) a nechte aplikaci automaticky přepočítat datum spotřeby.
+• Přehledný vizuální stav: barevně označené karty na první pohled ukážou čerstvé položky, položky, které brzy projdou (žlutá), a prošlé položky (červená).
+
+🗄️ ORGANIZACE NA MÍRU
+• Přizpůsobitelné úložné prostory: roztřiďte potraviny do Spíže, Lednice, Mrazáku, Sklepa nebo si vytvořte vlastní úložné prostory.
+• Kategorie a štítky: označte položky (např. Mléčné, Bio, Bez lepku) a filtrujte či vyhledávejte je během okamžiku.
+
+🛒 VESTAVĚNÝ NÁKUPNÍ SEZNAM
+• Došla vám surovina? Přesuňte ji na nákupní seznam jedním klepnutím.
+• Odškrtávejte položky během nákupu a sdílejte seznam s kýmkoli.
+
+🔄 RODINNÁ SYNCHRONIZACE (BEZ PROPRIETÁRNÍCH SERVERŮ)
+Sdílejte jednu nebo více spíží mezi zařízeními a mějte plnou kontrolu nad tím, kde jsou vaše data uložena:
+• Google Drive (pomocí stejného účtu Google na více zařízeních, např. vyhrazeného rodinného účtu, aby váš osobní Disk zůstal soukromý)
+• Servery WebDAV (Nextcloud, ownCloud apod., ideální i pro sdílení mezi různými účty)
+• Místní složka / Syncthing (SAF)
+Pozvěte členy rodiny během několika sekund pouhým naskenováním šifrovaného QR kódu!
+
+🔒 SOUKROMÍ NA PRVNÍM MÍSTĚ A 100% ZDARMA
+• Funguje zcela offline: vaše data zůstávají ve vašem zařízení.
+• Žádné povinné účty, žádné sledování, žádné reklamy a žádné předplatné.
+• Kompletní zálohy: exportujte a obnovte svou databázi kdykoli potřebujete.
+• Podporované jazyky: čeština, angličtina, italština, němčina, řečtina, brazilská portugalština a ruština.
+
+🤝 OPEN SOURCE A PODPORA
+Dispensa je neustále se rozvíjející open-source projekt!
+Našli jste chybu, máte nápad na vylepšení nebo chcete přispět?
+Nahlaste to rychle přes našeho Telegram bota (bez nutnosti účtu GitHub): t.me/dispensaissuesbot
+Nebo otevřete issue na GitHubu: github.com/enricofrigo/dispensa/issues

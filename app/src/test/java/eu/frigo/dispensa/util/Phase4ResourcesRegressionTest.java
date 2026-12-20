@@ -85,7 +85,7 @@ public class Phase4ResourcesRegressionTest {
 
     @Test
     public void testEssentialStringsExistInAllLocales() throws Exception {
-        String[] locales = {"values", "values-it", "values-de"};
+        String[] locales = {"values", "values-it", "values-de", "values-cs"};
         String[] essentialKeys = {
                 "app_name",
                 "add_product",
@@ -119,7 +119,7 @@ public class Phase4ResourcesRegressionTest {
 
     @Test
     public void testDeadStringsRemovedFromAllLocales() throws Exception {
-        String[] locales = {"values", "values-it", "values-de"};
+        String[] locales = {"values", "values-it", "values-de", "values-cs"};
         String[] deadKeys = {
                 "barcode_mandatory",
                 "err_scan_from_image",

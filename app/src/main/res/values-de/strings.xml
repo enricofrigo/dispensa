@@ -158,6 +158,7 @@
     <string name="language_english">Englisch</string>
     <string name="language_italian">Italienisch</string>
     <string name="language_german">Deutsch</string>
+    <string name="language_czech">Tschechisch</string>
 
     <string name="pref_cat_data_title">Daten und Erweitert</string>
     <string name="pref_off_title">Open Food Fact API aktivieren</string>
@@ -172,6 +173,19 @@
     <string name="pref_off_cache_ttl_summary">Löschfrist für Cache-Einträge (Standard: 30 Tage)</string>
     <string name="pref_off_cache_clear_title">Cache leeren</string>
     <string name="pref_off_cache_clear_summary">Alle Offline-Daten und Bilder löschen</string>
+    <string name="pref_off_reload_images_title">Fehlende Produktbilder neu laden</string>
+    <string name="pref_off_reload_images_summary">Fehlende Bilder im Hintergrund von OpenFoodFacts herunterladen</string>
+    <string name="pref_off_reload_images_disabled_summary">OpenFoodFacts-API aktivieren, um Bilder herunterzuladen</string>
+    <string name="off_reload_images_none_missing">Alle verfügbaren Produktbilder sind bereits vorhanden</string>
+    <string name="off_reload_images_confirm_title">Produktbilder neu laden</string>
+    <string name="off_reload_images_confirm_message">%1$d Produkte ohne Bild gefunden. Möchtest du sie im Hintergrund von OpenFoodFacts herunterladen?</string>
+    <string name="off_reload_images_after_restore_message">Backup wiederhergestellt. %1$d Produkte haben kein Bild. Möchtest du sie im Hintergrund von OpenFoodFacts herunterladen?</string>
+    <string name="off_reload_images_action_download">Bilder herunterladen</string>
+    <string name="off_reload_images_action_later">Nicht jetzt</string>
+    <string name="off_reload_images_started">Produktbilder werden im Hintergrund heruntergeladen…</string>
+    <string name="off_reload_images_queued">Warte auf Internetverbindung zum Herunterladen der Bilder…</string>
+    <string name="off_reload_images_progress">Bilder werden heruntergeladen: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Laden abgeschlossen: %1$d aktualisiert, %2$d nicht gefunden</string>
     <string name="pref_installation_id_title">Installations-ID</string>
     <string name="installation_id_copied">Installations-ID in Zwischenablage kopiert</string>
     <string name="notify_cache_cleared">Cache geleert</string>
@@ -334,6 +348,12 @@
     <string name="sync_local_saf_clear_folder">Ordner entfernen</string>
     <string name="sync_local_saf_permission_ok">Lese- und Schreibberechtigungen erfolgreich überprüft</string>
     <string name="sync_local_saf_permission_err">Berechtigungsfehler: %s</string>
+    <string name="sync_local_saf_share_hint">Synchronisiere diesen lokalen Ordner mit dem anderen Gerät (z. B. über Syncthing oder einen freigegebenen Ordner) und wähle denselben Ordner beim Beitreten auf dem anderen Gerät aus.</string>
+    <string name="sync_local_saf_join_select_title">Lokalen freigegebenen Ordner auswählen</string>
+    <string name="sync_local_saf_join_select_message">Dieser Vorrat verwendet einen lokalen freigegebenen Ordner (SAF). Wähle auf diesem Gerät den synchronisierten Ordner aus, der den geteilten Vorrat enthält.</string>
+    <string name="sync_local_saf_join_not_found_title">Vorrat im Ordner nicht gefunden</string>
+    <string name="sync_local_saf_join_not_found_message">Der geteilte Vorrat wurde im ausgewählten Ordner nicht gefunden. Stelle sicher, dass die externe Ordnersynchronisierung abgeschlossen ist, oder wähle einen anderen Ordner.</string>
+    <string name="sync_local_saf_select_other_folder">Anderen Ordner auswählen</string>
     <string name="action_configure_provider">Anbieter konfigurieren</string>
     <string name="action_stop_sharing">Freigabe beenden</string>
     <string name="stop_sharing_confirm_title">Freigabe beenden?</string>
@@ -372,6 +392,8 @@
     <string name="shortcut_scan_in_long">Produkt hinzufügen</string>
     <string name="shortcut_scan_out_short">Produkt entfernen</string>
     <string name="shortcut_scan_out_long">Produkt entfernen</string>
+    <string name="shortcut_voice_add_short">Per Sprache</string>
+    <string name="shortcut_voice_add_long">Produkt per Sprache hinzufügen</string>
     <string name="shortcut_shopping_short">Einkaufsliste</string>
     <string name="shortcut_shopping_long">Einkaufsliste anzeigen</string>
     <string name="deeplink_shopping_added">\"%s\" zur Einkaufsliste hinzugefügt</string>
@@ -379,6 +401,12 @@
     <string name="deeplink_manual_added">\"%1$s\" zu %2$s hinzugefügt</string>
     <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" zu %2$s hinzugefügt (ungültiges Ablaufdatum ignoriert)</string>
     <string name="deeplink_invalid_parameters">Ungültige Link-Parameter</string>
+    <string name="voice_add_title">Per Sprache hinzufügen</string>
+    <string name="voice_add_prompt">Produkt, Ablaufdatum und Ort nennen (z. B. Milch in 3 Tagen Kühlschrank)</string>
+    <string name="voice_add_retry">Erneut sprechen</string>
+    <string name="voice_add_transcript_preview">„%s“</string>
+    <string name="voice_add_clear_date">Datum löschen</string>
+    <string name="voice_add_unavailable">Spracherkennung nicht verfügbar; manuell eingeben</string>
 
     <!-- Sample products shown on first launch -->
     <string name="sample_product_pasta_name">Barilla Spaghetti Nr. 5</string>

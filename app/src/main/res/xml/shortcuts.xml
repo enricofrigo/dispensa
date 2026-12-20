@@ -34,6 +34,22 @@
     </shortcut>
 
     <shortcut
+        android:shortcutId="voice_add"
+        android:enabled="true"
+        android:icon="@drawable/ic_mic_24"
+        android:shortcutShortLabel="@string/shortcut_voice_add_short"
+        android:shortcutLongLabel="@string/shortcut_voice_add_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="dispensa://pantry/voice-add" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding
+                android:key="feature"
+                android:value="@string/shortcut_voice_add_long" />
+        </capability-binding>
+    </shortcut>
+
+    <shortcut
         android:shortcutId="shopping_list"
         android:enabled="true"
         android:icon="@drawable/shopping_cart_24px"

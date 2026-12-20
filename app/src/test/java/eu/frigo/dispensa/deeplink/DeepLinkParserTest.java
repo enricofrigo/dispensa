@@ -78,6 +78,12 @@ public class DeepLinkParserTest {
     }
 
     @Test
+    public void parse_pantryVoiceAdd() {
+        DeepLinkAction action = DeepLinkParser.parse(Uri.parse("dispensa://pantry/voice-add"));
+        assertTrue(action instanceof DeepLinkAction.PantryVoiceAdd);
+    }
+
+    @Test
     public void parse_ignoresUnknownSchemesAndPaths() {
         assertNull(DeepLinkParser.parse(Uri.parse("https://enricofrigo.github.io/dispensa")));
         assertNull(DeepLinkParser.parse(Uri.parse("dispensa://unknown/path")));

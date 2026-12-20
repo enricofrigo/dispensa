@@ -158,6 +158,7 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="pref_cat_title_language">Lingua</string>
     <string name="language_english">Inglese</string>
     <string name="language_italian">Italiano</string>
+    <string name="language_czech">Ceco</string>
 
     <string name="pref_cat_data_title">Dati e Avanzate</string>
     <string name="notify_clean_images_done">Eliminate %d immagini orfane</string>
@@ -170,6 +171,19 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="pref_off_cache_ttl_summary">Scadenza dei prodotti nella cache (default 30 giorni)</string>
     <string name="pref_off_cache_clear_title">Svuota cache</string>
     <string name="pref_off_cache_clear_summary">Cancella tutti i dati e le immagini offline</string>
+    <string name="pref_off_reload_images_title">Ricarica immagini prodotti mancanti</string>
+    <string name="pref_off_reload_images_summary">Scarica in background le immagini mancanti da OpenFoodFacts</string>
+    <string name="pref_off_reload_images_disabled_summary">Attiva le API OpenFoodFacts per scaricare le immagini</string>
+    <string name="off_reload_images_none_missing">Tutte le immagini dei prodotti sono già presenti</string>
+    <string name="off_reload_images_confirm_title">Ricarica immagini prodotti</string>
+    <string name="off_reload_images_confirm_message">Trovati %1$d prodotti senza immagine. Vuoi scaricarle da OpenFoodFacts in background?</string>
+    <string name="off_reload_images_after_restore_message">Backup ripristinato. %1$d prodotti non hanno un\'immagine. Vuoi scaricarle da OpenFoodFacts in background?</string>
+    <string name="off_reload_images_action_download">Scarica immagini</string>
+    <string name="off_reload_images_action_later">Non ora</string>
+    <string name="off_reload_images_started">Download immagini prodotti avviato in background…</string>
+    <string name="off_reload_images_queued">In attesa di connessione per scaricare le immagini…</string>
+    <string name="off_reload_images_progress">Download immagini: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Ricarica completata: %1$d aggiornati, %2$d non trovati</string>
     <string name="notify_cache_cleared">Cache svuotata con successo</string>
     <string name="notify_loaded_from_cache">Caricato dalla cache offline</string>
     <string name="pref_installation_id_title">ID Installazione</string>
@@ -338,6 +352,12 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="sync_local_saf_clear_folder">Rimuovi cartella</string>
     <string name="sync_local_saf_permission_ok">Permessi di lettura e scrittura verificati con successo</string>
     <string name="sync_local_saf_permission_err">Errore permessi: %s</string>
+    <string name="sync_local_saf_share_hint">Sincronizza questa cartella locale sull\'altro dispositivo (es. con Syncthing o una cartella condivisa), poi seleziona la stessa cartella sull\'altro dispositivo durante l\'unione.</string>
+    <string name="sync_local_saf_join_select_title">Seleziona cartella locale condivisa</string>
+    <string name="sync_local_saf_join_select_message">Questa dispensa usa una cartella locale condivisa (SAF). Seleziona su questo dispositivo la cartella sincronizzata che contiene la dispensa.</string>
+    <string name="sync_local_saf_join_not_found_title">Dispensa non trovata nella cartella</string>
+    <string name="sync_local_saf_join_not_found_message">La dispensa condivisa non è stata trovata nella cartella selezionata. Verifica che la sincronizzazione esterna sia completata oppure scegli un\'altra cartella.</string>
+    <string name="sync_local_saf_select_other_folder">Scegli un\'altra cartella</string>
     <string name="action_configure_provider">Configura Provider</string>
     <string name="action_stop_sharing">Interrompi condivisione</string>
     <string name="stop_sharing_confirm_title">Interrompere la condivisione?</string>
@@ -376,6 +396,8 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="shortcut_scan_in_long">Aggiungi prodotto</string>
     <string name="shortcut_scan_out_short">Togli prodotto</string>
     <string name="shortcut_scan_out_long">Togli prodotto</string>
+    <string name="shortcut_voice_add_short">Aggiungi a voce</string>
+    <string name="shortcut_voice_add_long">Aggiungi prodotto a voce</string>
     <string name="shortcut_shopping_short">Lista della spesa</string>
     <string name="shortcut_shopping_long">Mostra lista della spesa</string>
     <string name="deeplink_shopping_added">Aggiunto \"%s\" alla lista della spesa</string>
@@ -383,6 +405,12 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="deeplink_manual_added">Aggiunto \"%1$s\" in %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">Aggiunto \"%1$s\" in %2$s (scadenza non valida ignorata)</string>
     <string name="deeplink_invalid_parameters">Parametri del collegamento non validi</string>
+    <string name="voice_add_title">Aggiungi a voce</string>
+    <string name="voice_add_prompt">Di\' prodotto, scadenza e posizione (es. Latte tra 3 giorni in frigo)</string>
+    <string name="voice_add_retry">Detta di nuovo</string>
+    <string name="voice_add_transcript_preview">«%s»</string>
+    <string name="voice_add_clear_date">Rimuovi data</string>
+    <string name="voice_add_unavailable">Riconoscimento vocale non disponibile; inserisci manualmente</string>
 
     <!-- Sample products shown on first launch -->
     <string name="sample_product_pasta_name">Barilla Spaghetti n.5</string>

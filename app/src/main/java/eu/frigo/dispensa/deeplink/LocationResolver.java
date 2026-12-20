@@ -24,13 +24,16 @@ public final class LocationResolver {
     private static final Map<String, String> BUILTIN_ALIASES = new HashMap<>();
 
     static {
-        // Fridge aliases (IT, EN, DE, PT, EL, RU)
+        // Fridge aliases (IT, EN, DE, PT, EL, RU, CS)
         BUILTIN_ALIASES.put("fridge", PredefinedData.LOCATION_FRIDGE);
         BUILTIN_ALIASES.put("refrigerator", PredefinedData.LOCATION_FRIDGE);
         BUILTIN_ALIASES.put("frigo", PredefinedData.LOCATION_FRIDGE);
         BUILTIN_ALIASES.put("frigorifero", PredefinedData.LOCATION_FRIDGE);
         BUILTIN_ALIASES.put("kuhlschrank", PredefinedData.LOCATION_FRIDGE);
         BUILTIN_ALIASES.put("geladeira", PredefinedData.LOCATION_FRIDGE);
+        BUILTIN_ALIASES.put("lednice", PredefinedData.LOCATION_FRIDGE);
+        BUILTIN_ALIASES.put("lednicka", PredefinedData.LOCATION_FRIDGE);
+        BUILTIN_ALIASES.put("chladnicka", PredefinedData.LOCATION_FRIDGE);
 
         // Freezer aliases
         BUILTIN_ALIASES.put("freezer", PredefinedData.LOCATION_FREEZER);
@@ -38,6 +41,8 @@ public final class LocationResolver {
         BUILTIN_ALIASES.put("congelador", PredefinedData.LOCATION_FREEZER);
         BUILTIN_ALIASES.put("gefrierschrank", PredefinedData.LOCATION_FREEZER);
         BUILTIN_ALIASES.put("tiefkuhler", PredefinedData.LOCATION_FREEZER);
+        BUILTIN_ALIASES.put("mrazak", PredefinedData.LOCATION_FREEZER);
+        BUILTIN_ALIASES.put("mraznicka", PredefinedData.LOCATION_FREEZER);
 
         // Pantry aliases
         BUILTIN_ALIASES.put("pantry", PredefinedData.LOCATION_PANTRY);
@@ -45,6 +50,8 @@ public final class LocationResolver {
         BUILTIN_ALIASES.put("despensa", PredefinedData.LOCATION_PANTRY);
         BUILTIN_ALIASES.put("vorratskammer", PredefinedData.LOCATION_PANTRY);
         BUILTIN_ALIASES.put("speisekammer", PredefinedData.LOCATION_PANTRY);
+        BUILTIN_ALIASES.put("spiz", PredefinedData.LOCATION_PANTRY);
+        BUILTIN_ALIASES.put("spajz", PredefinedData.LOCATION_PANTRY);
     }
 
     private LocationResolver() {

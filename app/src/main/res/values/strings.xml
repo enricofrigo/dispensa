@@ -157,6 +157,7 @@
     <string name="pref_cat_title_language">Language</string>
     <string name="language_english">English</string>
     <string name="language_italian">Italian</string>
+    <string name="language_czech">Czech</string>
 
     <string name="pref_cat_data_title">Data and Advanced</string>
     <string name="pref_off_title">Enable Open Food Fact API</string>
@@ -171,6 +172,19 @@
     <string name="pref_off_cache_ttl_summary">Time to live for cache entries (default 30 days)</string>
     <string name="pref_off_cache_clear_title">Clear cache</string>
     <string name="pref_off_cache_clear_summary">Delete all offline data and images</string>
+    <string name="pref_off_reload_images_title">Reload missing product images</string>
+    <string name="pref_off_reload_images_summary">Download missing images from OpenFoodFacts in the background</string>
+    <string name="pref_off_reload_images_disabled_summary">Enable OpenFoodFacts API to download images</string>
+    <string name="off_reload_images_none_missing">All eligible product images are already available</string>
+    <string name="off_reload_images_confirm_title">Reload product images</string>
+    <string name="off_reload_images_confirm_message">Found %1$d products without an image. Do you want to download them from OpenFoodFacts in the background?</string>
+    <string name="off_reload_images_after_restore_message">Backup restored. %1$d products do not have an image. Do you want to download them from OpenFoodFacts in the background?</string>
+    <string name="off_reload_images_action_download">Download images</string>
+    <string name="off_reload_images_action_later">Not now</string>
+    <string name="off_reload_images_started">Downloading product images in the background…</string>
+    <string name="off_reload_images_queued">Waiting for internet connection to download images…</string>
+    <string name="off_reload_images_progress">Downloading images: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Image reload complete: %1$d updated, %2$d not found</string>
     <string name="notify_cache_cleared">Cache cleared</string>
     <string name="pref_installation_id_title">Installation ID</string>
     <string name="installation_id_copied">Installation ID copied to clipboard</string>
@@ -338,6 +352,12 @@
     <string name="sync_local_saf_clear_folder">Clear Folder</string>
     <string name="sync_local_saf_permission_ok">Read and write permissions verified successfully</string>
     <string name="sync_local_saf_permission_err">Permission error: %s</string>
+    <string name="sync_local_saf_share_hint">Sync this local folder to the other device (e.g. via Syncthing or a shared folder), then select the same folder on the other device when joining.</string>
+    <string name="sync_local_saf_join_select_title">Select Shared Local Folder</string>
+    <string name="sync_local_saf_join_select_message">This pantry uses a Local Shared Folder (SAF). Select the synced folder on this device that contains the shared pantry.</string>
+    <string name="sync_local_saf_join_not_found_title">Pantry Not Found in Folder</string>
+    <string name="sync_local_saf_join_not_found_message">The shared pantry was not found in the selected local folder. Make sure external folder sync has completed, or choose another folder.</string>
+    <string name="sync_local_saf_select_other_folder">Select Another Folder</string>
     <string name="action_configure_provider">Configure Providers</string>
     <string name="action_stop_sharing">Stop Sharing</string>
     <string name="stop_sharing_confirm_title">Stop Sharing?</string>
@@ -376,6 +396,8 @@
     <string name="shortcut_scan_in_long">Add product</string>
     <string name="shortcut_scan_out_short">Remove product</string>
     <string name="shortcut_scan_out_long">Remove product</string>
+    <string name="shortcut_voice_add_short">Add by voice</string>
+    <string name="shortcut_voice_add_long">Add product by voice</string>
     <string name="shortcut_shopping_short">Shopping list</string>
     <string name="shortcut_shopping_long">Show shopping list</string>
     <string name="deeplink_shopping_added">Added \"%s\" to shopping list</string>
@@ -383,6 +405,12 @@
     <string name="deeplink_manual_added">Added \"%1$s\" to %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">Added \"%1$s\" to %2$s (invalid expiry date ignored)</string>
     <string name="deeplink_invalid_parameters">Invalid deep link parameters</string>
+    <string name="voice_add_title">Add by voice</string>
+    <string name="voice_add_prompt">Say product, expiry and location (e.g. Milk in 3 days fridge)</string>
+    <string name="voice_add_retry">Speak again</string>
+    <string name="voice_add_transcript_preview">“%s”</string>
+    <string name="voice_add_clear_date">Clear date</string>
+    <string name="voice_add_unavailable">Voice recognition unavailable; enter details manually</string>
 
     <!-- Sample products shown on first launch -->
     <string name="sample_product_pasta_name">Barilla Spaghetti No.5</string>

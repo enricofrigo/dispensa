@@ -153,10 +153,32 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
                         try (InputStream is2 = getContentResolver().openInputStream(uri)) {
                             backupManager.importData(is2, (int) newId);
                         }
-                        
+
+                        int importedDispensaId = (int) newId;
+                        int missingImageCount = eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver
+                                .findProductsNeedingImageReload(
+                                        this,
+                                        eu.frigo.dispensa.data.AppDatabase.getDatabase(this),
+                                        importedDispensaId
+                                ).size();
+
                         runOnUiThread(() -> {
-                            Toast.makeText(this, "Dispensa '" + pantryName + "' importata con successo", Toast.LENGTH_LONG).show();
-                            finish();
+                            if (missingImageCount > 0) {
+                                new AlertDialog.Builder(this)
+                                        .setTitle(R.string.import_success)
+                                        .setMessage(getString(R.string.off_reload_images_after_restore_message, missingImageCount))
+                                        .setCancelable(false)
+                                        .setPositiveButton(R.string.off_reload_images_action_download, (dialog, which) -> {
+                                            eu.frigo.dispensa.work.OpenFoodFactsImageReloadScheduler.enqueueForDispensa(this, importedDispensaId);
+                                            Toast.makeText(this, R.string.off_reload_images_started, Toast.LENGTH_SHORT).show();
+                                            finish();
+                                        })
+                                        .setNegativeButton(R.string.off_reload_images_action_later, (dialog, which) -> finish())
+                                        .show();
+                            } else {
+                                Toast.makeText(this, "Dispensa '" + pantryName + "' importata con successo", Toast.LENGTH_LONG).show();
+                                finish();
+                            }
                         });
                     }
                 }

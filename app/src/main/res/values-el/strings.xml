@@ -159,6 +159,7 @@
     <string name="language_italian">Ιταλικά</string>
     <string name="language_german">Γερμανικά</string>
     <string name="language_greek">Ελληνικά</string>
+    <string name="language_czech">Τσεχικά</string>
 
     <string name="pref_cat_data_title">Δεδομένα και Προχωρημένες Επιλογές</string>
     <string name="pref_off_title">Ενεργοποίηση της API του Open Food Facts</string>
@@ -173,6 +174,19 @@
     <string name="pref_off_cache_ttl_summary">Χρόνος διατήρησης των δεδομένων στην προσωρινή αποθήκευση (προεπιλογή: 30 ημέρες)</string>
     <string name="pref_off_cache_clear_title">Εκκαθάριση προσωρινής αποθήκευσης</string>
     <string name="pref_off_cache_clear_summary">Διαγραφή όλων των δεδομένων και εικόνων εκτός σύνδεσης</string>
+    <string name="pref_off_reload_images_title">Επαναφόρτωση εικόνων προϊόντων που λείπουν</string>
+    <string name="pref_off_reload_images_summary">Λήψη εικόνων που λείπουν από το OpenFoodFacts στο παρασκήνιο</string>
+    <string name="pref_off_reload_images_disabled_summary">Ενεργοποιήστε το OpenFoodFacts API για λήψη εικόνων</string>
+    <string name="off_reload_images_none_missing">Όλες οι εικόνες προϊόντων είναι ήδη διαθέσιμες</string>
+    <string name="off_reload_images_confirm_title">Επαναφόρτωση εικόνων προϊόντων</string>
+    <string name="off_reload_images_confirm_message">Βρέθηκαν %1$d προϊόντα χωρίς εικόνα. Θέλετε να γίνει λήψη από το OpenFoodFacts στο παρασκήνιο;</string>
+    <string name="off_reload_images_after_restore_message">Το αντίγραφο ασφαλείας επαναφέρθηκε. %1$d προϊόντα δεν έχουν εικόνα. Θέλετε να γίνει λήψη από το OpenFoodFacts στο παρασκήνιο;</string>
+    <string name="off_reload_images_action_download">Λήψη εικόνων</string>
+    <string name="off_reload_images_action_later">Όχι τώρα</string>
+    <string name="off_reload_images_started">Γίνεται λήψη εικόνων προϊόντων στο παρασκήνιο…</string>
+    <string name="off_reload_images_queued">Αναμονή για σύνδεση στο διαδίκτυο για λήψη εικόνων…</string>
+    <string name="off_reload_images_progress">Λήψη εικόνων: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Η φόρτωση ολοκληρώθηκε: %1$d ενημερώθηκαν, %2$d δεν βρέθηκαν</string>
     <string name="notify_cache_cleared">Η προσωρινή αποθήκευση εκκαθαρίστηκε</string>
     <string name="pref_installation_id_title">Αναγνωριστικό εγκατάστασης</string>
     <string name="installation_id_copied">Το αναγνωριστικό εγκατάστασης αντιγράφηκε στο πρόχειρο</string>
@@ -339,6 +353,12 @@
     <string name="sync_local_saf_clear_folder">Εκκαθάριση φακέλου</string>
     <string name="sync_local_saf_permission_ok">Τα δικαιώματα ανάγνωσης και εγγραφής επαληθεύτηκαν με επιτυχία</string>
     <string name="sync_local_saf_permission_err">Σφάλμα δικαιωμάτων: %s</string>
+    <string name="sync_local_saf_share_hint">Συγχρονίστε αυτόν τον τοπικό φάκελο με την άλλη συσκευή (π.χ. μέσω Syncthing ή κοινόχρηστου φακέλου) και επιλέξτε τον ίδιο φάκελο κατά τη σύνδεση στην άλλη συσκευή.</string>
+    <string name="sync_local_saf_join_select_title">Επιλογή κοινόχρηστου τοπικού φακέλου</string>
+    <string name="sync_local_saf_join_select_message">Αυτή η αποθήκη χρησιμοποιεί τοπικό κοινόχρηστο φάκελο (SAF). Επιλέξτε σε αυτή τη συσκευή τον συγχρονισμένο φάκελο που περιέχει την κοινόχρηστη αποθήκη.</string>
+    <string name="sync_local_saf_join_not_found_title">Η αποθήκη δεν βρέθηκε στον φάκελο</string>
+    <string name="sync_local_saf_join_not_found_message">Η κοινόχρηστη αποθήκη δεν βρέθηκε στον επιλεγμένο φάκελο. Βεβαιωθείτε ότι ολοκληρώθηκε ο εξωτερικός συγχρονισμός ή επιλέξτε άλλον φάκελο.</string>
+    <string name="sync_local_saf_select_other_folder">Επιλογή άλλου φακέλου</string>
     <string name="action_configure_provider">Ρύθμιση παρόχων</string>
     <string name="action_stop_sharing">Διακοπή κοινής χρήσης</string>
     <string name="stop_sharing_confirm_title">Διακοπή κοινής χρήσης;</string>
@@ -377,6 +397,8 @@
     <string name="shortcut_scan_in_long">Προσθήκη προϊόντος</string>
     <string name="shortcut_scan_out_short">Αφαίρεση προϊόντος</string>
     <string name="shortcut_scan_out_long">Αφαίρεση προϊόντος</string>
+    <string name="shortcut_voice_add_short">Φωνητική προσθήκη</string>
+    <string name="shortcut_voice_add_long">Προσθήκη προϊόντος φωνητικά</string>
     <string name="shortcut_shopping_short">Λίστα αγορών</string>
     <string name="shortcut_shopping_long">Εμφάνιση λίστας αγορών</string>
     <string name="deeplink_shopping_added">Προστέθηκε το \"%s\" στη λίστα αγορών</string>
@@ -384,6 +406,12 @@
     <string name="deeplink_manual_added">Προστέθηκε το \"%1$s\" σε %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">Προστέθηκε το \"%1$s\" σε %2$s (αγνοήθηκε μη έγκυρη ημερομηνία)</string>
     <string name="deeplink_invalid_parameters">Μη έγκυρες παράμετροι συνδέσμου</string>
+    <string name="voice_add_title">Φωνητική προσθήκη</string>
+    <string name="voice_add_prompt">Πείτε προϊόν, ημερομηνία λήξης και τοποθεσία</string>
+    <string name="voice_add_retry">Μιλήστε ξανά</string>
+    <string name="voice_add_transcript_preview">«%s»</string>
+    <string name="voice_add_clear_date">Καθαρισμός ημερομηνίας</string>
+    <string name="voice_add_unavailable">Η φωνητική αναγνώριση δεν είναι διαθέσιμη· εισαγάγετε χειροκίνητα</string>
 
     <!-- Sample products shown on first launch -->
     <string name="sample_product_pasta_name">Barilla Spaghetti No.5</string>

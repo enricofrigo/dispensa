@@ -31,4 +31,10 @@ public interface OpenFoodFactCacheDao {
     // Query helper to get image paths that are about to be deleted
     @Query("SELECT image_local_path FROM openfoodfact_cache ORDER BY timestamp_ms ASC, barcode ASC LIMIT :amountToDelete")
     List<String> getOldestImagePaths(int amountToDelete);
+
+    @Query("SELECT * FROM openfoodfact_cache ORDER BY timestamp_ms ASC, barcode ASC")
+    List<OpenFoodFactCacheEntity> getAllOrderedByOldestSync();
+
+    @Query("DELETE FROM openfoodfact_cache WHERE barcode = :barcode")
+    void deleteByBarcode(String barcode);
 }

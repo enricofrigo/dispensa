@@ -103,6 +103,8 @@ public class AddProductActivity extends AppCompatActivity {
     private AddProductViewModel addProductViewModel;
     private int currentProductId = -1;
     private boolean isEditMode = false;
+    private boolean hasLoadedProductForEdit = false;
+    private boolean hasAttemptedEditImageReload = false;
 
     // ZXing embedded
     private DecoratedBarcodeView barcodeView;
@@ -786,6 +788,10 @@ public class AddProductActivity extends AppCompatActivity {
     private void observeProductForEditMode() {
         addProductViewModel.getProductById(currentProductId).observe(this, productWithDefs -> {
             if (productWithDefs != null && productWithDefs.product != null) {
+                if (hasLoadedProductForEdit) {
+                    return;
+                }
+                hasLoadedProductForEdit = true;
                 productBeingEdited = productWithDefs;
                 editTextProductName.setText(productBeingEdited.product.getProductName());
                 editTextBarcode.setText(productBeingEdited.product.getBarcode());
@@ -801,8 +807,7 @@ public class AddProductActivity extends AppCompatActivity {
                     updateLabel();
                 }
 
-                if (currentImageUrlFromApi != null
-                        && !currentImageUrlFromApi.trim().isEmpty()) {
+                if (!eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver.isImageMissing(currentImageUrlFromApi)) {
                     Glide.with(AddProductActivity.this)
                             .load(currentImageUrlFromApi)
                             .placeholder(R.drawable.ic_placeholder_image)
@@ -810,6 +815,7 @@ public class AddProductActivity extends AppCompatActivity {
                             .into(imageViewProduct);
                 } else {
                     imageViewProduct.setImageResource(R.drawable.ic_placeholder_image);
+                    attemptReloadMissingImageInEditMode(productBeingEdited.product);
                 }
                 imageViewProduct.setVisibility(View.VISIBLE);
 
@@ -854,6 +860,37 @@ public class AddProductActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    private void attemptReloadMissingImageInEditMode(Product product) {
+        if (hasAttemptedEditImageReload || product == null) {
+            return;
+        }
+        hasAttemptedEditImageReload = true;
+        eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver.reloadSingleProductImageAsync(
+                this,
+                product.id,
+                product.getBarcode(),
+                product.getImageUrl(),
+                localPath -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    if (!eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver.isImageMissing(currentImageUrlFromApi)) {
+                        return;
+                    }
+                    currentImageUrlFromApi = localPath;
+                    if (productBeingEdited != null && productBeingEdited.product != null) {
+                        productBeingEdited.product.setImageUrl(localPath);
+                    }
+                    Glide.with(AddProductActivity.this)
+                            .load(localPath)
+                            .placeholder(R.drawable.ic_placeholder_image)
+                            .error(R.drawable.ic_placeholder_image)
+                            .into(imageViewProduct);
+                    imageViewProduct.setVisibility(View.VISIBLE);
+                }
+        );
     }
 
     private void updateChipGroup() {

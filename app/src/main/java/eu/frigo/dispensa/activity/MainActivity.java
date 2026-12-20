@@ -2,8 +2,10 @@ package eu.frigo.dispensa.activity;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.speech.RecognizerIntent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -58,7 +60,9 @@ import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.adapter.LocationViewPagerAdapter;
 import eu.frigo.dispensa.adapter.ProductListAdapter;
 import eu.frigo.dispensa.deeplink.DeepLinkHandler;
+import eu.frigo.dispensa.deeplink.VoiceProductParser;
 import eu.frigo.dispensa.ui.ConsumeBottomSheetHelper;
+import eu.frigo.dispensa.ui.VoiceAddBottomSheet;
 import eu.frigo.dispensa.ui.ConsumeLotCandidate;
 import eu.frigo.dispensa.ui.ConsumeLotSelector;
 import eu.frigo.dispensa.ui.OnboardingTourHelper;
@@ -90,6 +94,7 @@ public class MainActivity extends AppCompatActivity
     private boolean isInitialTabSet = false;
     private FloatingActionButton fab;
     private FloatingActionButton fabConsume;
+    private FloatingActionButton fabVoiceAdd;
     private View fabContainer;
     private CoordinatorLayout mainCoordinatorLayout;
     private int originalFabBottomMargin;
@@ -147,6 +152,16 @@ public class MainActivity extends AppCompatActivity
                     if (barcode != null) {
                         handleScannedBarcodeForConsume(barcode, scannedDate);
                     }
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> voiceAddLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == AppCompatActivity.RESULT_OK && result.getData() != null) {
+                    ArrayList<String> matches = result.getData()
+                            .getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                    String spoken = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                    showVoiceAddConfirmation(spoken);
                 }
             });
 
@@ -212,13 +227,31 @@ public class MainActivity extends AppCompatActivity
             try (InputStream is = getContentResolver().openInputStream(uri)) {
                 BackupManager backupManager = new BackupManager(this);
                 backupManager.importData(is, finalDispId);
+                int missingImageCount = eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver
+                        .findProductsNeedingImageReload(this, AppDatabase.getDatabase(this), finalDispId).size();
                 runOnUiThread(() -> {
-                    Toast.makeText(this, R.string.import_success, Toast.LENGTH_LONG).show();
-                    // Restart Activity cleanly without killing the JVM process
-                    Intent intent = new Intent(this, MainActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
+                    Runnable restartMain = () -> {
+                        Intent intent = new Intent(this, MainActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    };
+                    if (missingImageCount > 0) {
+                        new AlertDialog.Builder(this)
+                                .setTitle(R.string.import_success)
+                                .setMessage(getString(R.string.off_reload_images_after_restore_message, missingImageCount))
+                                .setCancelable(false)
+                                .setPositiveButton(R.string.off_reload_images_action_download, (dialog, which) -> {
+                                    eu.frigo.dispensa.work.OpenFoodFactsImageReloadScheduler.enqueueForDispensa(this, finalDispId);
+                                    Toast.makeText(this, R.string.off_reload_images_started, Toast.LENGTH_SHORT).show();
+                                    restartMain.run();
+                                })
+                                .setNegativeButton(R.string.off_reload_images_action_later, (dialog, which) -> restartMain.run())
+                                .show();
+                    } else {
+                        Toast.makeText(this, R.string.import_success, Toast.LENGTH_LONG).show();
+                        restartMain.run();
+                    }
                 });
             } catch (Exception e) {
                 Log.e("MainActivity", "Import failed", e);
@@ -365,6 +398,7 @@ public class MainActivity extends AppCompatActivity
         observeLocationsForTabs();
         fab = findViewById(R.id.fab);
         fabConsume = findViewById(R.id.fab_consume);
+        fabVoiceAdd = findViewById(R.id.fab_voice_add);
         fabContainer = findViewById(R.id.fab_container);
 
         if (fabContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
@@ -395,6 +429,10 @@ public class MainActivity extends AppCompatActivity
         fab.setOnClickListener(view -> launchAddProductScanner());
 
         fabConsume.setOnClickListener(view -> launchConsumeScanner());
+
+        if (fabVoiceAdd != null) {
+            fabVoiceAdd.setOnClickListener(view -> launchVoiceAdd());
+        }
 
         deepLinkHandler = new DeepLinkHandler(createDeepLinkHost(), productViewModel, shoppingListViewModel);
         if (savedInstanceState == null) {
@@ -440,6 +478,58 @@ public class MainActivity extends AppCompatActivity
         consumeScannerLauncher.launch(intent);
     }
 
+    private void launchVoiceAdd() {
+        String appSpeechLangTag = LocaleHelper.getSpeechRecognitionLanguageTag(this);
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, appSpeechLangTag);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, appSpeechLangTag);
+        intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_add_prompt));
+        try {
+            voiceAddLauncher.launch(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.voice_add_unavailable, Toast.LENGTH_SHORT).show();
+            showVoiceAddConfirmation("");
+        }
+    }
+
+    private void showVoiceAddConfirmation(String spokenTranscript) {
+        List<StorageLocation> locations = locationViewModel != null
+                ? locationViewModel.getLocationsForTabs().getValue()
+                : null;
+        String currentTabLocationKey = null;
+        if (locationViewPagerAdapter != null && locationViewPagerAdapter.getItemCount() > 0 && viewPager != null) {
+            currentTabLocationKey = locationViewPagerAdapter.getLocationInternalKeyAt(viewPager.getCurrentItem());
+        }
+        VoiceProductParser.ParsedVoiceProduct parsed = VoiceProductParser.parse(
+                this, spokenTranscript, java.time.LocalDate.now(), locations);
+
+        VoiceAddBottomSheet.show(
+                this,
+                parsed,
+                locations,
+                currentTabLocationKey,
+                new VoiceAddBottomSheet.Callback() {
+                    @Override
+                    public void onConfirm(
+                            @androidx.annotation.NonNull String productName,
+                            int quantity,
+                            @androidx.annotation.Nullable Long expiryEpochMs,
+                            @androidx.annotation.NonNull String locationInternalKey) {
+                        if (deepLinkHandler != null) {
+                            deepLinkHandler.saveManualProduct(
+                                    productName, expiryEpochMs, locationInternalKey, quantity, false);
+                        }
+                    }
+
+                    @Override
+                    public void onRetryVoice() {
+                        launchVoiceAdd();
+                    }
+                });
+    }
+
     private DeepLinkHandler.Host createDeepLinkHost() {
         return new DeepLinkHandler.Host() {
             @androidx.annotation.NonNull
@@ -471,6 +561,11 @@ public class MainActivity extends AppCompatActivity
             @Override
             public void launchScannerOut() {
                 launchConsumeScanner();
+            }
+
+            @Override
+            public void launchVoiceAdd() {
+                MainActivity.this.launchVoiceAdd();
             }
 
             @Override

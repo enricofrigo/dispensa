@@ -171,6 +171,19 @@
     <string name="pref_off_cache_ttl_summary">Срок хранения записей кэша (по умолчанию 30 дней)</string>
     <string name="pref_off_cache_clear_title">Очистить кэш</string>
     <string name="pref_off_cache_clear_summary">Удалить все офлайн-данные и изображения</string>
+    <string name="pref_off_reload_images_title">Догрузить недостающие фото продуктов</string>
+    <string name="pref_off_reload_images_summary">Загрузить недостающие изображения из OpenFoodFacts в фоновом режиме</string>
+    <string name="pref_off_reload_images_disabled_summary">Включите API OpenFoodFacts для загрузки изображений</string>
+    <string name="off_reload_images_none_missing">Все доступные изображения продуктов уже загружены</string>
+    <string name="off_reload_images_confirm_title">Загрузка изображений продуктов</string>
+    <string name="off_reload_images_confirm_message">Найдено %1$d продуктов без изображения. Загрузить их из OpenFoodFacts в фоновом режиме?</string>
+    <string name="off_reload_images_after_restore_message">Резервная копия восстановлена. У %1$d продуктов нет изображения. Загрузить их из OpenFoodFacts в фоновом режиме?</string>
+    <string name="off_reload_images_action_download">Загрузить фото</string>
+    <string name="off_reload_images_action_later">Не сейчас</string>
+    <string name="off_reload_images_started">Загрузка изображений продуктов запущена в фоне…</string>
+    <string name="off_reload_images_queued">Ожидание подключения к интернету для загрузки изображений…</string>
+    <string name="off_reload_images_progress">Загрузка изображений: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Загрузка завершена: %1$d обновлено, %2$d не найдено</string>
     <string name="notify_cache_cleared">Кэш очищен</string>
     <string name="pref_installation_id_title">Идентификатор установки</string>
     <string name="installation_id_copied">Идентификатор установки скопирован в буфер обмена</string>
@@ -338,6 +351,12 @@
     <string name="sync_local_saf_clear_folder">Очистить папку</string>
     <string name="sync_local_saf_permission_ok">Разрешения на чтение и запись успешно проверены</string>
     <string name="sync_local_saf_permission_err">Ошибка разрешений: %s</string>
+    <string name="sync_local_saf_share_hint">Синхронизируйте эту локальную папку с другим устройством (например, через Syncthing или общую папку), а затем выберите ту же папку на другом устройстве при подключении.</string>
+    <string name="sync_local_saf_join_select_title">Выберите общую локальную папку</string>
+    <string name="sync_local_saf_join_select_message">Эта кладовая использует общую локальную папку (SAF). Выберите на этом устройстве синхронизированную папку, содержащую общую кладовую.</string>
+    <string name="sync_local_saf_join_not_found_title">Кладовая не найдена в папке</string>
+    <string name="sync_local_saf_join_not_found_message">Общая кладовая не найдена в выбранной папке. Убедитесь, что внешняя синхронизация завершена, или выберите другую папку.</string>
+    <string name="sync_local_saf_select_other_folder">Выбрать другую папку</string>
     <string name="action_configure_provider">Настроить сервисы</string>
     <string name="action_stop_sharing">Прекратить общий доступ</string>
     <string name="stop_sharing_confirm_title">Прекратить общий доступ?</string>
@@ -374,12 +393,15 @@
     <string name="language_greek">Греческий</string>
     <string name="language_portuguese_br">Португальский (Бразилия)</string>
     <string name="language_russian">Русский</string>
+    <string name="language_czech">Чешский</string>
 
     <!-- Deep Links & App Shortcuts -->
     <string name="shortcut_scan_in_short">Добавить продукт</string>
     <string name="shortcut_scan_in_long">Добавить продукт</string>
     <string name="shortcut_scan_out_short">Убрать продукт</string>
     <string name="shortcut_scan_out_long">Убрать продукт</string>
+    <string name="shortcut_voice_add_short">Голосовой ввод</string>
+    <string name="shortcut_voice_add_long">Добавить продукт голосом</string>
     <string name="shortcut_shopping_short">Список покупок</string>
     <string name="shortcut_shopping_long">Показать список покупок</string>
     <string name="deeplink_shopping_added">\"%s\" добавлено в список покупок</string>
@@ -387,6 +409,12 @@
     <string name="deeplink_manual_added">\"%1$s\" добавлено в %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" добавлено в %2$s (неверная дата игнорирована)</string>
     <string name="deeplink_invalid_parameters">Неверные параметры ссылки</string>
+    <string name="voice_add_title">Добавить голосом</string>
+    <string name="voice_add_prompt">Назовите продукт, срок годности и место хранения</string>
+    <string name="voice_add_retry">Повторить</string>
+    <string name="voice_add_transcript_preview">«%s»</string>
+    <string name="voice_add_clear_date">Очистить дату</string>
+    <string name="voice_add_unavailable">Голосовой ввод недоступен; введите вручную</string>
 
     <!-- Sample products shown on first launch -->
     <string name="sample_product_pasta_name">Barilla Spaghetti №5</string>

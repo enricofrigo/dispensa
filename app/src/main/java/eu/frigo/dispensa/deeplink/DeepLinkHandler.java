@@ -34,6 +34,8 @@ public final class DeepLinkHandler {
 
         void launchScannerOut();
 
+        void launchVoiceAdd();
+
         void consumeProductImmediately(@NonNull Product product);
 
         void showConsumeCandidates(
@@ -81,6 +83,8 @@ public final class DeepLinkHandler {
             handlePantryConsume((DeepLinkAction.PantryConsume) action);
         } else if (action instanceof DeepLinkAction.PantryAddManual) {
             handlePantryAddManual((DeepLinkAction.PantryAddManual) action);
+        } else if (action instanceof DeepLinkAction.PantryVoiceAdd) {
+            host.launchVoiceAdd();
         }
         return true;
     }
@@ -121,21 +125,30 @@ public final class DeepLinkHandler {
     }
 
     private void handlePantryAddManual(@NonNull DeepLinkAction.PantryAddManual action) {
+        saveManualProduct(action.name, action.expiryEpochMs, action.rawLocation, action.quantity, action.expiryInvalid);
+    }
+
+    public void saveManualProduct(
+            @NonNull String name,
+            @Nullable Long expiryEpochMs,
+            @Nullable String rawLocation,
+            int quantity,
+            boolean expiryInvalid) {
         Context appContext = host.getContext().getApplicationContext();
         String syntheticBarcode;
         try {
-            syntheticBarcode = SyntheticBarcodeGenerator.generate(action.name);
+            syntheticBarcode = SyntheticBarcodeGenerator.generate(name);
         } catch (IllegalArgumentException e) {
             host.showSnackbar(appContext.getString(R.string.deeplink_invalid_parameters), null, null);
             return;
         }
 
         productViewModel.insertOrIncrementManualProductAsync(
-                action.name,
+                name,
                 syntheticBarcode,
-                action.expiryEpochMs,
-                action.quantity,
-                locations -> LocationResolver.resolveInternalKey(appContext, action.rawLocation, locations),
+                expiryEpochMs,
+                quantity,
+                locations -> LocationResolver.resolveInternalKey(appContext, rawLocation, locations),
                 result -> host.runOnUi(() -> {
                     if (result == null || result.savedProduct == null) {
                         return;
@@ -149,9 +162,9 @@ public final class DeepLinkHandler {
                                 ? result.resolvedLocationName
                                 : result.resolvedLocationKey;
                     }
-                    String msg = action.expiryInvalid
-                            ? ctx.getString(R.string.deeplink_manual_added_invalid_expiry, action.name, locDisplay)
-                            : ctx.getString(R.string.deeplink_manual_added, action.name, locDisplay);
+                    String msg = expiryInvalid
+                            ? ctx.getString(R.string.deeplink_manual_added_invalid_expiry, name, locDisplay)
+                            : ctx.getString(R.string.deeplink_manual_added, name, locDisplay);
 
                     Runnable undo = () -> {
                         if (result.wasIncremented && result.previousProduct != null) {

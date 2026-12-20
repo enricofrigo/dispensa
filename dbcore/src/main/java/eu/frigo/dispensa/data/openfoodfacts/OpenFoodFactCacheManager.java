@@ -44,17 +44,30 @@ public class OpenFoodFactCacheManager {
     public static void cleanExpiredAndOverflow(Context context, AppDatabase db, int limit, long ttlMs) {
         OpenFoodFactCacheDao dao = db.openFoodFactCacheDao();
 
-        // Overflow
+        // Overflow (protect images still referenced by active products)
         int currentCount = dao.getCacheCount();
         if (currentCount > limit) {
             int toDeleteCount = currentCount - limit;
-            List<String> oldImages = dao.getOldestImagePaths(toDeleteCount);
-            if (oldImages != null) {
-                for (String path : oldImages) {
-                    deleteImageFile(path);
+            List<String> referencedList = db.productDao().getAllReferencedImageUrlsSync();
+            java.util.Set<String> referencedPaths = referencedList != null
+                    ? new java.util.HashSet<>(referencedList)
+                    : java.util.Collections.emptySet();
+
+            List<OpenFoodFactCacheEntity> oldestEntries = dao.getAllOrderedByOldestSync();
+            int deleted = 0;
+            if (oldestEntries != null) {
+                for (OpenFoodFactCacheEntity entry : oldestEntries) {
+                    if (deleted >= toDeleteCount) {
+                        break;
+                    }
+                    if (entry.imageLocalPath != null && referencedPaths.contains(entry.imageLocalPath)) {
+                        continue;
+                    }
+                    deleteImageFile(entry.imageLocalPath);
+                    dao.deleteByBarcode(entry.barcode);
+                    deleted++;
                 }
             }
-            dao.deleteOldest(toDeleteCount);
         }
     }
 

@@ -53,6 +53,11 @@ public abstract class DeepLinkAction {
     }
 
     /** {@code dispensa://pantry/add-manual?name={nome}&expiry={YYYY-MM-DD}&location={location}&qty={n}} */
+    public static final class PantryVoiceAdd extends DeepLinkAction {
+        public PantryVoiceAdd() {
+        }
+    }
+
     public static final class PantryAddManual extends DeepLinkAction {
         @NonNull
         public final String name;

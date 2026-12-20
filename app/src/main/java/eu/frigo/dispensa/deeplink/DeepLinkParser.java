@@ -30,6 +30,7 @@ public final class DeepLinkParser {
     public static final String PATH_SCAN = "/scan";
     public static final String PATH_CONSUME = "/consume";
     public static final String PATH_ADD_MANUAL = "/add-manual";
+    public static final String PATH_VOICE_ADD = "/voice-add";
 
     private DeepLinkParser() {
     }
@@ -70,6 +71,9 @@ public final class DeepLinkParser {
                     return null;
                 }
                 return new DeepLinkAction.PantryConsume(query);
+            }
+            if (PATH_VOICE_ADD.equals(normalizedPath)) {
+                return new DeepLinkAction.PantryVoiceAdd();
             }
             if (PATH_ADD_MANUAL.equals(normalizedPath)) {
                 String name = trimToNull(uri.getQueryParameter("name"));

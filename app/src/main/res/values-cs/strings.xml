@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dispensa</string>
+
+    <!-- Toolbar -->
+    <string name="tab_title_all_products">Vše</string>
+    <string name="product_image_description">obrázek</string>
+    <string name="add_new_product">Přidat položku</string>
+    <string name="action_search">Hledat</string>
+    <string name="action_search_hint">Hledat potravinu…</string>
+    <string name="action_toggle_layout">Změnit zobrazení</string>
+    <string name="drag_handle_description">Přesunout</string>
+    <string name="action_settings">Nastavení</string>
+    <string name="layout_grid_title">Mřížka</string>
+    <string name="layout_list_title">Seznam</string>
+
+    <!-- Permissions -->
+    <string name="notify_permission_title">Vyžadováno oprávnění k oznámením</string>
+    <string name="notify_permission_description">Aplikace potřebuje oprávnění k odesílání oznámení o potravinách s blížícím se datem spotřeby.</string>
+    <string name="notify_permission_accpeted">Oprávnění k oznámením uděleno</string>
+    <string name="notify_permission_denied">Oprávnění k oznámením zamítnuto. Nelze odesílat oznámení.</string>
+    <string name="camera_permission_accepted">Oprávnění k fotoaparátu uděleno</string>
+    <string name="camera_permission_denied">Oprávnění k fotoaparátu zamítnuto. Nelze skenovat.</string>
+
+    <!-- Products -->
+    <string name="add_product">Přidat položku</string>
+    <string name="edit_product">Upravit položku</string>
+    <string name="update_product">Aktualizovat položku</string>
+    <string name="barcode_hint">Čárový kód</string>
+    <string name="scan_barcode_description">Skenovat čárový kód</string>
+    <string name="scan_barcode_error">Skenování čárového kódu selhalo nebo bylo zrušeno</string>
+    <string name="no_barcode_in_image">Čárový kód nebyl nalezen.</string>
+    <string name="err_load_image">Chyba při načítání obrázku.</string>
+    <string name="quantity_hint">Množství</string>
+    <string name="quantity_mandatory">Množství je povinné</string>
+    <string name="err_quantity_zero">Množství musí být větší než nula</string>
+    <string name="err_quantity_valid">Zadejte platné množství</string>
+    <string name="expiry_date_hint">Datum spotřeby</string>
+    <string name="save_product_button">Uložit položku</string>
+    <string name="btn_save_and_add_another_expiry">+ Další datum spotřeby</string>
+    <string name="batch_saved_snackbar">Šarže %1$d pro %2$s uložena! Zadejte další datum spotřeby.</string>
+    <string name="filter_all_count">Vše (%d)</string>
+    <string name="filter_expiring_soon_count">Brzy projde (%d)</string>
+    <string name="filter_expired_count">Prošlé (%d)</string>
+    <string name="action_consume">Spotřebovat 1 ks</string>
+    <string name="no_products_matching_filter">Vybranému filtru neodpovídají žádné položky</string>
+    <string name="quantity_label">Množství: %d</string>
+    <string name="expiry_date_label">Spotřeba: %s</string>
+    <string name="expiry_date_mandatory">Datum spotřeby je povinné</string>
+    <string name="add_product_title">Přidat položku</string>
+    <string name="exp_date">Spotřeba: %s</string>
+    <string name="not_defined">Není určeno</string>
+    <string name="notify_load_product">Načítání údajů o potravině…</string>
+    <string name="err_load_product">Chyba při načítání potraviny k úpravě.</string>
+    <string name="err_camera">Chyba při spouštění fotoaparátu</string>
+    <string name="err_barcode">Neplatný čárový kód</string>
+    <string name="notify_loaded_product">Údaje načteny</string>
+    <string name="notify_update_product">Položka aktualizována: %s</string>
+    <string name="notify_add_product">Položka přidána: %s</string>
+    <string name="notify_add_new_product">Nová položka přidána</string>
+    <string name="delete_product_title">Potvrdit smazání</string>
+    <string name="delete_product_descritpion">Opravdu chcete smazat položku: %s?</string>
+    <string name="notify_delete_product">Položka smazána: %s</string>
+    <string name="notify_used">"\"%s\" smazáno."</string>
+
+    <!-- Open/close -->
+    <string name="open">Otevřít</string>
+    <string name="open_date_nd">Otevřeno dne: neuvedeno</string>
+    <string name="open_date">Otevřeno dne: %s</string>
+    <string name="product_opened_icon_description">otevřeno</string>
+    <string name="days_opened">Trvanlivost po otevření (dny)</string>
+    <string name="close">Zavřít</string>
+    <string name="err_days">Zadejte platné číslo</string>
+
+    <!-- Buttons -->
+    <string name="add">Přidat</string>
+    <string name="delete">Smazat</string>
+    <string name="reomve">Odebrat</string>
+    <string name="edit">Upravit</string>
+    <string name="use">Použít</string>
+    <string name="save">Uložit</string>
+    <string name="cancel">Zrušit</string>
+    <string name="ok">OK</string>
+    <string name="move">Přesunout</string>
+
+    <!-- Messages -->
+    <string name="notify_saved">Úspěšně uloženo</string>
+    <string name="not_find">Nenalezeno</string>
+    <string name="err_network">Chyba sítě</string>
+    <string name="canceled">Zrušeno</string>
+
+    <!-- Tags -->
+    <string name="button_add_tag">Přidat</string>
+    <string name="hint_product_name">Název potraviny</string>
+    <string name="product_name_mandatory">Název potraviny je povinný, pokud je čárový kód prázdný</string>
+    <string name="hint_product_image">Obrázek potraviny</string>
+    <string name="hint_product_notes">Poznámky</string>
+    <string name="hint_category_tags">Kategorie</string>
+    <string name="hint_category_new">Nový štítek (např. en:dairy)</string>
+
+    <!-- Location -->
+    <string name="hint_store_location">Úložný prostor</string>
+    <string name="edit_location">Upravit úložný prostor</string>
+    <string name="delete_location">Smazat úložný prostor</string>
+    <string name="add_new_location">Přidat nový úložný prostor</string>
+    <string name="title_manage_locations">Úložné prostory</string>
+    <string name="location_management_description">Změňte pořadí úložných prostorů nebo vyberte výchozí při otevření aplikace</string>
+    <string name="error_empty_location">Název nemůže být prázdný</string>
+    <string name="error_empty_item_name">Název položky nemůže být prázdný</string>
+    <string name="notify_add_location">Úložný prostor \'%s\' byl přidán</string>
+    <string name="notify_update_location">Úložný prostor byl aktualizován</string>
+    <string name="error_delete_default_location">Výchozí úložné prostory nelze smazat.</string>
+    <string name="delete_location_confirmation_title">Potvrdit smazání</string>
+    <string name="error_delete_location_confirmation">Opravdu chcete smazat úložný prostor \'%s\'?\nPoložky v tomto prostoru bude možná nutné přesunout.</string>
+    <string name="notify_delete_location">Úložný prostor \'%s\' byl smazán</string>
+    <string name="err_location_select">Vyberte úložný prostor</string>
+    <string name="add_product_camera_preview_hint">Naskenujte čárový kód nebo datum spotřeby pro přidání položky</string>
+
+    <!-- Version -->
+    <string name="version_format_detailed">Verze: %1$s (Sestavení: %2$s)</string>
+    <string name="version_not_available">Verze: nedostupná</string>
+    <string name="loading_version">Verze: načítání…</string>
+
+    <!-- Notifiche -->
+    <string name="expiry_notification_channel_name">Oznámení o datu spotřeby aplikace Dispensa</string>
+    <string name="expiring_products_notification_title">Brzy projdou položky: %d</string>
+
+    <!-- Preferences -->
+    <string name="pref_cat_general_title">Vzhled a obecné</string>
+    <string name="pref_cat_expiry_title">Expirace a oznámení</string>
+    <string name="pref_cat_device_title">Zařízení</string>
+    <string name="pref_device_name_title">Název zařízení</string>
+    <string name="pref_device_name_summary">Název tohoto zařízení pro sdílení</string>
+    <string name="pref_exp_days_title">Upozornit předem (dny)</string>
+    <string name="pref_exp_days_summary">Počet dnů před datem spotřeby, kdy obdržíte oznámení.</string>
+    <string name="pref_key_exp_days">pref_expiry_days_before</string>
+    <string name="pref_key_exp_time">pref_notification_time</string>
+    <string name="pref_key_exp_time_title">Čas oznámení</string>
+    <string name="pref_key_exp_summary">Vyberte čas pro zasílání oznámení.</string>
+    <string name="pref_default_shelf_life_title">Výchozí trvanlivost po otevření (dny)</string>
+    <string name="pref_default_shelf_life_summary">Výchozí počet dnů předvyplněný při přidání nové položky</string>
+    <string name="pref_default_expiry_days_title">Výchozí počet dnů do spotřeby</string>
+    <string name="pref_default_expiry_days_summary">Předvyplnit datum spotřeby jako dnešní datum plus tento počet dnů</string>
+    <string name="pref_exp_days_error">Zadejte platný počet dnů od 0 do 365.</string>
+
+    <string name="pref_key_location">manage_locations</string>
+    <string name="pref_predefined_tab_style_icon">Zobrazit výchozí záložky jako ikony</string>
+
+    <string name="pref_key_theme">theme_preference</string>
+    <string name="pref_theme_title">Vzhled</string>
+    <string name="pref_theme_dark_entry">Tmavý</string>
+    <string name="pref_theme_light_entry">Světlý</string>
+    <string name="pref_theme_system_entry">Podle systému</string>
+    <string name="pref_theme_dark">dark</string>
+    <string name="pref_theme_light">light</string>
+    <string name="pref_theme_system">system</string>
+
+    <string name="pref_cat_title_language">Jazyk</string>
+    <string name="language_english">Angličtina</string>
+    <string name="language_italian">Italština</string>
+    <string name="language_german">Němčina</string>
+    <string name="language_greek">Řečtina</string>
+    <string name="language_portuguese_br">Portugalština (Brazílie)</string>
+    <string name="language_russian">Ruština</string>
+    <string name="language_czech">Čeština</string>
+
+    <string name="pref_cat_data_title">Data a pokročilé</string>
+    <string name="pref_off_title">Povolit API Open Food Facts</string>
+    <string name="pref_off_summary">Povolit aplikaci stahovat údaje z Open Food Facts</string>
+    <string name="notify_clean_images_done">Vyčištěno %d nepoužívaných obrázků</string>
+    <string name="err_api">Nelze načíst data z API, povolte prosím Open Food Facts!</string>
+
+    <!-- Cache Settings -->
+    <string name="pref_off_cache_limit_title">Limit offline mezipaměti</string>
+    <string name="pref_off_cache_limit_summary">Maximální počet potravin v mezipaměti (výchozí 100)</string>
+    <string name="pref_off_cache_ttl_title">Platnost mezipaměti (dny)</string>
+    <string name="pref_off_cache_ttl_summary">Doba uchování záznamů v mezipaměti (výchozí 30 dnů)</string>
+    <string name="pref_off_cache_clear_title">Vymazat mezipaměť</string>
+    <string name="pref_off_cache_clear_summary">Smazat všechna offline data a obrázky</string>
+    <string name="pref_off_reload_images_title">Stáhnout chybějící obrázky potravin</string>
+    <string name="pref_off_reload_images_summary">Stáhnout chybějící obrázky z OpenFoodFacts na pozadí</string>
+    <string name="pref_off_reload_images_disabled_summary">Pro stahování obrázků povolte API OpenFoodFacts</string>
+    <string name="off_reload_images_none_missing">Všechny dostupné obrázky potravin jsou již staženy</string>
+    <string name="off_reload_images_confirm_title">Stáhnout obrázky potravin</string>
+    <string name="off_reload_images_confirm_message">Nalezeno %1$d položek bez obrázku. Chcete je stáhnout z OpenFoodFacts na pozadí?</string>
+    <string name="off_reload_images_after_restore_message">Záloha byla obnovena. %1$d položek nemá obrázek. Chcete je stáhnout z OpenFoodFacts na pozadí?</string>
+    <string name="off_reload_images_action_download">Stáhnout obrázky</string>
+    <string name="off_reload_images_action_later">Nyní ne</string>
+    <string name="off_reload_images_started">Stahování obrázků potravin na pozadí…</string>
+    <string name="off_reload_images_queued">Čekání na připojení k internetu pro stažení obrázků…</string>
+    <string name="off_reload_images_progress">Stahování obrázků: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Stahování obrázků dokončeno: %1$d aktualizováno, %2$d nenalezeno</string>
+    <string name="notify_cache_cleared">Mezipaměť vymazána</string>
+    <string name="pref_installation_id_title">ID instalace</string>
+    <string name="installation_id_copied">ID instalace zkopírováno do schránky</string>
+    <string name="notify_loaded_from_cache">Načteno z offline mezipaměti</string>
+
+    <string name="default_location_pantry_entry">Spíž</string>
+    <string name="default_location_freezer_entry">Mrazák</string>
+    <string name="default_location_fridge_entry">Lednice</string>
+
+    <string name="move_product_to_title">Přesunout do: %s</string>
+    <string name="product_moved_toast">%1$s přesunuto do: %2$s</string>
+    <string name="product_count_footer_simple">Položky: %d</string>
+    <string name="product_count_footer">Položky: %1$d    Prošlé: %2$d     Brzy projde: %3$d</string>
+
+    <string name="off_banner_text">Open Food Facts je vypnuto.</string>
+    <string name="off_banner_button">Nastavení</string>
+    <string name="exp_date_del_rescan">Smazat a znovu naskenovat datum spotřeby</string>
+    <string name="add_product_scan">Skenovat</string>
+    <string name="add_product_image">Vybrat obrázek</string>
+    <string name="pick_product_image_gallery">Vybrat z galerie</string>
+    <string name="take_product_photo">Vyfotit</string>
+    <string name="err_create_photo_file">Nelze vytvořit soubor fotografie</string>
+    <string name="image_changed">Obrázek aktualizován</string>
+
+    <string name="action_export">Exportovat data</string>
+    <string name="action_import">Importovat data</string>
+    <string name="export_success">Data exportována</string>
+    <string name="export_error">Chyba při exportu dat: %s</string>
+    <string name="import_success">Data úspěšně importována. Restartování…</string>
+    <string name="import_error">Chyba při importu dat: %s</string>
+    <string name="import_confirm_title">Potvrzení importu</string>
+    <string name="import_confirm_message">Tato operace přepíše všechna stávající data daty z vybraného souboru. Pokračovat?</string>
+    <string name="set_as_default">Nastavit jako výchozí</string>
+
+    <!-- Tooltips -->
+    <string name="hint_add_product">Přidejte položku naskenováním čárového kódu nebo ručním zadáním</string>
+    <string name="hint_consume_product">Naskenujte položku pro rychlé odepsání nebo odebrání</string>
+    <string name="hint_manage_locations">Přizpůsobte si úložné prostory (Spíž, Lednice, Mrazák…)</string>
+    <string name="hint_manage_pantries">Klepnutím na název můžete spravovat více spíží a sdílet je mezi zařízeními</string>
+    <string name="hint_manage_settings">Klepnutím sem můžete importovat/exportovat data nebo upravit nastavení</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_next">Další</string>
+    <string name="onboarding_done">Hotovo</string>
+    <string name="pref_replay_onboarding_title">Znovu přehrát průvodce</string>
+    <string name="pref_replay_onboarding_summary">Znovu zobrazit úvodní prohlídku na hlavní obrazovce</string>
+
+    <!-- Consume Scanner -->
+    <string name="consume_product_not_found">Pro tento čárový kód nebyla nalezena žádná položka</string>
+    <string name="consume_product_confirm">Chcete odepsat 1 ks z %1$s (Spotřeba: %2$s)?</string>
+    <string name="consume_duplicate_title">Nalezeno více položek. Vyberte, kterou chcete odepsat:</string>
+    <string name="consume_success">Položka úspěšně spotřebována</string>
+    <string name="consume_scan_description">Rychlé odepsání skenováním</string>
+
+    <!-- Shopping List -->
+    <string name="shopping_list_title">Nákupní seznam</string>
+    <string name="shopping_list_empty">Váš nákupní seznam je prázdný</string>
+    <string name="shopping_list_add">Přidat na nákupní seznam</string>
+    <string name="shopping_list_remove">Odebrat z nákupního seznamu</string>
+    <string name="shopping_list_clear_checked">Vymazat zakoupené položky</string>
+    <string name="shopping_list_clear_confirm">Odebrat všechny zakoupené položky ze seznamu?</string>
+    <string name="shopping_list_quantity">x%d</string>
+    <string name="action_share">Sdílet</string>
+    <string name="share_shopping_list_title">Můj nákupní seznam</string>
+
+    <!-- Sync -->
+    <string name="pref_cat_sync_title">Synchronizace a sdílení</string>
+    <string name="pref_sync_enabled_title">Povolit cloudovou synchronizaci</string>
+    <string name="pref_sync_enabled_summary">Synchronizujte své zásoby mezi zařízeními</string>
+    <string name="pref_sync_provider_title">Poskytovatel synchronizace</string>
+    <string name="pref_sync_now_title">Synchronizovat nyní</string>
+    <string name="pref_sync_status_title">Stav synchronizace</string>
+    <string name="sync_status_connected">Připojeno jako %s</string>
+    <string name="sync_status_disconnected">Odpojeno</string>
+    <string name="sync_last_time">Poslední synchronizace: %s</string>
+    <string name="share_pantry">Sdílet spíž</string>
+    <string name="share_pantry_dialog_title">Sdílet spíž</string>
+    <string name="provider_webdav">WebDAV</string>
+    <string name="provider_local_saf">Místní sdílená složka (SAF)</string>
+    <string name="provider_gdrive">Google Drive</string>
+    <string name="sync_gdrive_config_title">Nastavení Google Drive</string>
+    <string name="sync_gdrive_sign_in">Přihlásit se přes Google</string>
+    <string name="sync_gdrive_sign_out">Odhlásit se z Google Drive</string>
+    <string name="sync_gdrive_connected_as">Připojeno jako: %s</string>
+    <string name="sync_gdrive_not_connected">Nepřipojeno ke Google Drive</string>
+    <string name="sync_gdrive_share_with_title">Sdílet s účtem Google</string>
+    <string name="sync_gdrive_share_with_desc">Zadejte e-mailovou adresu účtu Google příjemce nebo jej vyberte z kontaktů pro sdílení této spíže.</string>
+    <string name="sync_gdrive_email_hint">E-mail účtu Google</string>
+    <string name="sync_gdrive_pick_contact">Vybrat z kontaktů</string>
+    <string name="sync_gdrive_share_action">Sdílet a zobrazit QR</string>
+    <string name="sync_gdrive_sharing_in_progress">Sdílení složky na Google Drive…</string>
+    <string name="sync_gdrive_shared_with">Sdíleno s: %s</string>
+    <string name="sync_gdrive_share_another">Sdílet s dalším účtem</string>
+    <string name="sync_gdrive_invalid_email">Zadejte prosím platnou e-mailovou adresu Google</string>
+    <string name="sync_gdrive_no_email_in_contact">U vybraného kontaktu nebyla nalezena žádná e-mailová adresa</string>
+    <string name="sync_gdrive_contacts_not_available">Aplikace Kontakty není dostupná</string>
+    <string name="preparing_sync_server">Příprava vzdálené synchronizace…</string>
+    <string name="sync_setup_error">Nastavení sdílení selhalo: %s</string>
+    <string name="sync_remote_delete_error">Chyba vzdáleného mazání: %s. Místní smazání bude pokračovat.</string>
+    <string name="join_pantry">Připojit se ke spíži</string>
+    <string name="pairing_code_hint">Zadejte kód (např. AB-CDEF)</string>
+    <string name="sync_setup_title">Nastavení synchronizace</string>
+    <string name="sync_webdav_url">URL WebDAV</string>
+    <string name="sync_webdav_invalid_url">Neplatná adresa URL WebDAV. Použijte https:// (nebo http:// pro adresy v místní síti).</string>
+    <string name="sync_webdav_http_local_only">HTTP je povoleno pouze pro adresy v místní síti. Pro veřejné servery použijte HTTPS.</string>
+    <string name="sync_webdav_user">Uživatelské jméno</string>
+    <string name="sync_webdav_pass">Heslo / Token aplikace</string>
+    <string name="sync_webdav_path">Cesta ke vzdálené složce</string>
+    <string name="sync_webdav_shared_mode">Sdílená složka (pouze heslo)</string>
+    <string name="sync_pairing_success">Úspěšně připojeno ke spíži!</string>
+    <string name="sync_pairing_error">Neplatný párovací kód nebo data QR kódu</string>
+    <string name="action_manage_devices">Spravovat zařízení</string>
+    <string name="title_manage_devices">Registrovaná zařízení</string>
+    <string name="no_devices_found">Nebyla nalezena žádná zařízení</string>
+    <string name="warn_mandatory_fields">Vyplňte všechna povinná pole</string>
+    <string name="sync_setup_saved">Nastavení úspěšně uloženo</string>
+    <string name="sync_device_delete_confirm">Opravdu chcete odebrat zařízení \'%s\'? Nebude moci synchronizovat, dokud jej znovu nepřidáte.</string>
+    <string name="sync_device_delete_success">Zařízení úspěšně odebráno</string>
+    <string name="sync_delete_device_err">Chyba při odebírání: %s</string>
+    <string name="sync_not_configured">Synchronizace není nastavena</string>
+    <string name="sync_not_active_for_pantry">Synchronizace není pro tuto spíž aktivní</string>
+    <string name="sync_preparing_server">Příprava serveru…</string>
+    <string name="sync_pairing_expired">Platnost QR kódu vypršela (platí 10 minut). Vygenerujte prosím nový.</string>
+    <string name="sync_join_device_already_registered">Toto zařízení je již v této spíži zaregistrováno.</string>
+    <string name="sync_join_folder_inaccessible">Nelze přistoupit ke sdílené složce. Zkontrolujte, zda je připojen správný účet, nebo požádejte vlastníka o opětovné sdílení.</string>
+    <string name="sync_join_manifest_not_found">Vzdálená konfigurace spíže nebyla nalezena. Požádejte vlastníka o vygenerování nového odkazu ke sdílení.</string>
+    <string name="sync_join_version_mismatch">Neshoda verzí: Vzdálená spíž není kompatibilní s touto verzí aplikace.</string>
+    <string name="sync_gdrive_signin_cancelled">Přihlášení přes Google bylo zrušeno.</string>
+    <string name="sync_gdrive_wrong_account_title">Jiný účet Google</string>
+    <string name="sync_gdrive_wrong_account_message">Tato spíž byla sdílena s %1$s, ale jste přihlášeni jako %2$s. Chcete přepnout účet Google?</string>
+    <string name="sync_gdrive_switch_account">Přepnout účet</string>
+    <string name="sync_gdrive_same_account_title">Synchronizace s jiným zařízením (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Pomocí Google Drive můžete propojit více zařízení se stejným účtem Google (%1$s). Pro sdílení mezi různými účty použijte WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Vygenerovat QR kód</string>
+    <string name="sync_gdrive_signin_select_account">Přihlaste se prosím pomocí %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Sdílený účet Google: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Pro sdílení mezi různými účty Google je aktuálně vyžadován WebDAV.</string>
+    <string name="sync_owner_delete_warning">Mažete vlastníka tohoto sdílení. Tím TRVALE SMAŽETE celou vzdálenou synchronizační složku a odpojíte všechna ostatní zařízení. Chcete pokračovat?</string>
+    <string name="sync_pantry_deleted_success">Vzdálená sdílená složka byla úspěšně smazána</string>
+
+    <!-- Dispensa Management -->
+    <string name="manage_dispense_title">Správa spíží</string>
+    <string name="add_dispensa">Přidat spíž</string>
+    <string name="import_pantry">Importovat ze souboru</string>
+    <string name="edit_dispensa">Upravit spíž</string>
+    <string name="delete_dispensa_title">Smazat spíž</string>
+    <string name="delete_dispensa_message">Opravdu chcete smazat tuto spíž? Všechny související položky a úložné prostory budou ztraceny.</string>
+    <string name="name_required">Název je povinný</string>
+    <string name="cannot_delete_default_dispensa">Výchozí spíž nelze smazat</string>
+    <string name="dispensa_name">Název spíže</string>
+    <string name="pantry_owner_format">Vlastník: %s</string>
+
+    <!-- Shared Pantries & Provider Config -->
+    <string name="title_shared_dispense">Sdílené spíže</string>
+    <string name="subtitle_shared_dispense">Spravujte spíže synchronizované s různými poskytovateli</string>
+    <string name="no_shared_dispense">Žádné sdílené spíže</string>
+    <string name="no_shared_dispense_desc">Zatím jste nesdíleli ani nepřipojili žádnou sdílenou spíž.</string>
+    <string name="sync_local_saf_config_title">Nastavení místní složky (SAF)</string>
+    <string name="sync_local_saf_desc">Vyberte složku v zařízení, na SD kartě nebo v síti pro ukládání a synchronizaci vašich spíží.</string>
+    <string name="sync_local_saf_select_folder">Vybrat složku</string>
+    <string name="sync_local_saf_selected_folder">Vybraná složka: %s</string>
+    <string name="sync_local_saf_no_folder">Není vybrána žádná složka</string>
+    <string name="sync_local_saf_test_permissions">Otestovat oprávnění</string>
+    <string name="sync_local_saf_clear_folder">Odebrat složku</string>
+    <string name="sync_local_saf_permission_ok">Oprávnění ke čtení a zápisu byla úspěšně ověřena</string>
+    <string name="sync_local_saf_permission_err">Chyba oprávnění: %s</string>
+    <string name="action_configure_provider">Nastavit poskytovatele</string>
+    <string name="action_stop_sharing">Ukončit sdílení</string>
+    <string name="stop_sharing_confirm_title">Ukončit sdílení?</string>
+    <string name="stop_sharing_confirm_message">Opravdu chcete ukončit synchronizaci \'%1$s\' s %2$s?</string>
+    <string name="provider_not_configured_prompt">Poskytovatel \'%s\' ještě není nastaven. Chcete jej nastavit nyní?</string>
+    <string name="pref_shared_pantries_title">Sdílené spíže</string>
+    <string name="pref_shared_pantries_summary">Spravovat synchronizované spíže</string>
+    <string name="pref_providers_title">Poskytovatelé synchronizace</string>
+    <string name="pref_providers_summary">Nastavit poskytovatele</string>
+    <string name="action_change_provider">Změnit poskytovatele</string>
+    <string name="show_pairing_qr">Zobrazit párovací kód / QR</string>
+    <string name="pantry_status_owner">Vlastník: Vy</string>
+    <string name="pantry_status_guest">Sdílí: %s</string>
+    <string name="not_configured_badge">(Nenastaveno)</string>
+
+    <!-- Modulo 5: Consumo Percentuale & Automazioni -->
+    <string name="consume_dialog_title">Spotřebovat položku</string>
+    <string name="consume_whole_unit">Spotřebovat 1 celé balení (zbývá %d)</string>
+    <string name="consume_percentage_label">Zbývající procento balení</string>
+    <string name="consume_remaining_format">Zbývá %d %%</string>
+    <string name="consume_split_info">1 kus bude otevřen na %1$d %%. Ostatních %2$d zůstane neotevřených (100 %%).</string>
+    <string name="consume_confirm_button">Potvrdit spotřebování</string>
+    <string name="product_almost_finished_snackbar">Položka %s brzy dojde! Přidat na nákupní seznam?</string>
+    <string name="action_add_to_cart">Přidat</string>
+    <string name="opened_and_split_success">1 kus otevřen na %1$d %%. Zbývá %2$d neotevřených.</string>
+    <string name="quantity_label_with_percentage">Množství: %1$d (%2$d %%)</string>
+    <string name="consume_chip_finished">0 %% (Spotřebováno)</string>
+    <string name="consume_lot_selector_header">Vyberte balení (nalezeno %d)</string>
+    <string name="consume_lot_status_opened">Otevřeno %d %%</string>
+    <string name="consume_lot_status_closed">Neotevřeno 100 %%</string>
+    <string name="consume_lot_expiry_short">Spotř. %s</string>
+    <string name="consume_lot_quantity_short">%d ks</string>
+
+    <!-- Deep Links & App Shortcuts -->
+    <string name="shortcut_scan_in_short">Přidat položku</string>
+    <string name="shortcut_scan_in_long">Přidat položku</string>
+    <string name="shortcut_scan_out_short">Odebrat položku</string>
+    <string name="shortcut_scan_out_long">Odebrat položku</string>
+    <string name="shortcut_voice_add_short">Přidat hlasem</string>
+    <string name="shortcut_voice_add_long">Přidat položku hlasem</string>
+    <string name="shortcut_shopping_short">Nákupní seznam</string>
+    <string name="shortcut_shopping_long">Zobrazit nákupní seznam</string>
+    <string name="deeplink_shopping_added">"\"%s\" přidáno na nákupní seznam"</string>
+    <string name="deeplink_consume_not_found">Nebyla nalezena žádná položka odpovídající \"%s\"</string>
+    <string name="deeplink_manual_added">"\"%1$s\" přidáno do %2$s"</string>
+    <string name="deeplink_manual_added_invalid_expiry">"\"%1$s\" přidáno do %2$s (neplatné datum spotřeby ignorováno)"</string>
+    <string name="deeplink_invalid_parameters">Neplatné parametry odkazu</string>
+    <string name="voice_add_title">Přidat hlasem</string>
+    <string name="voice_add_prompt">Řekněte potravinu, datum spotřeby a místo (např. Mléko za 3 dny lednice)</string>
+    <string name="voice_add_retry">Říct znovu</string>
+    <string name="voice_add_transcript_preview">„%s“</string>
+    <string name="voice_add_clear_date">Vymazat datum</string>
+    <string name="voice_add_unavailable">Rozpoznávání hlasu není dostupné; zadejte údaje ručně</string>
+
+    <!-- Sample products shown on first launch -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti č. 5</string>
+    <string name="sample_product_pasta_note">Ukázková položka: klepnutím ji upravíte, tlačítkem spotřeby změníte množství nebo ji můžete smazat.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Ukázková položka: označena jako otevřená (zbývá 60 %) s blížícím se datem spotřeby pro ukázku upozornění.</string>
+    <string name="sample_product_milk_name">Mléko Parmalat</string>
+    <string name="sample_product_milk_note">Ukázková položka uložená v záložce Lednice pro ukázku fungování úložných prostorů.</string>
+    <string name="pref_cat_support_title">Podpora a zpětná vazba</string>
+    <string name="pref_report_issue_telegram_title">Nahlásit problém na Telegramu</string>
+    <string name="pref_report_issue_telegram_summary">Nahlaste chyby nebo navrhněte vylepšení přes @dispensaissuesbot (bez účtu GitHub)</string>
+    <string name="pref_report_issue_github_title">Nahlásit na GitHubu</string>
+    <string name="pref_report_issue_github_summary">Otevřít nebo prohlédnout issues na GitHubu</string>
+    <string name="error_no_app_for_link">Není k dispozici žádná aplikace pro otevření tohoto odkazu.</string>
+</resources>

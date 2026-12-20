@@ -152,6 +152,12 @@
             app:summary="@string/pref_off_cache_clear_summary"
             app:icon="@drawable/ic_delete_24"/>
 
+        <Preference
+            app:key="pref_off_reload_images"
+            app:title="@string/pref_off_reload_images_title"
+            app:summary="@string/pref_off_reload_images_summary"
+            app:icon="@drawable/ic_sync_24"/>
+
         <EditTextPreference
             app:key="pref_off_cache_limit"
             app:title="@string/pref_off_cache_limit_title"

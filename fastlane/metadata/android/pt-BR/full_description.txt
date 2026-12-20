@@ -31,7 +31,7 @@ Convide familiares em segundos simplesmente escaneando um QR Code criptografado!
 • Funciona totalmente offline: seus dados ficam no seu dispositivo.
 • Sem conta obrigatória, sem rastreamento, sem anúncios e sem assinaturas.
 • Backups completos: exporte e restaure seu banco de dados quando quiser.
-• Idiomas suportados: Português (Brasil), Inglês, Italiano, Alemão, Grego e Russo.
+• Idiomas suportados: Português (Brasil), Inglês, Italiano, Alemão, Grego, Russo e Tcheco.
 
 🤝 CÓDIGO ABERTO & SUPORTE
 O Dispensa é um projeto open-source em constante evolução!

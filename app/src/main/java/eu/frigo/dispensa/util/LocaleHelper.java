@@ -79,6 +79,59 @@ public class LocaleHelper {
         return context;
     }
 
+    public static Locale getAppLocale(Context context) {
+        String persisted = getPersistedData(context, null);
+        if (persisted != null && !persisted.trim().isEmpty() && !persisted.equals(DEFAULT_LANGUAGE_CODE)) {
+            return Locale.forLanguageTag(persisted.trim());
+        }
+        if (context != null && context.getResources() != null) {
+            Configuration config = context.getResources().getConfiguration();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !config.getLocales().isEmpty()) {
+                return config.getLocales().get(0);
+            }
+            //noinspection deprecation
+            if (config.locale != null) {
+                //noinspection deprecation
+                return config.locale;
+            }
+        }
+        return Locale.getDefault();
+    }
+
+    public static String getSpeechRecognitionLanguageTag(Context context) {
+        return toSpeechLanguageTag(getAppLocale(context));
+    }
+
+    public static String toSpeechLanguageTag(Locale locale) {
+        if (locale == null) {
+            return "en-US";
+        }
+        String language = locale.getLanguage() != null ? locale.getLanguage().toLowerCase(Locale.ROOT) : "";
+        String country = locale.getCountry() != null ? locale.getCountry().toUpperCase(Locale.ROOT) : "";
+        if (!language.isEmpty() && !country.isEmpty()) {
+            return language + "-" + country;
+        }
+        switch (language) {
+            case "it":
+                return "it-IT";
+            case "de":
+                return "de-DE";
+            case "el":
+                return "el-GR";
+            case "pt":
+                return "pt-BR";
+            case "ru":
+                return "ru-RU";
+            case "cs":
+                return "cs-CZ";
+            case "en":
+                return "en-US";
+            default:
+                String tag = locale.toLanguageTag();
+                return (tag != null && !tag.isEmpty() && !"und".equals(tag)) ? tag : "en-US";
+        }
+    }
+
     public static void recreateActivity(android.app.Activity activity) {
         activity.recreate();
     }

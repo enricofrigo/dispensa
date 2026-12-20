@@ -175,6 +175,19 @@
     <string name="pref_off_cache_ttl_summary">Tempo de vida das entradas em cache (padrão 30 dias)</string>
     <string name="pref_off_cache_clear_title">Limpar cache</string>
     <string name="pref_off_cache_clear_summary">Excluir todos os dados e imagens offline</string>
+    <string name="pref_off_reload_images_title">Recarregar imagens de produtos ausentes</string>
+    <string name="pref_off_reload_images_summary">Baixar imagens ausentes do OpenFoodFacts em segundo plano</string>
+    <string name="pref_off_reload_images_disabled_summary">Ative a API OpenFoodFacts para baixar imagens</string>
+    <string name="off_reload_images_none_missing">Todas as imagens dos produtos já estão disponíveis</string>
+    <string name="off_reload_images_confirm_title">Recarregar imagens de produtos</string>
+    <string name="off_reload_images_confirm_message">Encontrados %1$d produtos sem imagem. Deseja baixá-las do OpenFoodFacts em segundo plano?</string>
+    <string name="off_reload_images_after_restore_message">Backup restaurado. %1$d produtos estão sem imagem. Deseja baixá-las do OpenFoodFacts em segundo plano?</string>
+    <string name="off_reload_images_action_download">Baixar imagens</string>
+    <string name="off_reload_images_action_later">Agora não</string>
+    <string name="off_reload_images_started">Baixando imagens dos produtos em segundo plano…</string>
+    <string name="off_reload_images_queued">Aguardando conexão com a internet para baixar imagens…</string>
+    <string name="off_reload_images_progress">Baixando imagens: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">Recarga concluída: %1$d atualizados, %2$d não encontrados</string>
     <string name="notify_cache_cleared">Cache limpo</string>
     <string name="pref_installation_id_title">ID de instalação</string>
     <string name="installation_id_copied">ID de instalação copiado para a área de transferência</string>
@@ -341,6 +354,12 @@
     <string name="sync_local_saf_clear_folder">Limpar pasta</string>
     <string name="sync_local_saf_permission_ok">Permissões de leitura e gravação verificadas com sucesso</string>
     <string name="sync_local_saf_permission_err">Erro de permissão: %s</string>
+    <string name="sync_local_saf_share_hint">Sincronize esta pasta local com o outro dispositivo (ex.: via Syncthing ou pasta compartilhada) e selecione a mesma pasta no outro dispositivo ao entrar.</string>
+    <string name="sync_local_saf_join_select_title">Selecionar pasta local compartilhada</string>
+    <string name="sync_local_saf_join_select_message">Esta despensa usa uma pasta local compartilhada (SAF). Selecione neste dispositivo a pasta sincronizada que contém a despensa compartilhada.</string>
+    <string name="sync_local_saf_join_not_found_title">Despensa não encontrada na pasta</string>
+    <string name="sync_local_saf_join_not_found_message">A despensa compartilhada não foi encontrada na pasta selecionada. Verifique se a sincronização externa foi concluída ou escolha outra pasta.</string>
+    <string name="sync_local_saf_select_other_folder">Selecionar outra pasta</string>
     <string name="action_configure_provider">Configurar provedores</string>
     <string name="action_stop_sharing">Parar compartilhamento</string>
     <string name="stop_sharing_confirm_title">Parar compartilhamento?</string>
@@ -374,12 +393,15 @@
     <string name="consume_lot_expiry_short">Val. %s</string>
     <string name="consume_lot_quantity_short">%d un.</string>
     <string name="language_russian">Russo</string>
+    <string name="language_czech">Tcheco</string>
 
     <!-- Deep Links & App Shortcuts -->
     <string name="shortcut_scan_in_short">Adicionar produto</string>
     <string name="shortcut_scan_in_long">Adicionar produto</string>
     <string name="shortcut_scan_out_short">Remover produto</string>
     <string name="shortcut_scan_out_long">Remover produto</string>
+    <string name="shortcut_voice_add_short">Adicionar por voz</string>
+    <string name="shortcut_voice_add_long">Adicionar produto por voz</string>
     <string name="shortcut_shopping_short">Lista de compras</string>
     <string name="shortcut_shopping_long">Mostrar lista de compras</string>
     <string name="deeplink_shopping_added">\"%s\" adicionado à lista de compras</string>
@@ -387,6 +409,12 @@
     <string name="deeplink_manual_added">\"%1$s\" adicionado em %2$s</string>
     <string name="deeplink_manual_added_invalid_expiry">\"%1$s\" adicionado em %2$s (validade inválida ignorada)</string>
     <string name="deeplink_invalid_parameters">Parâmetros de link inválidos</string>
+    <string name="voice_add_title">Adicionar por voz</string>
+    <string name="voice_add_prompt">Diga produto, validade e local (ex.: Leite em 3 dias geladeira)</string>
+    <string name="voice_add_retry">Falar novamente</string>
+    <string name="voice_add_transcript_preview">“%s”</string>
+    <string name="voice_add_clear_date">Limpar data</string>
+    <string name="voice_add_unavailable">Reconhecimento de voz indisponível; insira manualmente</string>
 
     <!-- Sample products shown on first launch -->
     <string name="sample_product_pasta_name">Barilla Spaghetti nº 5</string>

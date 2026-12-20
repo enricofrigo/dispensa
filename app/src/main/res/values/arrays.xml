@@ -19,6 +19,7 @@
         <item>@string/language_greek</item>
         <item>@string/language_portuguese_br</item>
         <item>@string/language_russian</item>
+        <item>@string/language_czech</item>
     </string-array>
 
     <string-array name="language_values">
@@ -28,6 +29,7 @@
         <item>el</item>
         <item>pt-BR</item>
         <item>ru</item>
+        <item>cs</item>
     </string-array>
 
     <string-array name="sync_provider_entries">

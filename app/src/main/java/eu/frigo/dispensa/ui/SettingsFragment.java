@@ -46,6 +46,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
     public static final String KEY_OFF_CACHE_LIMIT = "pref_off_cache_limit";
     public static final String KEY_OFF_CACHE_TTL_DAYS = "pref_off_cache_ttl_days";
     public static final String KEY_OFF_CACHE_CLEAR = "pref_off_cache_clear";
+    public static final String KEY_OFF_RELOAD_IMAGES = "pref_off_reload_images";
     public static final String KEY_DEFUALT_ICON = "pref_predefined_tab_icon";
     public static final String KEY_SYNC_CONFIG = "pref_sync_config";
     public static final String KEY_SYNC_STATUS = "pref_sync_status";
@@ -60,6 +61,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
     private Preference notificationTimePreference;
     private ListPreference languagePreference;
     private Preference syncStatusPreference;
+    private Preference reloadOffImagesPreference;
+    private boolean offReloadTriggeredInSession = false;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -210,6 +213,15 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
                 return true;
             });
         }
+
+        reloadOffImagesPreference = findPreference(KEY_OFF_RELOAD_IMAGES);
+        if (reloadOffImagesPreference != null) {
+            updateReloadOffImagesPreferenceState();
+            reloadOffImagesPreference.setOnPreferenceClickListener(preference -> {
+                promptBulkReloadOpenFoodFactsImages();
+                return true;
+            });
+        }
         Preference appId = findPreference(InstallationIdProvider.PREF_INSTALLATION_ID);
         if (appId != null) {
             String installationId = InstallationIdProvider.getOrCreateInstallationId(getContext());
@@ -235,6 +247,105 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             themePref.setValue(themeValue);
             updateThemePreferenceSummary(themePref, themeValue);
         }
+    }
+
+    @Override
+    public void onViewCreated(@androidx.annotation.NonNull android.view.View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        observeOffImageReloadWork();
+    }
+
+    private void updateReloadOffImagesPreferenceState() {
+        if (reloadOffImagesPreference == null || getContext() == null) {
+            return;
+        }
+        boolean offEnabled = eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsRetrofitClient
+                .isOpenFoodFactsApiEnabled(getContext());
+        reloadOffImagesPreference.setEnabled(offEnabled);
+        if (!offEnabled) {
+            reloadOffImagesPreference.setSummary(R.string.pref_off_reload_images_disabled_summary);
+        } else {
+            reloadOffImagesPreference.setSummary(R.string.pref_off_reload_images_summary);
+        }
+    }
+
+    private void promptBulkReloadOpenFoodFactsImages() {
+        Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        if (!eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsRetrofitClient.isOpenFoodFactsApiEnabled(context)) {
+            android.widget.Toast.makeText(context, R.string.pref_off_reload_images_disabled_summary, android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Context appContext = context.getApplicationContext();
+        eu.frigo.dispensa.data.AppDatabase.databaseWriteExecutor.execute(() -> {
+            eu.frigo.dispensa.data.AppDatabase db = eu.frigo.dispensa.data.AppDatabase.getDatabase(appContext);
+            int missingCount = eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver
+                    .findProductsNeedingImageReload(appContext, db, -1).size();
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!isAdded() || getContext() == null) {
+                    return;
+                }
+                if (missingCount <= 0) {
+                    android.widget.Toast.makeText(getContext(), R.string.off_reload_images_none_missing, android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.off_reload_images_confirm_title)
+                        .setMessage(getString(R.string.off_reload_images_confirm_message, missingCount))
+                        .setPositiveButton(R.string.off_reload_images_action_download, (dialog, which) -> {
+                            offReloadTriggeredInSession = true;
+                            eu.frigo.dispensa.work.OpenFoodFactsImageReloadScheduler.enqueueForAllPantries(requireContext());
+                            android.widget.Toast.makeText(requireContext(), R.string.off_reload_images_started, android.widget.Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+            });
+        });
+    }
+
+    private void observeOffImageReloadWork() {
+        if (reloadOffImagesPreference == null || getContext() == null) {
+            return;
+        }
+        eu.frigo.dispensa.work.OpenFoodFactsImageReloadScheduler.getWorkInfosLiveData(requireContext())
+                .observe(getViewLifecycleOwner(), workInfos -> {
+                    if (reloadOffImagesPreference == null || !isAdded()) {
+                        return;
+                    }
+                    if (workInfos == null || workInfos.isEmpty()) {
+                        updateReloadOffImagesPreferenceState();
+                        return;
+                    }
+                    androidx.work.WorkInfo info = workInfos.get(0);
+                    androidx.work.WorkInfo.State state = info.getState();
+                    if (state == androidx.work.WorkInfo.State.RUNNING) {
+                        int current = info.getProgress().getInt(eu.frigo.dispensa.work.OpenFoodFactsImageReloadWorker.KEY_PROGRESS_CURRENT, 0);
+                        int total = info.getProgress().getInt(eu.frigo.dispensa.work.OpenFoodFactsImageReloadWorker.KEY_PROGRESS_TOTAL, 0);
+                        reloadOffImagesPreference.setEnabled(false);
+                        if (total > 0) {
+                            reloadOffImagesPreference.setSummary(getString(R.string.off_reload_images_progress, current, total));
+                        } else {
+                            reloadOffImagesPreference.setSummary(R.string.off_reload_images_started);
+                        }
+                    } else if (state == androidx.work.WorkInfo.State.ENQUEUED) {
+                        reloadOffImagesPreference.setEnabled(false);
+                        reloadOffImagesPreference.setSummary(R.string.off_reload_images_queued);
+                    } else {
+                        updateReloadOffImagesPreferenceState();
+                        if (offReloadTriggeredInSession && state == androidx.work.WorkInfo.State.SUCCEEDED) {
+                            offReloadTriggeredInSession = false;
+                            int updated = info.getOutputData().getInt(eu.frigo.dispensa.work.OpenFoodFactsImageReloadWorker.KEY_RESULT_UPDATED, 0);
+                            int notFound = info.getOutputData().getInt(eu.frigo.dispensa.work.OpenFoodFactsImageReloadWorker.KEY_RESULT_NOT_FOUND, 0);
+                            android.widget.Toast.makeText(
+                                    requireContext(),
+                                    getString(R.string.off_reload_images_completed, updated, notFound),
+                                    android.widget.Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+                });
     }
 
     private void clearOpenFoodFactCache() {
@@ -342,6 +453,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         } else if (SyncManager.KEY_SYNC_ENABLED.equals(key)) {
             boolean enabled = sharedPreferences.getBoolean(key, false);
             updateSyncPreferencesVisibility(enabled);
+        } else if (KEY_PREF_ENABLE_OFF_API.equals(key)) {
+            updateReloadOffImagesPreferenceState();
         }
     }
 
