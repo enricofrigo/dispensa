@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -12,8 +13,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.IntentCompat;
+import androidx.documentfile.provider.DocumentFile;
 import androidx.preference.PreferenceManager;
 
 import java.nio.charset.StandardCharsets;
@@ -27,24 +32,29 @@ import eu.frigo.dispensa.data.sync.JoinedPantryConfig;
 import eu.frigo.dispensa.data.sync.RoomPantryDataBridge;
 import eu.frigo.dispensa.sync.QrCodeGenerator;
 import eu.frigo.dispensa.sync.SyncOnboardingFlavorDelegate;
+import eu.frigo.dispensa.sync.SyncOnboardingHelper;
 import eu.frigo.dispensa.sync.core.crypto.CredentialCipher;
 import eu.frigo.dispensa.sync.core.engine.FolderSyncEngine;
 import eu.frigo.dispensa.sync.core.engine.InstallationIdProvider;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.core.model.PantryDevice;
-import eu.frigo.dispensa.sync.core.model.PantryManifest;
 import eu.frigo.dispensa.sync.core.pairing.OnboardingCoordinator;
 import eu.frigo.dispensa.sync.core.pairing.PairingPayload;
 import eu.frigo.dispensa.sync.core.pairing.PairingPayloadCodecImpl;
 import eu.frigo.dispensa.sync.core.pairing.RemoteManifestValidator;
 import eu.frigo.dispensa.sync.core.store.SharedFolderStore;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStoreImpl;
+import eu.frigo.dispensa.sync.local.LocalSafPairingHandler;
+import eu.frigo.dispensa.sync.local.LocalSafSyncProviderLoader;
+import eu.frigo.dispensa.sync.local.store.SafFolderStore;
 import eu.frigo.dispensa.sync.sharing.PantrySharingService;
+import eu.frigo.dispensa.sync.sharing.SharingProvider;
 import eu.frigo.dispensa.sync.webdav.WebDavConfig;
 import eu.frigo.dispensa.sync.webdav.WebDavPairingHandler;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClient;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClientFactory;
+import eu.frigo.dispensa.sync.webdav.client.WebDavUrlPolicy;
 import eu.frigo.dispensa.sync.webdav.store.WebDavFolderStore;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -59,9 +69,46 @@ public class SyncOnboardingActivity extends AppCompatActivity {
     public static final String MANIFEST_NOT_FOUND = "MANIFEST_NOT_FOUND";
     public static final String DEVICE_ALREADY_REGISTERED = "DEVICE_ALREADY_REGISTERED";
     public static final String PAIRING_EXPIRED = "PAIRING_EXPIRED";
+    public static final String INVALID_WEBDAV_URL = "INVALID_WEBDAV_URL";
+    public static final String WEBDAV_HTTP_LOCAL_ONLY = "WEBDAV_HTTP_LOCAL_ONLY";
+    public static final String LOCAL_SAF_FOLDER_REQUIRED = "LOCAL_SAF_FOLDER_REQUIRED";
+    public static final String LOCAL_SAF_PANTRY_NOT_FOUND = "LOCAL_SAF_PANTRY_NOT_FOUND";
 
     private String scannedQrData;
     private SyncOnboardingFlavorDelegate flavorDelegate;
+    private String pendingLocalSafPin;
+    private Uri selectedJoinSafUri;
+
+    private final ActivityResultLauncher<Uri> safFolderPickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocumentTree(),
+            uri -> {
+                if (uri != null) {
+                    try {
+                        getContentResolver().takePersistableUriPermission(
+                                uri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        );
+                    } catch (SecurityException e) {
+                        Log.w("SyncOnboarding", "Failed to take persistable URI permission", e);
+                    }
+                    selectedJoinSafUri = uri;
+                    SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+                    String currentPref = prefs.getString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, null);
+                    if (currentPref == null || currentPref.trim().isEmpty()) {
+                        prefs.edit().putString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, uri.toString()).apply();
+                    }
+                    if (pendingLocalSafPin != null) {
+                        String pinToRetry = pendingLocalSafPin;
+                        pendingLocalSafPin = null;
+                        processScannedData(pinToRetry);
+                    }
+                } else {
+                    pendingLocalSafPin = null;
+                    View btnConfirm = findViewById(R.id.btn_confirm_onboarding);
+                    if (btnConfirm != null) btnConfirm.setEnabled(true);
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -140,10 +187,20 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                         AppDatabase db = AppDatabase.getDatabase(this);
                         JoinedPantryConfig config = db.joinedPantryConfigDao().getConfigByDispensaId(disp.id);
                         boolean isGDrive = flavorDelegate.isGDriveShare(config);
+                        SharingProvider safProvider = PantrySharingService.getInstance().getProvider(SyncOnboardingHelper.PROVIDER_LOCAL_SAF);
+                        SharingProvider webDavProvider = PantrySharingService.getInstance().getProvider(SyncOnboardingHelper.PROVIDER_WEBDAV);
+                        String effectiveProvider = SyncOnboardingHelper.resolveEffectiveShareProvider(
+                                config,
+                                isGDrive,
+                                safProvider != null && safProvider.isConfigured(this),
+                                webDavProvider != null && webDavProvider.isConfigured(this)
+                        );
 
                         runOnUiThread(() -> {
-                            if (isGDrive) {
+                            if (SyncOnboardingHelper.PROVIDER_GDRIVE.equals(effectiveProvider)) {
                                 flavorDelegate.setupGDriveShareUI(disp, config, qrView, shareBtn);
+                            } else if (SyncOnboardingHelper.PROVIDER_LOCAL_SAF.equals(effectiveProvider)) {
+                                setupLocalSafShareUI(disp, config, qrView, shareBtn);
                             } else {
                                 setupStandardShareUI(disp, config, qrView, shareBtn);
                             }
@@ -156,17 +213,20 @@ public class SyncOnboardingActivity extends AppCompatActivity {
     }
 
     @SuppressLint("CheckResult")
-    private void setupStandardShareUI(Dispensa disp, JoinedPantryConfig config, ImageView qrView, Button shareBtn) {
+    private void setupLocalSafShareUI(Dispensa disp, JoinedPantryConfig config, ImageView qrView, Button shareBtn) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        String safUriStr = SyncOnboardingHelper.resolveLocalSafUri(
+                config,
+                prefs.getString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, null)
+        );
+        if (safUriStr == null) {
+            Toast.makeText(this, R.string.sync_local_saf_no_folder, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
         qrView.setVisibility(View.VISIBLE);
         if (shareBtn != null) shareBtn.setVisibility(View.VISIBLE);
-
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        String url = prefs.getString(SyncManager.KEY_WEBDAV_URL, "");
-        String user = prefs.getString(SyncManager.KEY_WEBDAV_USER, "");
-        String pass = prefs.getString(SyncManager.KEY_WEBDAV_PASS, "");
-        String path = prefs.getString(SyncManager.KEY_WEBDAV_PATH, SyncManager.DEFAULT_PATH);
-        String pantryKey = prefs.getString(SyncManager.SYNC_WEBDAV_PANTRY_KEY, "");
-        boolean isShared = prefs.getBoolean(SyncManager.KEY_WEBDAV_MODE_SHARED, false);
 
         Single.fromCallable(() -> {
             String deviceId = InstallationIdProvider.getOrCreateInstallationId(this);
@@ -188,8 +248,130 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 AppDatabase.getDatabase(this).dispensaDao().update(disp);
             }
 
-            String plainPass = CredentialCipher.decryptIfNeeded(pass);
-            WebDavConfig webDavConfig = new WebDavConfig(url, user, plainPass, path, pantryKey, disp.getName(), ownerDeviceId, remoteId, isShared);
+            PairingPayload payload = LocalSafPairingHandler.createPayload(deviceName, remoteId, disp.getName(), ownerDeviceId);
+            payload.version = SyncManager.CURRENT_SYNC_VERSION;
+
+            String pairingPin = OnboardingCoordinator.generatePairingCode();
+            PairingPayloadCodecImpl codec = new PairingPayloadCodecImpl(pairingPin);
+            String wireData = codec.encode(payload);
+            String deepLink = "https://enricofrigo.github.io/dispensa/syncjoin?data=" + android.net.Uri.encode(wireData);
+            Bitmap qrBitmap = QrCodeGenerator.generate(deepLink, 512);
+            return new ShareInfo(deepLink, qrBitmap, null, pairingPin);
+        })
+        .subscribeOn(Schedulers.io())
+        .observeOn(AndroidSchedulers.mainThread())
+        .subscribe(info -> {
+            qrView.setImageBitmap(info.qrBitmap);
+            TextView instruction = findViewById(R.id.tv_onboarding_instruction);
+            if (instruction != null && info.pairingPin != null) {
+                String formattedPin = info.pairingPin.substring(0, 3) + "-" + info.pairingPin.substring(3);
+                instruction.setText(getString(R.string.share_pantry) + "\nPIN: " + formattedPin + "\n\n" + getString(R.string.sync_local_saf_share_hint));
+            }
+
+            if (shareBtn != null) {
+                shareBtn.setOnClickListener(v -> {
+                    Intent sendIntent = new Intent();
+                    sendIntent.setAction(Intent.ACTION_SEND);
+                    sendIntent.putExtra(Intent.EXTRA_TEXT, "Unisciti alla mia dispensa condivisa!\n\nLink: " + info.deepLink);
+                    sendIntent.setType("text/plain");
+
+                    Intent shareIntent = Intent.createChooser(sendIntent, null);
+                    startActivity(shareIntent);
+                });
+            }
+
+            // Prepara/verifica la struttura SAF e lo snapshot in background senza bloccare il QR
+            io.reactivex.rxjava3.core.Completable.fromAction(() -> {
+                String deviceId = InstallationIdProvider.getOrCreateInstallationId(this);
+                String deviceName = prefs.getString(SyncManager.KEY_DEVICE_NAME, android.os.Build.MODEL);
+                JoinedPantryConfig effectiveConfig = (config != null && SyncOnboardingHelper.PROVIDER_LOCAL_SAF.equals(config.providerId))
+                        ? config
+                        : new JoinedPantryConfig(disp.id, SyncOnboardingHelper.PROVIDER_LOCAL_SAF, null, disp.remoteId);
+                if (effectiveConfig.url == null || effectiveConfig.url.trim().isEmpty()) {
+                    effectiveConfig.url = safUriStr;
+                }
+                String pantryPath = PantrySharingService.getInstance().getPantryPath(this, disp, effectiveConfig);
+                SharedFolderStore store = PantrySharingService.getInstance().createStore(this, disp, effectiveConfig);
+                FolderSyncEngine ownerEngine = new FolderSyncEngine(
+                        store,
+                        new RoomPantryDataBridge(AppDatabase.getDatabase(this)),
+                        new SyncCursorStoreImpl(this, disp.id),
+                        deviceId,
+                        deviceName,
+                        pantryPath,
+                        disp.id
+                );
+                ownerEngine.initializeRemoteStructure().blockingAwait();
+                ownerEngine.ensureCompactedForShare();
+            })
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                    () -> SyncCoordinatorImpl.getInstance(this).triggerManualSync(),
+                    throwable -> {
+                        Log.e("SyncOnboarding", "Errore preparazione locale SAF per QR", throwable);
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(this, getString(R.string.sync_setup_error, throwable.getMessage()), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+            );
+        }, throwable -> {
+            Log.e("SyncOnboarding", "Errore generazione QR SAF", throwable);
+            Toast.makeText(this, "Errore generazione QR: " + throwable.getMessage(), Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    @SuppressLint("CheckResult")
+    private void setupStandardShareUI(Dispensa disp, JoinedPantryConfig config, ImageView qrView, Button shareBtn) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        SyncOnboardingHelper.WebDavShareParams params = SyncOnboardingHelper.resolveWebDavShareParams(config, prefs);
+        WebDavUrlPolicy.ValidationResult urlValidation = SyncOnboardingHelper.validateWebDavUrl(params.url);
+        if (urlValidation == WebDavUrlPolicy.ValidationResult.INVALID_URL) {
+            Toast.makeText(this, R.string.sync_webdav_invalid_url, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        if (urlValidation == WebDavUrlPolicy.ValidationResult.CLEARTEXT_NOT_ALLOWED_FOR_PUBLIC_HOST) {
+            Toast.makeText(this, R.string.sync_webdav_http_local_only, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        qrView.setVisibility(View.VISIBLE);
+        if (shareBtn != null) shareBtn.setVisibility(View.VISIBLE);
+
+        Single.fromCallable(() -> {
+            String deviceId = InstallationIdProvider.getOrCreateInstallationId(this);
+            String deviceName = prefs.getString(SyncManager.KEY_DEVICE_NAME, android.os.Build.MODEL);
+
+            String remoteId = (disp.remoteId != null && !disp.remoteId.trim().isEmpty())
+                    ? disp.remoteId.trim()
+                    : UUID.randomUUID().toString();
+            if (disp.remoteId == null || disp.remoteId.trim().isEmpty()) {
+                disp.remoteId = remoteId;
+                AppDatabase.getDatabase(this).dispensaDao().update(disp);
+            }
+
+            String ownerDeviceId = (disp.deviceOwnerId != null && !disp.deviceOwnerId.trim().isEmpty())
+                    ? disp.deviceOwnerId.trim()
+                    : deviceId;
+            if (disp.deviceOwnerId == null || disp.deviceOwnerId.trim().isEmpty()) {
+                disp.deviceOwnerId = ownerDeviceId;
+                AppDatabase.getDatabase(this).dispensaDao().update(disp);
+            }
+
+            String plainPass = CredentialCipher.decryptIfNeeded(params.password);
+            WebDavConfig webDavConfig = new WebDavConfig(
+                    params.url,
+                    params.username,
+                    plainPass,
+                    params.path,
+                    params.pantryKey,
+                    disp.getName(),
+                    ownerDeviceId,
+                    remoteId,
+                    params.isShared
+            );
             PairingPayload payload = WebDavPairingHandler.createPayload(deviceName, webDavConfig);
             payload.version = SyncManager.CURRENT_SYNC_VERSION;
 
@@ -226,8 +408,11 @@ public class SyncOnboardingActivity extends AppCompatActivity {
             io.reactivex.rxjava3.core.Completable.fromAction(() -> {
                 String deviceId = InstallationIdProvider.getOrCreateInstallationId(this);
                 String deviceName = prefs.getString(SyncManager.KEY_DEVICE_NAME, android.os.Build.MODEL);
-                String pantryPath = PantrySharingService.getInstance().getPantryPath(this, disp, null);
-                SharedFolderStore store = PantrySharingService.getInstance().createStore(this, disp, null);
+                JoinedPantryConfig effectiveConfig = (config != null && SyncOnboardingHelper.PROVIDER_WEBDAV.equals(config.providerId))
+                        ? config
+                        : null;
+                String pantryPath = PantrySharingService.getInstance().getPantryPath(this, disp, effectiveConfig);
+                SharedFolderStore store = PantrySharingService.getInstance().createStore(this, disp, effectiveConfig);
                 FolderSyncEngine ownerEngine = new FolderSyncEngine(
                         store,
                         new RoomPantryDataBridge(AppDatabase.getDatabase(this)),
@@ -349,6 +534,8 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                             });
                 } else if ("gdrive".equals(providerId)) {
                     return flavorDelegate.validateAndRegisterGDriveJoin(payload);
+                } else if (LocalSafPairingHandler.PROVIDER_ID.equals(providerId)) {
+                    return validateAndRegisterLocalSafJoin(payload);
                 }
                 return Single.just(payload);
             })
@@ -372,6 +559,9 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 if ("gdrive".equals(providerId)) {
                     config = new JoinedPantryConfig((int) id, "gdrive", null, remoteId);
                     config.url = payload.data.get("folderId");
+                } else if (LocalSafPairingHandler.PROVIDER_ID.equals(providerId)) {
+                    config = new JoinedPantryConfig((int) id, LocalSafPairingHandler.PROVIDER_ID, null, remoteId);
+                    config.url = payload.data.get("safUri");
                 } else {
                     config = new JoinedPantryConfig(
                             (int) id,
@@ -396,6 +586,7 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 prefs.edit()
                         .putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, syncedIds)
                         .putString(SyncManager.SYNC_WEBDAV_PANTRY_NAME + "_" + id, pantryName)
+                        .putBoolean(SyncManager.KEY_SYNC_ENABLED, true)
                         .apply();
 
                 String myDeviceId = InstallationIdProvider.getOrCreateInstallationId(this);
@@ -405,7 +596,7 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 try {
                     if ("gdrive".equals(providerId)) {
                         flavorDelegate.performGDriveEagerSync(config, (int) id, myDeviceId, myDeviceName);
-                    } else if ("webdav".equals(providerId)) {
+                    } else if ("webdav".equals(providerId) || LocalSafPairingHandler.PROVIDER_ID.equals(providerId)) {
                         String pantryPath = PantrySharingService.getInstance().getPantryPath(this, newDispensa, config);
                         SharedFolderStore store = PantrySharingService.getInstance().createStore(this, newDispensa, config);
                         FolderSyncEngine engine = new FolderSyncEngine(
@@ -435,6 +626,14 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 if (flavorDelegate.handleJoinError(throwable, () -> processScannedData(pairingPin))) {
                     return;
                 }
+                if (LOCAL_SAF_FOLDER_REQUIRED.equals(throwable.getMessage())) {
+                    showLocalSafFolderSelectionDialog(pairingPin, false);
+                    return;
+                }
+                if (LOCAL_SAF_PANTRY_NOT_FOUND.equals(throwable.getMessage())) {
+                    showLocalSafFolderSelectionDialog(pairingPin, true);
+                    return;
+                }
                 if (PAIRING_EXPIRED.equals(throwable.getMessage())) {
                     Toast.makeText(this, R.string.sync_pairing_expired, Toast.LENGTH_LONG).show();
                 } else if (DEVICE_ALREADY_REGISTERED.equals(throwable.getMessage())) {
@@ -445,6 +644,10 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                     Toast.makeText(this, R.string.sync_join_manifest_not_found, Toast.LENGTH_LONG).show();
                 } else if (VERSION_MISMATCH.equals(throwable.getMessage())) {
                     Toast.makeText(this, R.string.sync_join_version_mismatch, Toast.LENGTH_LONG).show();
+                } else if (INVALID_WEBDAV_URL.equals(throwable.getMessage())) {
+                    Toast.makeText(this, R.string.sync_webdav_invalid_url, Toast.LENGTH_LONG).show();
+                } else if (WEBDAV_HTTP_LOCAL_ONLY.equals(throwable.getMessage())) {
+                    Toast.makeText(this, R.string.sync_webdav_http_local_only, Toast.LENGTH_LONG).show();
                 } else {
                     Toast.makeText(this, throwable.getMessage() != null ? throwable.getMessage() : getString(R.string.sync_pairing_error), Toast.LENGTH_LONG).show();
                 }
@@ -455,10 +658,96 @@ public class SyncOnboardingActivity extends AppCompatActivity {
             });
     }
 
+    private void showLocalSafFolderSelectionDialog(String pairingPin, boolean notFoundInCurrentFolder) {
+        View btnConfirm = findViewById(R.id.btn_confirm_onboarding);
+        new AlertDialog.Builder(this)
+                .setTitle(notFoundInCurrentFolder
+                        ? R.string.sync_local_saf_join_not_found_title
+                        : R.string.sync_local_saf_join_select_title)
+                .setMessage(notFoundInCurrentFolder
+                        ? R.string.sync_local_saf_join_not_found_message
+                        : R.string.sync_local_saf_join_select_message)
+                .setPositiveButton(notFoundInCurrentFolder
+                        ? R.string.sync_local_saf_select_other_folder
+                        : R.string.sync_local_saf_select_folder, (dialog, which) -> {
+                    pendingLocalSafPin = pairingPin;
+                    safFolderPickerLauncher.launch(selectedJoinSafUri);
+                })
+                .setNegativeButton(R.string.cancel, (dialog, which) -> {
+                    if (btnConfirm != null) btnConfirm.setEnabled(true);
+                })
+                .setOnCancelListener(dialog -> {
+                    if (btnConfirm != null) btnConfirm.setEnabled(true);
+                })
+                .show();
+    }
+
+    private Single<PairingPayload> validateAndRegisterLocalSafJoin(PairingPayload payload) {
+        return Single.fromCallable(() -> {
+            LocalSafPairingHandler.LocalSafShareInfo info = LocalSafPairingHandler.parsePayload(payload);
+
+            Uri safUri = selectedJoinSafUri;
+            if (safUri == null) {
+                String savedUri = PreferenceManager.getDefaultSharedPreferences(this)
+                        .getString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, null);
+                if (savedUri != null && !savedUri.trim().isEmpty()) {
+                    safUri = Uri.parse(savedUri.trim());
+                }
+            }
+
+            if (safUri == null) {
+                throw new IllegalStateException(LOCAL_SAF_FOLDER_REQUIRED);
+            }
+
+            DocumentFile rootDoc = DocumentFile.fromTreeUri(this, safUri);
+            if (rootDoc == null || !rootDoc.exists() || !rootDoc.canRead() || !rootDoc.canWrite()) {
+                throw new IllegalStateException(LOCAL_SAF_FOLDER_REQUIRED);
+            }
+
+            SafFolderStore store = new SafFolderStore(this, safUri);
+            String pantryPath = SyncManager.getSyncPath(info.remoteId);
+            RemoteManifestValidator.Result result = RemoteManifestValidator.validate(store, pantryPath);
+            if (result.status == RemoteManifestValidator.Status.FOLDER_INACCESSIBLE_OR_DELETED
+                    || result.status == RemoteManifestValidator.Status.MANIFEST_NOT_FOUND) {
+                throw new IllegalStateException(LOCAL_SAF_PANTRY_NOT_FOUND);
+            }
+            if (result.status == RemoteManifestValidator.Status.VERSION_MISMATCH) {
+                throw new IllegalStateException(VERSION_MISMATCH);
+            }
+
+            if (result.manifest != null
+                    && (payload.data.get("ownerDeviceId") == null || payload.data.get("ownerDeviceId").trim().isEmpty())
+                    && result.manifest.createdByDevice != null
+                    && !result.manifest.createdByDevice.trim().isEmpty()) {
+                payload.data.put("ownerDeviceId", result.manifest.createdByDevice.trim());
+            }
+
+            String deviceId = InstallationIdProvider.getOrCreateInstallationId(this);
+            String devicePath = pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER + deviceId + ".json";
+            Boolean exists = store.exists(devicePath).blockingGet();
+            if (Boolean.TRUE.equals(exists) && isPantryAlreadyJoinedLocally(info.remoteId, null)) {
+                throw new IllegalStateException(DEVICE_ALREADY_REGISTERED);
+            }
+
+            String deviceName = PreferenceManager.getDefaultSharedPreferences(this)
+                    .getString(SyncManager.KEY_DEVICE_NAME, android.os.Build.MODEL);
+            PantryDevice device = new PantryDevice(deviceId, deviceName);
+            String deviceJson = new com.google.gson.Gson().toJson(device);
+            store.writeAtomic(devicePath, deviceJson.getBytes(StandardCharsets.UTF_8), null).blockingAwait();
+
+            payload.data.put("safUri", safUri.toString());
+            return payload;
+        });
+    }
+
     private String getWebDavPantryPath(PairingPayload payload) {
         String path = payload.data.get("path");
         String remoteId = payload.data.get("remoteId");
         JoinedPantryConfig dummyConfig = new JoinedPantryConfig();
+        dummyConfig.providerId = SyncOnboardingHelper.PROVIDER_WEBDAV;
+        dummyConfig.url = payload.data.get("url");
+        dummyConfig.username = payload.data.get("user");
+        dummyConfig.password = payload.data.get("pass");
         dummyConfig.path = path;
         dummyConfig.remotePantryId = remoteId;
         Dispensa dummyDisp = new Dispensa();
@@ -474,11 +763,22 @@ public class SyncOnboardingActivity extends AppCompatActivity {
         return new WebDavFolderStore(client);
     }
 
+    private void ensureValidWebDavPayloadUrl(String url) {
+        WebDavUrlPolicy.ValidationResult validation = SyncOnboardingHelper.validateWebDavUrl(url);
+        if (validation == WebDavUrlPolicy.ValidationResult.INVALID_URL) {
+            throw new IllegalStateException(INVALID_WEBDAV_URL);
+        }
+        if (validation == WebDavUrlPolicy.ValidationResult.CLEARTEXT_NOT_ALLOWED_FOR_PUBLIC_HOST) {
+            throw new IllegalStateException(WEBDAV_HTTP_LOCAL_ONLY);
+        }
+    }
+
     private Single<RemoteManifestValidator.Result> validateWebDavManifest(PairingPayload payload) {
         return Single.fromCallable(() -> {
             String url = payload.data.get("url");
             String pass = payload.data.get("pass");
-            if (url == null || pass == null) {
+            ensureValidWebDavPayloadUrl(url);
+            if (pass == null) {
                 return new RemoteManifestValidator.Result(RemoteManifestValidator.Status.FOLDER_INACCESSIBLE_OR_DELETED, null, -1);
             }
 
@@ -515,7 +815,8 @@ public class SyncOnboardingActivity extends AppCompatActivity {
         return Single.fromCallable(() -> {
             String url = payload.data.get("url");
             String pass = payload.data.get("pass");
-            if (url == null || pass == null) return false;
+            ensureValidWebDavPayloadUrl(url);
+            if (pass == null) return false;
 
             String pantryPath = getWebDavPantryPath(payload);
             SharedFolderStore store = getWebDavStore(payload);
@@ -531,7 +832,8 @@ public class SyncOnboardingActivity extends AppCompatActivity {
         return Single.fromCallable(() -> {
             String url = payload.data.get("url");
             String pass = payload.data.get("pass");
-            if (url == null || pass == null) return false;
+            ensureValidWebDavPayloadUrl(url);
+            if (pass == null) return false;
 
             String pantryPath = getWebDavPantryPath(payload);
             SharedFolderStore store = getWebDavStore(payload);

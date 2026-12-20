@@ -356,6 +356,12 @@
     <string name="sync_local_saf_clear_folder">Odebrat složku</string>
     <string name="sync_local_saf_permission_ok">Oprávnění ke čtení a zápisu byla úspěšně ověřena</string>
     <string name="sync_local_saf_permission_err">Chyba oprávnění: %s</string>
+    <string name="sync_local_saf_share_hint">Synchronizujte tuto místní složku s druhým zařízením (např. přes Syncthing nebo sdílenou složku) a při připojování na druhém zařízení vyberte stejnou složku.</string>
+    <string name="sync_local_saf_join_select_title">Vyberte místní sdílenou složku</string>
+    <string name="sync_local_saf_join_select_message">Tato spíž používá místní sdílenou složku (SAF). Vyberte na tomto zařízení synchronizovanou složku obsahující sdílenou spíž.</string>
+    <string name="sync_local_saf_join_not_found_title">Spíž nebyla ve složce nalezena</string>
+    <string name="sync_local_saf_join_not_found_message">Sdílená spíž nebyla ve vybrané složce nalezena. Ujistěte se, že externí synchronizace proběhla, nebo vyberte jinou složku.</string>
+    <string name="sync_local_saf_select_other_folder">Vybrat jinou složku</string>
     <string name="action_configure_provider">Nastavit poskytovatele</string>
     <string name="action_stop_sharing">Ukončit sdílení</string>
     <string name="stop_sharing_confirm_title">Ukončit sdílení?</string>

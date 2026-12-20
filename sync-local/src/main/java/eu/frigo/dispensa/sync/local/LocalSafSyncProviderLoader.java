@@ -50,9 +50,12 @@ public class LocalSafSyncProviderLoader implements SyncProviderLoader {
                         try {
                             int id = Integer.parseInt(idStr);
                             JoinedPantryConfig config = db.joinedPantryConfigDao().getConfigByDispensaId(id);
+                            if (config != null && config.providerId != null && !"local_saf".equals(config.providerId)) {
+                                continue;
+                            }
 
                             String uriStr = defaultUriStr;
-                            if (config != null && "local_saf".equals(config.providerId) && config.url != null) {
+                            if (config != null && "local_saf".equals(config.providerId) && config.url != null && !config.url.trim().isEmpty()) {
                                 uriStr = config.url;
                             }
 
