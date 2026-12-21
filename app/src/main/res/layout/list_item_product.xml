@@ -22,57 +22,64 @@
         android:padding="12dp">
 
         <!-- PARTE SUPERIORE: Immagine e Bottoni (Consuma + Carrello + Elimina) -->
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="top">
 
             <ImageView
                 android:id="@+id/imageViewItemProduct"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="6dp"
                 android:scaleType="centerCrop"
                 android:contentDescription="@string/product_image_description"
                 tools:srcCompat="@drawable/ic_placeholder_image" />
 
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
             <LinearLayout
+                android:id="@+id/layout_card_actions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_alignParentTop="true"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
                 <ImageButton
                     android:id="@+id/buttonConsumeProduct"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/action_consume"
-                    android:padding="6dp"
+                    android:padding="4dp"
                     android:src="@drawable/ic_cookie_24"
                     app:tint="?attr/colorSecondary" />
 
                 <ImageButton
                     android:id="@+id/buttonShoppingCart"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/shopping_list_add"
-                    android:padding="6dp"
+                    android:padding="4dp"
                     android:src="@drawable/ic_cart_plus"
                     app:tint="?attr/colorControlNormal" />
 
                 <ImageButton
                     android:id="@+id/buttonDeleteProduct"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/delete"
-                    android:padding="6dp"
+                    android:padding="4dp"
                     android:src="@drawable/ic_delete_24"
                     app:tint="?attr/colorControlNormal" />
             </LinearLayout>
-        </RelativeLayout>
+        </LinearLayout>
 
         <!-- PARTE INFERIORE: Testi sotto l'immagine -->
         <TextView

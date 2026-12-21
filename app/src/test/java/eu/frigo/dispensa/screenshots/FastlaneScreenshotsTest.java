@@ -6,9 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -37,6 +39,7 @@ import org.robolectric.annotation.LooperMode;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
@@ -401,10 +404,15 @@ public class FastlaneScreenshotsTest {
         long dayMs = 24L * 60L * 60L * 1000L;
         long now = System.currentTimeMillis();
 
+        String milkImage = copyDummyProductImage(context, "dummy_milk.jpg");
+        String rigatoniImage = copyDummyProductImage(context, "dummy_rigatoni.jpg");
+        String passataImage = copyDummyProductImage(context, "dummy_passata.jpg");
+        String oatMilkImage = copyDummyProductImage(context, "dummy_oat_milk.jpg");
+
         Product p1 = new Product(
                 "8001120001234", 2, now + (2 * dayMs),
                 copy.p1Name,
-                null, PredefinedData.LOCATION_PANTRY, now - dayMs, 3,
+                milkImage, PredefinedData.LOCATION_PANTRY, now - dayMs, 3,
                 copy.p1Note
         );
         p1.id = 1;
@@ -413,7 +421,7 @@ public class FastlaneScreenshotsTest {
         Product p2 = new Product(
                 "8001120005678", 4, now + (120 * dayMs),
                 copy.p2Name,
-                null, PredefinedData.LOCATION_PANTRY, 0L, -1,
+                rigatoniImage, PredefinedData.LOCATION_PANTRY, 0L, -1,
                 copy.p2Note
         );
         p2.id = 2;
@@ -422,7 +430,7 @@ public class FastlaneScreenshotsTest {
         Product p3 = new Product(
                 "8001120009012", 3, now + (240 * dayMs),
                 copy.p3Name,
-                null, PredefinedData.LOCATION_PANTRY, 0L, 5,
+                passataImage, PredefinedData.LOCATION_PANTRY, 0L, 5,
                 copy.p3Note
         );
         p3.id = 3;
@@ -431,7 +439,7 @@ public class FastlaneScreenshotsTest {
         Product p4 = new Product(
                 "8001120003456", 1, now + (45 * dayMs),
                 copy.p4Name,
-                null, PredefinedData.LOCATION_PANTRY, 0L, 5,
+                oatMilkImage, PredefinedData.LOCATION_PANTRY, 0L, 5,
                 copy.p4Note
         );
         p4.id = 4;
@@ -583,7 +591,10 @@ public class FastlaneScreenshotsTest {
                 vp.setCurrentItem(1, false); // Select Dispensa/Pantry tab where sample products are stored
                 waitForAsyncTasks();
             }
-            captureActivity(controller.get(), fastlaneLocaleDir, "01_main_activity_" + themeSuffix + ".jpeg");
+            MainActivity mainAct = controller.get();
+            layoutRoot(mainAct);
+            applyDummyProductImagesToMain(mainAct, copy);
+            captureActivity(mainAct, fastlaneLocaleDir, "01_main_activity_" + themeSuffix + ".jpeg");
         }
 
         // 2. AddProductActivity (Populated with fake product data & category chips)
@@ -620,6 +631,14 @@ public class FastlaneScreenshotsTest {
                 }
             }
             waitForAsyncTasks();
+            ImageView productImageView = act.findViewById(R.id.imageViewProduct);
+            if (productImageView != null) {
+                Bitmap milkBitmap = loadDummyBitmap("dummy_milk.jpg");
+                if (milkBitmap != null) {
+                    productImageView.setImageBitmap(milkBitmap);
+                    productImageView.setVisibility(View.VISIBLE);
+                }
+            }
             captureActivity(act, fastlaneLocaleDir, "02_add_product_activity_" + themeSuffix + ".jpeg");
         }
 
@@ -749,6 +768,96 @@ public class FastlaneScreenshotsTest {
         if (progress != null) progress.setVisibility(View.GONE);
         TextView tvEmpty = activity.findViewById(R.id.tv_empty_devices);
         if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
+    }
+
+    private String copyDummyProductImage(Context context, String resourceName) {
+        File dir = new File(context.getCacheDir(), "screenshot_products");
+        if (!dir.exists() && !dir.mkdirs()) {
+            return null;
+        }
+        File outFile = new File(dir, resourceName);
+        if (!outFile.exists() || outFile.length() == 0) {
+            try (InputStream is = getClass().getClassLoader().getResourceAsStream("screenshots/" + resourceName)) {
+                if (is == null) {
+                    return null;
+                }
+                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                    byte[] buffer = new byte[4096];
+                    int read;
+                    while ((read = is.read(buffer)) != -1) {
+                        fos.write(buffer, 0, read);
+                    }
+                }
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return outFile.toURI().toString();
+    }
+
+    private Bitmap loadDummyBitmap(String resourceName) {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("screenshots/" + resourceName)) {
+            if (is == null) {
+                return null;
+            }
+            return BitmapFactory.decodeStream(is);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void applyDummyProductImagesToMain(View rootView, SampleCopy copy) {
+        if (!(rootView instanceof ViewGroup)) {
+            return;
+        }
+        applyDummyProductImagesRecursive(rootView, copy, new java.util.HashSet<>());
+    }
+
+    private void applyDummyProductImagesToMain(Activity activity, SampleCopy copy) {
+        applyDummyProductImagesToMain(activity.getWindow().getDecorView(), copy);
+    }
+
+    private void applyDummyProductImagesRecursive(View view, SampleCopy copy, java.util.Set<ImageView> updated) {
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyDummyProductImagesRecursive(group.getChildAt(i), copy, updated);
+            }
+            TextView tvName = view.findViewById(R.id.textViewItemProductName);
+            ImageView ivProduct = view.findViewById(R.id.imageViewItemProduct);
+            if (tvName != null && ivProduct != null && !updated.contains(ivProduct)) {
+                String name = tvName.getText() != null ? tvName.getText().toString() : "";
+                String imageName = null;
+                if (copy.p1Name.equals(name)) {
+                    imageName = "dummy_milk.jpg";
+                } else if (copy.p2Name.equals(name)) {
+                    imageName = "dummy_rigatoni.jpg";
+                } else if (copy.p3Name.equals(name)) {
+                    imageName = "dummy_passata.jpg";
+                } else if (copy.p4Name.equals(name)) {
+                    imageName = "dummy_oat_milk.jpg";
+                }
+                if (imageName != null) {
+                    Bitmap bitmap = loadDummyBitmap(imageName);
+                    if (bitmap != null) {
+                        ivProduct.setImageBitmap(bitmap);
+                        ivProduct.setVisibility(View.VISIBLE);
+                        updated.add(ivProduct);
+                    }
+                }
+            }
+        }
+    }
+
+    private void layoutRoot(Activity activity) {
+        View rootView = activity.getWindow().getDecorView();
+        int widthSpec = View.MeasureSpec.makeMeasureSpec(SCREEN_WIDTH_PX, View.MeasureSpec.EXACTLY);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT_PX, View.MeasureSpec.EXACTLY);
+        rootView.measure(widthSpec, heightSpec);
+        rootView.layout(0, 0, SCREEN_WIDTH_PX, SCREEN_HEIGHT_PX);
+        waitForAsyncTasks();
+        rootView.measure(widthSpec, heightSpec);
+        rootView.layout(0, 0, SCREEN_WIDTH_PX, SCREEN_HEIGHT_PX);
     }
 
     private void waitForAsyncTasks() {
