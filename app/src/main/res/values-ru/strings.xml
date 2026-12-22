@@ -429,5 +429,15 @@
     <string name="pref_report_issue_github_title">Сообщить на GitHub</string>
     <string name="pref_report_issue_github_summary">Открыть или просмотреть issues на GitHub</string>
     <string name="error_no_app_for_link">Нет приложения для открытия этой ссылки.</string>
+    <string name="stock_target_label">Минимальный запас</string>
+    <string name="stock_target_set_action">Задать минимальный запас</string>
+    <string name="stock_target_current_badge">Цель: %1$d</string>
+    <string name="stock_target_dialog_message">Автоматически добавлять недостающие единицы в список покупок при употреблении этого продукта. Оставьте пустым или укажите 0 для отключения.</string>
+    <string name="stock_target_dialog_hint">Минимум единиц</string>
+    <string name="stock_target_saved">Минимальный запас установлен: %1$d</string>
+    <string name="stock_target_cleared">Минимальный запас удалён</string>
+    <string name="stock_target_clear">Удалить</string>
+    <string name="stock_target_helper_short">Необязательно: добавлять недостающие при расходе (пусто или 0 = выкл.)</string>
+    <string name="stock_targets_empty">Для этой кладовой пока не задан минимальный запас.</string>
 
 </resources>

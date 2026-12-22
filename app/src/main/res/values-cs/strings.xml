@@ -429,4 +429,14 @@
     <string name="pref_report_issue_github_title">Nahlásit na GitHubu</string>
     <string name="pref_report_issue_github_summary">Otevřít nebo prohlédnout issues na GitHubu</string>
     <string name="error_no_app_for_link">Není k dispozici žádná aplikace pro otevření tohoto odkazu.</string>
+    <string name="stock_target_label">Minimální zásoba</string>
+    <string name="stock_target_set_action">Nastavit minimální zásobu</string>
+    <string name="stock_target_current_badge">Cíl: %1$d</string>
+    <string name="stock_target_dialog_message">Automaticky přidá chybějící kusy do nákupního seznamu při spotřebě tohoto produktu. Nechte prázdné nebo zadejte 0 pro vypnutí.</string>
+    <string name="stock_target_dialog_hint">Minimální počet kusů</string>
+    <string name="stock_target_saved">Minimální zásoba nastavena na %1$d</string>
+    <string name="stock_target_cleared">Minimální zásoba odstraněna</string>
+    <string name="stock_target_clear">Odstranit</string>
+    <string name="stock_target_helper_short">Volitelné: přidá chybějící kusy při spotřebě (prázdné nebo 0 = vypnuto)</string>
+    <string name="stock_targets_empty">Pro tuto spíž zatím není nastavena žádná minimální zásoba.</string>
 </resources>
