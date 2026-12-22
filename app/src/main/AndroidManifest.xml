@@ -90,6 +90,15 @@
         </activity>
 
         <activity
+            android:name=".activity.StockTargetsActivity"
+            android:label="@string/stock_target_label"
+            android:parentActivityName=".activity.ShoppingListActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".activity.ShoppingListActivity" />
+        </activity>
+
+        <activity
             android:name=".activity.SyncWebDavConfigActivity"
             android:label="@string/sync_setup_title"
             android:parentActivityName=".activity.SettingsActivity" />

@@ -11,6 +11,7 @@ import eu.frigo.dispensa.data.category.ProductCategoryLink;
 import eu.frigo.dispensa.data.dispensa.Dispensa;
 import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
 import eu.frigo.dispensa.data.storage.PredefinedData;
 import eu.frigo.dispensa.data.storage.StorageLocation;
 import eu.frigo.dispensa.sync.core.engine.PantryDataBridge;
@@ -35,6 +36,8 @@ public class RoomPantryDataBridge implements PantryDataBridge {
         public List<StorageLocation> locations;
         @com.google.gson.annotations.SerializedName(value = "shoppingItems", alternate = {"shopping_items"})
         public List<ShoppingItem> shoppingItems;
+        @com.google.gson.annotations.SerializedName(value = "stockTargets", alternate = {"stock_targets"})
+        public List<ProductStockTarget> stockTargets;
     }
 
     @Override
@@ -80,6 +83,7 @@ public class RoomPantryDataBridge implements PantryDataBridge {
         dto.products = snapshotProducts;
         dto.locations = db.storageLocationDao().getAllLocationsSortedSync(dispensaId);
         dto.shoppingItems = db.shoppingItemDao().getAllItemsSync(dispensaId);
+        dto.stockTargets = db.productStockTargetDao().getAllByDispensaSync(dispensaId);
         return gson.toJson(dto);
     }
 
@@ -94,6 +98,8 @@ public class RoomPantryDataBridge implements PantryDataBridge {
             java.util.Set<String> pendingDeletedLocationKeys = new java.util.HashSet<>();
             java.util.Set<String> pendingDeletedShoppingUuids = new java.util.HashSet<>();
             java.util.Set<String> pendingDeletedShoppingNames = new java.util.HashSet<>();
+            java.util.Set<String> pendingDeletedTargetUuids = new java.util.HashSet<>();
+            java.util.Set<String> pendingDeletedTargetKeys = new java.util.HashSet<>();
 
             if (pendingChanges != null) {
                 for (SyncOutbox entry : pendingChanges) {
@@ -117,6 +123,16 @@ public class RoomPantryDataBridge implements PantryDataBridge {
                                 }
                                 if (delS.name != null) {
                                     pendingDeletedShoppingNames.add(delS.name.trim().toLowerCase());
+                                }
+                            }
+                        } else if (PantryEvent.ACTION_DELETE_STOCK_TARGET.equals(entry.dataType)) {
+                            ProductStockTarget delT = gson.fromJson(entry.payload, ProductStockTarget.class);
+                            if (delT != null) {
+                                if (delT.syncUuid != null && !delT.syncUuid.trim().isEmpty()) {
+                                    pendingDeletedTargetUuids.add(delT.syncUuid.trim());
+                                }
+                                if (delT.productKey != null && !delT.productKey.trim().isEmpty()) {
+                                    pendingDeletedTargetKeys.add(delT.productKey.trim());
                                 }
                             }
                         }
@@ -152,6 +168,15 @@ public class RoomPantryDataBridge implements PantryDataBridge {
                         continue;
                     }
                     upsertRemoteShoppingItem(s, dispensaId);
+                }
+            }
+            if (snapshot.stockTargets != null) {
+                for (ProductStockTarget t : snapshot.stockTargets) {
+                    if ((t.syncUuid != null && pendingDeletedTargetUuids.contains(t.syncUuid.trim()))
+                            || (t.productKey != null && pendingDeletedTargetKeys.contains(t.productKey.trim()))) {
+                        continue;
+                    }
+                    upsertRemoteStockTarget(t, dispensaId);
                 }
             }
         });
@@ -267,6 +292,23 @@ public class RoomPantryDataBridge implements PantryDataBridge {
                         }
                     }
                     break;
+                case PantryEvent.ACTION_UPSERT_STOCK_TARGET:
+                    ProductStockTarget remoteT = gson.fromJson(payloadJson, ProductStockTarget.class);
+                    if (remoteT != null) {
+                        if (!hasNewerPendingDeleteForStockTarget(remoteT, dispensaId, eventTimestamp)) {
+                            upsertRemoteStockTarget(remoteT, dispensaId);
+                        }
+                    }
+                    break;
+                case PantryEvent.ACTION_DELETE_STOCK_TARGET:
+                    ProductStockTarget targetToDelete = gson.fromJson(payloadJson, ProductStockTarget.class);
+                    if (targetToDelete != null) {
+                        ProductStockTarget localTarget = findLocalStockTarget(targetToDelete, dispensaId);
+                        if (localTarget != null && eventTimestamp >= localTarget.lastModified) {
+                            db.productStockTargetDao().delete(localTarget);
+                        }
+                    }
+                    break;
             }
         });
     }
@@ -357,6 +399,72 @@ public class RoomPantryDataBridge implements PantryDataBridge {
                 db.shoppingItemDao().update(remoteS);
             } else {
                 db.shoppingItemDao().insert(remoteS);
+            }
+        }
+    }
+
+    private ProductStockTarget findLocalStockTarget(ProductStockTarget remote, int dispensaId) {
+        if (remote == null) return null;
+        if (remote.syncUuid != null && !remote.syncUuid.trim().isEmpty()) {
+            ProductStockTarget byUuid = db.productStockTargetDao().getBySyncUuidSync(dispensaId, remote.syncUuid.trim());
+            if (byUuid != null) {
+                return byUuid;
+            }
+        }
+        if (remote.productKey != null && !remote.productKey.trim().isEmpty()) {
+            return db.productStockTargetDao().getByProductKeySync(dispensaId, remote.productKey.trim());
+        }
+        return null;
+    }
+
+    private boolean hasNewerPendingDeleteForStockTarget(ProductStockTarget remote, int dispensaId, long remoteEventTimestamp) {
+        List<SyncOutbox> pendingChanges = db.syncOutboxDao().getPendingChangesSync(dispensaId);
+        if (pendingChanges == null) return false;
+        long remoteModified = Math.max(remoteEventTimestamp, remote.lastModified);
+        for (SyncOutbox entry : pendingChanges) {
+            if (PantryEvent.ACTION_DELETE_STOCK_TARGET.equals(entry.dataType) && entry.payload != null) {
+                try {
+                    ProductStockTarget delT = gson.fromJson(entry.payload, ProductStockTarget.class);
+                    if (delT == null) continue;
+                    boolean sameUuid = delT.syncUuid != null && remote.syncUuid != null
+                            && !delT.syncUuid.trim().isEmpty()
+                            && delT.syncUuid.trim().equals(remote.syncUuid.trim());
+                    boolean sameKey = delT.productKey != null && remote.productKey != null
+                            && !delT.productKey.trim().isEmpty()
+                            && delT.productKey.trim().equals(remote.productKey.trim());
+                    if (sameUuid || sameKey) {
+                        long delTs = Math.max(entry.timestamp, delT.lastModified);
+                        if (delTs >= remoteModified) {
+                            return true;
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+        return false;
+    }
+
+    private void upsertRemoteStockTarget(ProductStockTarget remoteT, int dispensaId) {
+        if (remoteT == null || remoteT.productKey == null || remoteT.productKey.trim().isEmpty()) {
+            return;
+        }
+        remoteT.dispensaId = dispensaId;
+        remoteT.productKey = remoteT.productKey.trim();
+        if (remoteT.displayName == null) {
+            remoteT.displayName = remoteT.productKey;
+        }
+        ProductStockTarget localT = findLocalStockTarget(remoteT, dispensaId);
+        if (localT == null || remoteT.lastModified > localT.lastModified) {
+            remoteT.id = (localT != null) ? localT.id : 0;
+            if (remoteT.syncUuid == null || remoteT.syncUuid.trim().isEmpty()) {
+                remoteT.syncUuid = (localT != null && localT.syncUuid != null && !localT.syncUuid.trim().isEmpty())
+                        ? localT.syncUuid
+                        : UUID.randomUUID().toString();
+            }
+            if (remoteT.id > 0) {
+                db.productStockTargetDao().update(remoteT);
+            } else {
+                db.productStockTargetDao().insert(remoteT);
             }
         }
     }

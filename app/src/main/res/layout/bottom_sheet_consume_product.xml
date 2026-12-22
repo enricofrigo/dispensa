@@ -205,5 +205,15 @@
             android:text="@string/consume_confirm_button"
             android:textColor="?attr/colorOnSecondary" />
 
+        <!-- Azione opzionale scorta minima -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonSetStockTarget"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="@string/stock_target_set_action" />
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

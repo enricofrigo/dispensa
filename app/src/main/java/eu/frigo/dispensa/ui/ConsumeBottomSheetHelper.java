@@ -33,6 +33,7 @@ public class ConsumeBottomSheetHelper {
         void onConsumeWholeUnit(Product product);
         void onUpdatePercentage(Product product, int newPercentage);
         void onSplitAndConsume(Product originalProduct, int newPercentage);
+        default void onEditStockTarget(Product product) {}
     }
 
     public static void show(Context context, ProductWithCategoryDefinitions productWithDefs, OnConsumeActionListener listener) {
@@ -69,6 +70,7 @@ public class ConsumeBottomSheetHelper {
         Chip chip0 = view.findViewById(R.id.chipPercent0);
         TextView textViewSplitInfo = view.findViewById(R.id.textViewSplitInfo);
         MaterialButton buttonConfirm = view.findViewById(R.id.buttonConfirmConsume);
+        MaterialButton buttonSetStockTarget = view.findViewById(R.id.buttonSetStockTarget);
 
         final ConsumeLotCandidate[] activeCandidate = { candidates.get(0) };
         final int[] currentPercentage = { snapToStep5(activeCandidate[0].product.getRemainingPercentage()) };
@@ -188,6 +190,14 @@ public class ConsumeBottomSheetHelper {
                 listener.onUpdatePercentage(product, selectedP);
             }
         });
+
+        if (buttonSetStockTarget != null) {
+            buttonSetStockTarget.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onEditStockTarget(activeCandidate[0].product);
+                }
+            });
+        }
 
         // Carosello lotti (solo quando ci sono 2+ occorrenze)
         if (candidates.size() > 1) {

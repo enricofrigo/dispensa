@@ -26,6 +26,8 @@ import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.product.ProductDao;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItemDao;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTargetDao;
 import eu.frigo.dispensa.data.storage.PredefinedData;
 import eu.frigo.dispensa.data.storage.StorageLocation;
 import eu.frigo.dispensa.data.storage.StorageLocationDao;
@@ -41,11 +43,12 @@ import eu.frigo.dispensa.sync.core.engine.InstallationIdProvider;
 
 @Database(entities = {Product.class, CategoryDefinition.class,
         ProductCategoryLink.class, StorageLocation.class, OpenFoodFactCacheEntity.class,
-        ShoppingItem.class, SyncOutbox.class, Dispensa.class, JoinedPantryConfig.class },
+        ShoppingItem.class, SyncOutbox.class, Dispensa.class, JoinedPantryConfig.class,
+        ProductStockTarget.class },
         version = AppDatabase.DB_VERSION)
 public abstract class AppDatabase extends RoomDatabase {
 
-    public static final int DB_VERSION = 23;
+    public static final int DB_VERSION = 24;
 
     public abstract ProductDao productDao();
     public abstract CategoryDefinitionDao categoryDefinitionDao();
@@ -56,6 +59,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract SyncOutboxDao syncOutboxDao();
     public abstract DispensaDao dispensaDao();
     public abstract JoinedPantryConfigDao joinedPantryConfigDao();
+    public abstract ProductStockTargetDao productStockTargetDao();
 
     public interface InitialDataSeeder {
         void seedInitialData(@NonNull Context context, @NonNull AppDatabase database, int defaultDispensaId);
@@ -191,6 +195,29 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_23_24 = new Migration(23, 24) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `product_stock_targets` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`sync_uuid` TEXT, " +
+                    "`dispensa_id` INTEGER NOT NULL DEFAULT 1, " +
+                    "`product_key` TEXT NOT NULL, " +
+                    "`barcode` TEXT, " +
+                    "`display_name` TEXT NOT NULL, " +
+                    "`target_quantity` INTEGER NOT NULL, " +
+                    "`last_modified` INTEGER NOT NULL DEFAULT 0)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_product_stock_targets_dispensa_id_product_key` " +
+                    "ON `product_stock_targets` (`dispensa_id`, `product_key`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_product_stock_targets_dispensa_id_sync_uuid` " +
+                    "ON `product_stock_targets` (`dispensa_id`, `sync_uuid`)");
+
+            database.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `product_key` TEXT");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_dispensa_id_product_key` " +
+                    "ON `shopping_items` (`dispensa_id`, `product_key`)");
+        }
+    };
+
     static final Migration MIGRATION_6_7 = new Migration(6,7) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
@@ -280,6 +307,7 @@ public abstract class AppDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_20_21)
                             .addMigrations(MIGRATION_21_22)
                             .addMigrations(MIGRATION_22_23)
+                            .addMigrations(MIGRATION_23_24)
                             .addCallback(sRoomDatabaseCallback)
                             //.fallbackToDestructiveMigration()
                             .build();

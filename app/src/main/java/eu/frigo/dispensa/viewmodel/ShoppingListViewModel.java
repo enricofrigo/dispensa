@@ -17,6 +17,7 @@ public class ShoppingListViewModel extends AndroidViewModel {
     private final LiveData<List<ShoppingItem>> allItems;
     private final LiveData<Integer> uncheckedCount;
     private final LiveData<List<String>> allItemNames;
+    private final LiveData<String> currentDispensaName;
 
     public ShoppingListViewModel(@NonNull Application application) {
         super(application);
@@ -24,6 +25,7 @@ public class ShoppingListViewModel extends AndroidViewModel {
         allItems = repository.getAllShoppingItems();
         uncheckedCount = repository.getUncheckedShoppingCount();
         allItemNames = repository.getAllShoppingItemNames();
+        currentDispensaName = repository.getCurrentDispensaName();
     }
 
     public LiveData<List<ShoppingItem>> getAllItems() {
@@ -36,6 +38,20 @@ public class ShoppingListViewModel extends AndroidViewModel {
 
     public LiveData<List<String>> getAllItemNames() {
         return allItemNames;
+    }
+
+    public LiveData<String> getCurrentDispensaName() {
+        return currentDispensaName;
+    }
+
+    public LiveData<List<eu.frigo.dispensa.data.stocktarget.ProductStockTarget>> getAllStockTargets() {
+        return repository.getAllStockTargets();
+    }
+
+    public void updateOrDeleteStockTarget(
+            eu.frigo.dispensa.data.stocktarget.ProductStockTarget target,
+            int targetQuantity) {
+        repository.updateOrDeleteStockTarget(target, targetQuantity);
     }
 
     public void addItem(String productName) {

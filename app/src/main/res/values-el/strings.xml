@@ -426,4 +426,14 @@
     <string name="pref_report_issue_github_title">Αναφορά στο GitHub</string>
     <string name="pref_report_issue_github_summary">Ανοίξτε ή δείτε ζητήματα στο GitHub</string>
     <string name="error_no_app_for_link">Δεν υπάρχει διαθέσιμη εφαρμογή για το άνοιγμα αυτού του συνδέσμου.</string>
+    <string name="stock_target_label">Ελάχιστο απόθεμα</string>
+    <string name="stock_target_set_action">Ορισμός ελάχιστου αποθέματος</string>
+    <string name="stock_target_current_badge">Στόχος: %1$d</string>
+    <string name="stock_target_dialog_message">Αυτόματη προσθήκη των μονάδων που λείπουν στη λίστα αγορών κατά την κατανάλωση. Αφήστε κενό ή 0 για απενεργοποίηση.</string>
+    <string name="stock_target_dialog_hint">Ελάχιστες μονάδες</string>
+    <string name="stock_target_saved">Το ελάχιστο απόθεμα ορίστηκε σε %1$d</string>
+    <string name="stock_target_cleared">Το ελάχιστο απόθεμα αφαιρέθηκε</string>
+    <string name="stock_target_clear">Αφαίρεση</string>
+    <string name="stock_target_helper_short">Προαιρετικό: αυτόματη προσθήκη κατά την κατανάλωση</string>
+    <string name="stock_targets_empty">Δεν έχει οριστεί ελάχιστο απόθεμα για αυτή την αποθήκη.</string>
 </resources>

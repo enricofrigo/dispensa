@@ -24,6 +24,8 @@ import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.product.ProductDao;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItemDao;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTargetDao;
 import eu.frigo.dispensa.data.storage.StorageLocation;
 import eu.frigo.dispensa.data.storage.StorageLocationDao;
 import eu.frigo.dispensa.data.sync.SyncOutbox;
@@ -51,6 +53,7 @@ public class BackupManager {
         CategoryDefinitionDao categoryDao = db.categoryDefinitionDao();
         ProductCategoryLinkDao linkDao = db.productCategoryLinkDao();
         ShoppingItemDao shoppingItemDao = db.shoppingItemDao();
+        ProductStockTargetDao stockTargetDao = db.productStockTargetDao();
         DispensaDao dispensaDao = db.dispensaDao();
 
         int version = db.getOpenHelper().getReadableDatabase().getVersion();
@@ -66,9 +69,10 @@ public class BackupManager {
         List<CategoryDefinition> categories = categoryDao.getAllCategoryDefinitionsSync();
         List<ProductCategoryLink> links = linkDao.getAllProductCategoryLinksForDispensaSync(dispensaId);
         List<ShoppingItem> shoppingItems = shoppingItemDao.getAllItemsSync(dispensaId);
+        List<ProductStockTarget> stockTargets = stockTargetDao.getAllByDispensaSync(dispensaId);
 
         try (OutputStreamWriter writer = new OutputStreamWriter(outputStream)) {
-            gson.toJson(new BackupData(version, appVersion, dispensa, products, locations, categories, links, shoppingItems), writer);
+            gson.toJson(new BackupData(version, appVersion, dispensa, products, locations, categories, links, shoppingItems, stockTargets), writer);
         }
     }
 
@@ -135,6 +139,7 @@ public class BackupManager {
             db.productDao().deleteAllProducts(targetDispensaId);
             db.storageLocationDao().deleteAllLocations(targetDispensaId);
             db.shoppingItemDao().deleteAllItems(targetDispensaId);
+            db.productStockTargetDao().deleteAllByDispensaId(targetDispensaId);
             db.syncOutboxDao().deleteAllByDispensaId(targetDispensaId);
 
             // 1. Import categories (global) and build oldCategoryId -> newCategoryId map
@@ -217,6 +222,26 @@ public class BackupManager {
                     }
                     db.shoppingItemDao().insert(item);
                     enqueueSyncOutbox(targetDispensaId, "UPSERT_SHOPPING_ITEM", item, item.lastModified);
+                }
+            }
+
+            // 6. Import stock targets
+            if (backupData.stockTargets != null) {
+                for (ProductStockTarget target : backupData.stockTargets) {
+                    if (target == null || target.productKey == null || target.productKey.trim().isEmpty()) {
+                        continue;
+                    }
+                    target.id = 0;
+                    target.dispensaId = targetDispensaId;
+                    target.productKey = target.productKey.trim();
+                    if (target.displayName == null) {
+                        target.displayName = target.productKey;
+                    }
+                    if (target.syncUuid == null || target.syncUuid.trim().isEmpty()) {
+                        target.syncUuid = UUID.randomUUID().toString();
+                    }
+                    db.productStockTargetDao().insert(target);
+                    enqueueSyncOutbox(targetDispensaId, "UPSERT_STOCK_TARGET", target, target.lastModified);
                 }
             }
         });

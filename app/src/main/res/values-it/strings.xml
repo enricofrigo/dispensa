@@ -425,4 +425,14 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="pref_report_issue_github_title">Segnala su GitHub</string>
     <string name="pref_report_issue_github_summary">Apri o consulta le segnalazioni su GitHub</string>
     <string name="error_no_app_for_link">Nessuna app disponibile per aprire questo link.</string>
+    <string name="stock_target_label">Scorta minima</string>
+    <string name="stock_target_set_action">Imposta scorta minima</string>
+    <string name="stock_target_current_badge">Scorta: %1$d</string>
+    <string name="stock_target_dialog_message">Aggiungi automaticamente le unità mancanti alla lista della spesa quando consumi questo prodotto. Lascia vuoto o 0 per disattivare.</string>
+    <string name="stock_target_dialog_hint">Unità minime da tenere</string>
+    <string name="stock_target_saved">Scorta minima impostata a %1$d</string>
+    <string name="stock_target_cleared">Scorta minima rimossa</string>
+    <string name="stock_target_clear">Rimuovi</string>
+    <string name="stock_target_helper_short">Opzionale: aggiunge i mancanti al consumo (vuoto o 0 = disattivo)</string>
+    <string name="stock_targets_empty">Nessuna scorta minima impostata per questa dispensa.</string>
 </resources>

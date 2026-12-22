@@ -13,7 +13,8 @@ import java.util.UUID;
 
 @Entity(tableName = "shopping_items", indices = {
         @Index(value = "dispensa_id"),
-        @Index(value = { "dispensa_id", "sync_uuid" })
+        @Index(value = { "dispensa_id", "sync_uuid" }),
+        @Index(value = { "dispensa_id", "product_key" })
 })
 public class ShoppingItem {
 
@@ -44,6 +45,10 @@ public class ShoppingItem {
     @SerializedName("last_modified")
     @ColumnInfo(name = "last_modified", defaultValue = "0")
     public long lastModified = 0L;
+
+    @SerializedName("product_key")
+    @ColumnInfo(name = "product_key")
+    public String productKey;
 
     public ShoppingItem() {
         this.syncUuid = UUID.randomUUID().toString();

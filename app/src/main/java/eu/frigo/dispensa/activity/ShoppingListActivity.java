@@ -69,6 +69,15 @@ public class ShoppingListActivity extends AppCompatActivity
         recyclerView.setAdapter(adapter);
 
         shoppingListViewModel = new ViewModelProvider(this).get(ShoppingListViewModel.class);
+        shoppingListViewModel.getCurrentDispensaName().observe(this, dispensaName -> {
+            if (getSupportActionBar() != null) {
+                if (dispensaName != null && !dispensaName.trim().isEmpty()) {
+                    getSupportActionBar().setSubtitle(dispensaName.trim());
+                } else {
+                    getSupportActionBar().setSubtitle(null);
+                }
+            }
+        });
         shoppingListViewModel.getAllItems().observe(this, items -> {
             this.currentItems = items;
             if (items != null && !items.isEmpty()) {
@@ -163,6 +172,9 @@ public class ShoppingListActivity extends AppCompatActivity
             return true;
         } else if (item.getItemId() == R.id.action_share) {
             shareShoppingList();
+            return true;
+        } else if (item.getItemId() == R.id.action_stock_targets) {
+            startActivity(new Intent(this, StockTargetsActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);

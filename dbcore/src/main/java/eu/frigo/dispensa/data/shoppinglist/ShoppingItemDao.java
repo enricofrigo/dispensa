@@ -49,6 +49,12 @@ public interface ShoppingItemDao {
     @Query("SELECT * FROM shopping_items WHERE sync_uuid = :syncUuid AND dispensa_id = :dispensaId LIMIT 1")
     ShoppingItem getItemBySyncUuidSync(String syncUuid, int dispensaId);
 
+    @Query("SELECT * FROM shopping_items WHERE product_key = :productKey AND checked = 0 AND dispensa_id = :dispensaId LIMIT 1")
+    ShoppingItem getUncheckedItemByProductKeySync(String productKey, int dispensaId);
+
+    @Query("SELECT * FROM shopping_items WHERE checked = 0 AND dispensa_id = :dispensaId")
+    List<ShoppingItem> getUncheckedItemsSync(int dispensaId);
+
     @Query("SELECT * FROM shopping_items WHERE checked = 1 AND dispensa_id = :dispensaId")
     List<ShoppingItem> getCheckedItemsSync(int dispensaId);
 

@@ -135,6 +135,7 @@ public class AddProductActivity extends AppCompatActivity {
     private ProductWithCategoryDefinitions productBeingEdited;
     private TextInputEditText editTextShelfLifeAfterOpening;
     private TextInputEditText editTextNote;
+    private TextInputEditText editTextStockTarget;
     private Button buttonMarkAsOpened;
     private Button buttonMarkAsClosed;
     private TextView textViewOpenedDate;
@@ -286,6 +287,7 @@ public class AddProductActivity extends AppCompatActivity {
 
         editTextShelfLifeAfterOpening = findViewById(R.id.editTextShelfLifeAfterOpening);
         editTextNote = findViewById(R.id.editTextNote);
+        editTextStockTarget = findViewById(R.id.editTextStockTarget);
         buttonMarkAsOpened = findViewById(R.id.buttonMarkAsOpened);
         buttonMarkAsClosed = findViewById(R.id.buttonMarkAsClosed);
         textViewOpenedDate = findViewById(R.id.textViewOpenedDate);
@@ -825,6 +827,15 @@ public class AddProductActivity extends AppCompatActivity {
                     editTextShelfLifeAfterOpening.setText("");
                 }
                 editTextNote.setText(productBeingEdited.product.getNote() != null ? productBeingEdited.product.getNote() : "");
+                if (editTextStockTarget != null) {
+                    addProductViewModel.getStockTargetForProductAsync(productBeingEdited.product, target -> runOnUiThread(() -> {
+                        if (target != null && target.targetQuantity > 0) {
+                            editTextStockTarget.setText(String.valueOf(target.targetQuantity));
+                        } else {
+                            editTextStockTarget.setText("");
+                        }
+                    }));
+                }
                 currentRemainingPercentage = productBeingEdited.product.getRemainingPercentage();
                 if (chipGroupEditPercentages != null) {
                     if (currentRemainingPercentage <= 25) chipEditPercent25.setChecked(true);
@@ -1312,6 +1323,22 @@ public class AddProductActivity extends AppCompatActivity {
             addProductViewModel.update(product, tagsToSave);
         } else {
             addProductViewModel.insert(product, tagsToSave);
+        }
+
+        if (editTextStockTarget != null) {
+            String targetRaw = editTextStockTarget.getText() != null
+                    ? editTextStockTarget.getText().toString().trim() : "";
+            int targetQty = 0;
+            if (!targetRaw.isEmpty()) {
+                try {
+                    targetQty = Math.max(0, Integer.parseInt(targetRaw));
+                } catch (NumberFormatException ignored) {
+                    targetQty = 0;
+                }
+            }
+            if (isEditMode || targetQty > 0) {
+                addProductViewModel.setOrClearStockTarget(product, targetQty);
+            }
         }
 
         savedBatchesCount++;

@@ -7,6 +7,7 @@ import eu.frigo.dispensa.data.category.ProductCategoryLink;
 import eu.frigo.dispensa.data.dispensa.Dispensa;
 import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
 import eu.frigo.dispensa.data.storage.StorageLocation;
 
 public class BackupData {
@@ -18,6 +19,7 @@ public class BackupData {
     public List<CategoryDefinition> categories;
     public List<ProductCategoryLink> categoryLinks;
     public List<ShoppingItem> shoppingItems;
+    public List<ProductStockTarget> stockTargets;
 
     public BackupData() {
     }
@@ -25,6 +27,12 @@ public class BackupData {
     public BackupData(int dbVersion, int appVersion, Dispensa dispensa, List<Product> products, List<StorageLocation> locations,
                       List<CategoryDefinition> categories, List<ProductCategoryLink> categoryLinks,
                       List<ShoppingItem> shoppingItems) {
+        this(dbVersion, appVersion, dispensa, products, locations, categories, categoryLinks, shoppingItems, null);
+    }
+
+    public BackupData(int dbVersion, int appVersion, Dispensa dispensa, List<Product> products, List<StorageLocation> locations,
+                      List<CategoryDefinition> categories, List<ProductCategoryLink> categoryLinks,
+                      List<ShoppingItem> shoppingItems, List<ProductStockTarget> stockTargets) {
         this.dbVersion = dbVersion;
         this.appVersion = appVersion;
         this.dispensa = dispensa;
@@ -33,5 +41,6 @@ public class BackupData {
         this.categories = categories;
         this.categoryLinks = categoryLinks;
         this.shoppingItems = shoppingItems;
+        this.stockTargets = stockTargets;
     }
 }

@@ -969,6 +969,25 @@ public class MainActivity extends AppCompatActivity
                     showShoppingSuggestionSnackbar(openedLot);
                 }
             }
+
+            @Override
+            public void onEditStockTarget(Product product) {
+                productViewModel.getStockTargetForProductAsync(product, existing -> runOnUiThread(() -> {
+                    Integer currentTarget = (existing != null && existing.targetQuantity > 0)
+                            ? existing.targetQuantity : null;
+                    eu.frigo.dispensa.ui.StockTargetDialogHelper.show(
+                            MainActivity.this,
+                            product,
+                            currentTarget,
+                            newTarget -> {
+                                productViewModel.setOrClearStockTarget(product, newTarget);
+                                String msg = newTarget > 0
+                                        ? getString(R.string.stock_target_saved, newTarget)
+                                        : getString(R.string.stock_target_cleared);
+                                showSnackbarWithUndo(msg, null);
+                            });
+                }));
+            }
         });
     }
 
@@ -1064,9 +1083,11 @@ public class MainActivity extends AppCompatActivity
         if (currentQuantity > 1) {
             Product updatedProduct = product.copyWithNewQuantity(currentQuantity - 1);
             productViewModel.update(updatedProduct);
+            productViewModel.reconcileStockTargetOnConsume(product);
             showSnackbarWithUndo(getString(R.string.consume_success), () -> productViewModel.update(product));
         } else {
             productViewModel.delete(product);
+            productViewModel.reconcileStockTargetOnConsume(product);
             showSnackbarWithUndo(
                     String.format(getString(R.string.notify_used), product.getProductName()),
                     () -> productViewModel.insert(product));

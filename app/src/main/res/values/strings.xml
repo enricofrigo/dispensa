@@ -425,4 +425,14 @@
     <string name="pref_report_issue_github_title">Report on GitHub</string>
     <string name="pref_report_issue_github_summary">Open or browse issues on GitHub</string>
     <string name="error_no_app_for_link">No app available to open this link.</string>
+    <string name="stock_target_label">Target stock</string>
+    <string name="stock_target_set_action">Set target stock</string>
+    <string name="stock_target_current_badge">Target: %1$d</string>
+    <string name="stock_target_dialog_message">Automatically add missing units to the shopping list when you consume this product. Leave empty or 0 to disable.</string>
+    <string name="stock_target_dialog_hint">Minimum units to keep</string>
+    <string name="stock_target_saved">Target stock set to %1$d</string>
+    <string name="stock_target_cleared">Target stock removed</string>
+    <string name="stock_target_clear">Remove</string>
+    <string name="stock_target_helper_short">Optional: auto-add missing units on consume (empty or 0 = off)</string>
+    <string name="stock_targets_empty">No target stock rules set for this pantry yet.</string>
 </resources>

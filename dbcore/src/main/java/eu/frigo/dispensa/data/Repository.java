@@ -24,6 +24,9 @@ import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.product.ProductDao;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItemDao;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
+import eu.frigo.dispensa.data.stocktarget.ProductStockTargetDao;
+import eu.frigo.dispensa.data.stocktarget.StockTargetReconciler;
 import eu.frigo.dispensa.data.storage.PredefinedData;
 import eu.frigo.dispensa.data.storage.StorageLocation;
 import eu.frigo.dispensa.data.storage.StorageLocationDao;
@@ -48,6 +51,7 @@ public class Repository {
     private final ProductCategoryLinkDao productCategoryLinkDao;
     private final StorageLocationDao storageLocationDao;
     private final ShoppingItemDao shoppingItemDao;
+    private final ProductStockTargetDao stockTargetDao;
     private final SyncOutboxDao syncOutboxDao;
     private final DispensaDao dispensaDao;
     private final JoinedPantryConfigDao joinedPantryConfigDao;
@@ -73,6 +77,7 @@ public class Repository {
         productCategoryLinkDao = db.productCategoryLinkDao();
         storageLocationDao = db.storageLocationDao();
         shoppingItemDao = db.shoppingItemDao();
+        stockTargetDao = db.productStockTargetDao();
         syncOutboxDao = db.syncOutboxDao();
         dispensaDao = db.dispensaDao();
         joinedPantryConfigDao = db.joinedPantryConfigDao();
@@ -178,6 +183,7 @@ public class Repository {
                 productDao.deleteAllProducts(dispensa.id);
                 storageLocationDao.deleteAllLocations(dispensa.id);
                 shoppingItemDao.deleteAllItems(dispensa.id);
+                stockTargetDao.deleteAllByDispensaId(dispensa.id);
                 syncOutboxDao.deleteAllByDispensaId(dispensa.id);
                 joinedPantryConfigDao.deleteByDispensaId(dispensa.id);
                 dispensaDao.delete(dispensa);
@@ -238,6 +244,7 @@ public class Repository {
                 productDao.deleteOrphans();
                 storageLocationDao.deleteOrphans();
                 shoppingItemDao.deleteOrphans();
+                stockTargetDao.deleteOrphans();
                 syncOutboxDao.deleteOrphans();
                 joinedPantryConfigDao.deleteOrphans();
                 Log.d("Repository", "Pulizia dati orfani completata.");
@@ -776,6 +783,129 @@ public class Repository {
                 shoppingItemDao.deleteChecked(currentId);
             });
         });
+    }
+
+    // ---- Stock Targets (issue #95) ----
+
+    public LiveData<List<ProductStockTarget>> getAllStockTargets() {
+        return Transformations.switchMap(currentDispensaId, stockTargetDao::getAllByDispensa);
+    }
+
+    public ProductStockTarget getStockTargetForProductSync(Product product) {
+        if (product == null) return null;
+        int dispensaId = product.dispensaId > 0 ? product.dispensaId : resolveEffectiveDispensaId();
+        String productKey = ProductStockTarget.resolveProductKey(product);
+        if (productKey == null) return null;
+        return stockTargetDao.getByProductKeySync(dispensaId, productKey);
+    }
+
+    public void setOrClearStockTarget(Product product, int targetQuantity) {
+        if (product == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                int dispensaId = product.dispensaId > 0 ? product.dispensaId : resolveEffectiveDispensaId();
+                String productKey = ProductStockTarget.resolveProductKey(product);
+                if (productKey == null) return;
+                ProductStockTarget existing = stockTargetDao.getByProductKeySync(dispensaId, productKey);
+                long now = System.currentTimeMillis();
+                if (targetQuantity <= 0) {
+                    if (existing != null) {
+                        existing.lastModified = now;
+                        stockTargetDao.delete(existing);
+                        recordSyncEventForDispensa(dispensaId, "DELETE_STOCK_TARGET", existing);
+                    }
+                    return;
+                }
+                String barcode = (product.getBarcode() != null && !product.getBarcode().trim().isEmpty())
+                        ? product.getBarcode().trim()
+                        : null;
+                String displayName = ProductStockTarget.resolveDisplayName(product);
+                if (existing != null) {
+                    existing.targetQuantity = targetQuantity;
+                    if (!displayName.isEmpty()) {
+                        existing.displayName = displayName;
+                    }
+                    if (existing.barcode == null && barcode != null) {
+                        existing.barcode = barcode;
+                    }
+                    if (existing.syncUuid == null || existing.syncUuid.trim().isEmpty()) {
+                        existing.syncUuid = UUID.randomUUID().toString();
+                    }
+                    existing.lastModified = now;
+                    stockTargetDao.update(existing);
+                    recordSyncEventForDispensa(dispensaId, "UPSERT_STOCK_TARGET", existing);
+                } else {
+                    ProductStockTarget created = new ProductStockTarget(
+                            dispensaId,
+                            productKey,
+                            barcode,
+                            displayName.isEmpty() ? productKey : displayName,
+                            targetQuantity
+                    );
+                    created.lastModified = now;
+                    long id = stockTargetDao.insert(created);
+                    created.id = (int) id;
+                    recordSyncEventForDispensa(dispensaId, "UPSERT_STOCK_TARGET", created);
+                }
+            });
+        });
+    }
+
+    public void updateOrDeleteStockTarget(ProductStockTarget target, int targetQuantity) {
+        if (target == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                int dispensaId = target.dispensaId > 0 ? target.dispensaId : resolveEffectiveDispensaId();
+                ProductStockTarget existing = stockTargetDao.getByProductKeySync(dispensaId, target.productKey);
+                if (existing == null) return;
+                long now = System.currentTimeMillis();
+                if (targetQuantity <= 0) {
+                    existing.lastModified = now;
+                    stockTargetDao.delete(existing);
+                    recordSyncEventForDispensa(dispensaId, "DELETE_STOCK_TARGET", existing);
+                } else {
+                    existing.targetQuantity = targetQuantity;
+                    existing.lastModified = now;
+                    stockTargetDao.update(existing);
+                    recordSyncEventForDispensa(dispensaId, "UPSERT_STOCK_TARGET", existing);
+                }
+            });
+        });
+    }
+
+    public void reconcileStockTargetOnConsume(Product product) {
+        if (product == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                int dispensaId = product.dispensaId > 0 ? product.dispensaId : resolveEffectiveDispensaId();
+                String productKey = ProductStockTarget.resolveProductKey(product);
+                StockTargetReconciler.reconcileOnConsume(
+                        db,
+                        dispensaId,
+                        productKey,
+                        System.currentTimeMillis(),
+                        item -> recordSyncEventForDispensa(dispensaId, "UPSERT_SHOPPING_ITEM", item)
+                );
+            });
+        });
+    }
+
+    private void recordSyncEventForDispensa(int dispensaId, String action, Object payload) {
+        SyncOutbox entry = new SyncOutbox();
+        entry.syncId = UUID.randomUUID().toString();
+        entry.dispensaId = dispensaId > 0 ? dispensaId : resolveEffectiveDispensaId();
+        entry.dataType = action;
+        Object payloadToSerialize = payload;
+        if (payload instanceof Product) {
+            Product p = (Product) payload;
+            if (p.hasCustomLocalImage()) {
+                payloadToSerialize = p.createExportCopy();
+            }
+        }
+        entry.payload = gson.toJson(payloadToSerialize);
+        entry.timestamp = System.currentTimeMillis();
+        syncOutboxDao.insert(entry);
+        SyncBus.getInstance().post(new SyncBus.LocalChangeDetected());
     }
 
     // ---- Deep Link & Voice Assistant Helpers ----

@@ -10,6 +10,8 @@ public class PantryEvent {
     public static final String ACTION_DELETE_LOCATION = "DELETE_LOCATION";
     public static final String ACTION_UPSERT_SHOPPING_ITEM = "UPSERT_SHOPPING_ITEM";
     public static final String ACTION_DELETE_SHOPPING_ITEM = "DELETE_SHOPPING_ITEM";
+    public static final String ACTION_UPSERT_STOCK_TARGET = "UPSERT_STOCK_TARGET";
+    public static final String ACTION_DELETE_STOCK_TARGET = "DELETE_STOCK_TARGET";
 
     @SerializedName("event_id")
     public String eventId;

@@ -34,4 +34,19 @@ public class AddProductViewModel extends AndroidViewModel {
     public LiveData<List<StorageLocation>> getAllSelectableLocations() {
         return allSelectableLocations;
     }
+
+    public void getStockTargetForProductAsync(
+            Product product,
+            java.util.function.Consumer<eu.frigo.dispensa.data.stocktarget.ProductStockTarget> callback) {
+        eu.frigo.dispensa.data.AppDatabase.databaseWriteExecutor.execute(() -> {
+            eu.frigo.dispensa.data.stocktarget.ProductStockTarget target = repository.getStockTargetForProductSync(product);
+            if (callback != null) {
+                callback.accept(target);
+            }
+        });
+    }
+
+    public void setOrClearStockTarget(Product product, int targetQuantity) {
+        repository.setOrClearStockTarget(product, targetQuantity);
+    }
 }

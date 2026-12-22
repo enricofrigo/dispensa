@@ -421,4 +421,14 @@
     <string name="pref_report_issue_github_title">Auf GitHub melden</string>
     <string name="pref_report_issue_github_summary">Issues auf GitHub öffnen oder durchsuchen</string>
     <string name="error_no_app_for_link">Keine App zum Öffnen dieses Links verfügbar.</string>
+    <string name="stock_target_label">Mindestbestand</string>
+    <string name="stock_target_set_action">Mindestbestand festlegen</string>
+    <string name="stock_target_current_badge">Ziel: %1$d</string>
+    <string name="stock_target_dialog_message">Fehlende Einheiten beim Verbrauch automatisch zur Einkaufsliste hinzufügen. Leer oder 0 zum Deaktivieren.</string>
+    <string name="stock_target_dialog_hint">Mindestanzahl</string>
+    <string name="stock_target_saved">Mindestbestand auf %1$d gesetzt</string>
+    <string name="stock_target_cleared">Mindestbestand entfernt</string>
+    <string name="stock_target_clear">Entfernen</string>
+    <string name="stock_target_helper_short">Optional: Fehlende Einheiten beim Verbrauch automatisch hinzufügen</string>
+    <string name="stock_targets_empty">Noch kein Mindestbestand für diese Vorratskammer festgelegt.</string>
 </resources>

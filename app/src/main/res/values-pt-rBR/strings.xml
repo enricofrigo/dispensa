@@ -429,4 +429,14 @@
     <string name="pref_report_issue_github_title">Relatar no GitHub</string>
     <string name="pref_report_issue_github_summary">Abrir ou consultar issues no GitHub</string>
     <string name="error_no_app_for_link">Nenhum aplicativo disponível para abrir este link.</string>
+    <string name="stock_target_label">Estoque mínimo</string>
+    <string name="stock_target_set_action">Definir estoque mínimo</string>
+    <string name="stock_target_current_badge">Meta: %1$d</string>
+    <string name="stock_target_dialog_message">Adiciona automaticamente as unidades faltantes à lista de compras ao consumir este produto. Deixe vazio ou 0 para desativar.</string>
+    <string name="stock_target_dialog_hint">Unidades mínimas</string>
+    <string name="stock_target_saved">Estoque mínimo definido como %1$d</string>
+    <string name="stock_target_cleared">Estoque mínimo removido</string>
+    <string name="stock_target_clear">Remover</string>
+    <string name="stock_target_helper_short">Opcional: adiciona faltantes ao consumir (vazio ou 0 = desativado)</string>
+    <string name="stock_targets_empty">Nenhum estoque mínimo definido para esta despensa.</string>
 </resources>
