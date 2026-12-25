@@ -1,0 +1,4 @@
+• Nuovo target di scorta per prodotto, con gestione dedicata dalla lista della spesa e sincronizzazione
+• Aggiunto il filtro "Aperti" nella lista prodotti e corretto il calcolo della scadenza dopo l'apertura (anche nelle notifiche)
+• Spostata la gestione delle posizioni nel menu principale per un'interfaccia più pulita
+• Completate le traduzioni in russo e ceco

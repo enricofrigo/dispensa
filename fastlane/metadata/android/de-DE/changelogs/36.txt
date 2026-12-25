@@ -1,0 +1,4 @@
+• Neues Zielbestand-Feature pro Produkt mit eigener Ansicht in der Einkaufsliste und Synchronisierung
+• Neuer Filter „Geöffnet“ in der Produktliste und korrigierte Ablaufberechnung nach dem Öffnen (inkl. Benachrichtigungen)
+• Verwaltung der Lagerorte ins Hauptmenü verschoben
+• Russische und tschechische Übersetzungen vervollständigt

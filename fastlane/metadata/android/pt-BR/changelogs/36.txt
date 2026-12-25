@@ -1,0 +1,4 @@
+• Nova meta de estoque por produto, com tela dedicada na lista de compras e sincronização
+• Adicionado o filtro "Abertos" na lista de produtos e corrigido o cálculo de validade após abertura (incluindo notificações)
+• Gerenciamento de locais movido para o menu principal para um visual mais limpo
+• Traduções em russo e tcheco concluídas

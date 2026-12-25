@@ -1,0 +1,4 @@
+• Nový cílový stav zásob pro každý produkt se správou z nákupního seznamu a synchronizací
+• Nový filtr „Otevřené“ a opravený výpočet expirace po otevření (včetně oznámení)
+• Správa úložných míst přesunuta do hlavního menu
+• Doplněny překlady do ruštiny a češtiny

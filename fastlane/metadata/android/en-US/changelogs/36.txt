@@ -1,0 +1,4 @@
+• New per-product stock target, with a dedicated screen from the shopping list and sync support
+• Added an "Opened" filter in the product list and fixed post-opening expiry calculation (including notifications)
+• Moved storage location management to the main menu for a cleaner layout
+• Completed Russian and Czech translations
