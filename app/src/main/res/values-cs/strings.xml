@@ -42,6 +42,7 @@
     <string name="filter_all_count">Vše (%d)</string>
     <string name="filter_expiring_soon_count">Brzy projde (%d)</string>
     <string name="filter_expired_count">Prošlé (%d)</string>
+    <string name="filter_opened_count">Otevřené (%d)</string>
     <string name="action_consume">Spotřebovat 1 ks</string>
     <string name="no_products_matching_filter">Vybranému filtru neodpovídají žádné položky</string>
     <string name="quantity_label">Množství: %d</string>

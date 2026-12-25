@@ -62,7 +62,8 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     public enum ExpiryFilter {
         ALL,
         EXPIRING_SOON,
-        EXPIRED
+        EXPIRED,
+        OPENED
     }
 
     private String locationInternalKeyFilter;
@@ -70,6 +71,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     private Chip chipFilterAll;
     private Chip chipFilterExpiringSoon;
     private Chip chipFilterExpired;
+    private Chip chipFilterOpened;
     private TextView textViewEmptyFilter;
     private ExpiryFilter currentExpiryFilter = ExpiryFilter.ALL;
 
@@ -113,6 +115,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         chipFilterAll = view.findViewById(R.id.chipFilterAll);
         chipFilterExpiringSoon = view.findViewById(R.id.chipFilterExpiringSoon);
         chipFilterExpired = view.findViewById(R.id.chipFilterExpired);
+        chipFilterOpened = view.findViewById(R.id.chipFilterOpened);
         textViewEmptyFilter = view.findViewById(R.id.textViewEmptyFilter);
 
         if (chipGroupFilters != null) {
@@ -121,6 +124,8 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
                     currentExpiryFilter = ExpiryFilter.EXPIRING_SOON;
                 } else if (checkedIds.contains(R.id.chipFilterExpired)) {
                     currentExpiryFilter = ExpiryFilter.EXPIRED;
+                } else if (checkedIds.contains(R.id.chipFilterOpened)) {
+                    currentExpiryFilter = ExpiryFilter.OPENED;
                 } else {
                     currentExpiryFilter = ExpiryFilter.ALL;
                 }
@@ -289,9 +294,13 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         int totalCount = queryMatchingList.size();
         int expiredCount = 0;
         int expiringSoonCount = 0;
+        int openedCount = 0;
 
         for (ProductWithCategoryDefinitions item : queryMatchingList) {
-            if (item.product != null && item.product.getExpiryDate() != null) {
+            if (item.product != null) {
+                if (item.product.isOpened() || item.product.getRemainingPercentage() < 100) {
+                    openedCount++;
+                }
                 Long actualExpiry = item.product.getActualExpiryTimestamp();
                 if (actualExpiry != null && actualExpiry > 0) {
                     if (actualExpiry < todayTimestamp) {
@@ -312,12 +321,19 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         if (chipFilterExpired != null) {
             chipFilterExpired.setText(getString(R.string.filter_expired_count, expiredCount));
         }
+        if (chipFilterOpened != null) {
+            chipFilterOpened.setText(getString(R.string.filter_opened_count, openedCount));
+        }
 
         List<ProductWithCategoryDefinitions> finalFilteredList = new ArrayList<>();
         for (ProductWithCategoryDefinitions item : queryMatchingList) {
             if (currentExpiryFilter == ExpiryFilter.ALL) {
                 finalFilteredList.add(item);
-            } else if (item.product != null && item.product.getExpiryDate() != null) {
+            } else if (currentExpiryFilter == ExpiryFilter.OPENED) {
+                if (item.product != null && (item.product.isOpened() || item.product.getRemainingPercentage() < 100)) {
+                    finalFilteredList.add(item);
+                }
+            } else if (item.product != null) {
                 Long actualExpiry = item.product.getActualExpiryTimestamp();
                 if (actualExpiry != null && actualExpiry > 0) {
                     if (currentExpiryFilter == ExpiryFilter.EXPIRED && actualExpiry < todayTimestamp) {

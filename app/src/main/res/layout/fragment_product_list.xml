@@ -49,6 +49,14 @@
                 app:chipIcon="@drawable/ic_schedule_24"
                 android:text="Scaduti (0)" />
 
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilterOpened"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipIcon="@drawable/ic_unarchive_opened_box_outlined"
+                android:text="Aperti (0)" />
+
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 

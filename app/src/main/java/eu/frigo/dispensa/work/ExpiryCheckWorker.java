@@ -77,12 +77,13 @@ public class ExpiryCheckWorker extends Worker {
         int expiringCount = 0;
 
         for (Product product : allProducts) {
-            if (product.getExpiryDate() == null) {
+            Long actualExpiry = product.getActualExpiryTimestamp();
+            if (actualExpiry == null || actualExpiry <= 0) {
                 continue;
             }
-            Date productExpiryDate = new Date(product.getExpiryDate());
+            Date productExpiryDate = new Date(actualExpiry);
             if (!productExpiryDate.after(expiryWarningCalendar.getTime())) {
-                String expiredKey = product.getId() + ":" + product.getExpiryDate();
+                String expiredKey = product.getId() + ":" + actualExpiry;
                 boolean isAlreadyPastToday = productExpiryDate.before(startOfToday.getTime());
                 if (isAlreadyPastToday) {
                     updatedNotifiedExpired.add(expiredKey);
@@ -94,7 +95,7 @@ public class ExpiryCheckWorker extends Worker {
                 expiringCount++;
                 String productName = (product.getProductName() != null && !product.getProductName().isEmpty())
                         ? product.getProductName() : product.getBarcode();
-                String localizedExpiry = context.getString(R.string.exp_date, product.getExpiryDateString());
+                String localizedExpiry = context.getString(R.string.exp_date, product.getActualExpiryDateString());
                 expiringProductsMessage.append("- ").append(productName)
                         .append(" (").append(localizedExpiry).append(")\n");
             }

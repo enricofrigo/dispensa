@@ -191,7 +191,8 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
                 });
             }
             
-            if (product.product.getExpiryDate() != null) {
+            Long actualExpiry = product.product.getActualExpiryTimestamp();
+            if (actualExpiry != null && actualExpiry > 0) {
                 textViewExpiryDate.setText(String.format(textViewExpiryDate.getContext().getString(R.string.exp_date), product.product.getActualExpiryDateString()));
                 textViewExpiryDate.setVisibility(View.VISIBLE);
 
@@ -213,7 +214,7 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
                 long warningTimestamp = warningCalendar.getTimeInMillis();
 
                 // Stato 1: Scaduto
-                if (product.product.getActualExpiryTimestamp() < todayTimestamp) {
+                if (actualExpiry < todayTimestamp) {
                     textViewExpiryDate.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.product_expired_text));
                     if (cardProductItem != null) {
                         cardProductItem.setStrokeColor(ContextCompat.getColor(itemView.getContext(), R.color.product_expired_stroke));
@@ -221,7 +222,7 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
                     }
                 }
                 // Stato 2: In scadenza a breve
-                else if (product.product.getActualExpiryTimestamp() <= warningTimestamp) {
+                else if (actualExpiry <= warningTimestamp) {
                     textViewExpiryDate.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.product_expiring_soon_text));
                     if (cardProductItem != null) {
                         cardProductItem.setStrokeColor(ContextCompat.getColor(itemView.getContext(), R.color.product_expiring_soon_stroke));

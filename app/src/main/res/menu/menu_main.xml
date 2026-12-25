@@ -19,6 +19,11 @@
         android:title="@string/manage_dispense_title"
         app:showAsAction="never"/>
     <item
+        android:id="@+id/action_manage_locations"
+        android:orderInCategory="91"
+        android:title="@string/title_manage_locations"
+        app:showAsAction="never"/>
+    <item
         android:id="@+id/action_sync_now"
         android:orderInCategory="100"
         android:title="@string/pref_sync_now_title"

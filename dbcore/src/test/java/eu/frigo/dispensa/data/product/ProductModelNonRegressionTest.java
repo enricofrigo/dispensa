@@ -35,6 +35,44 @@ public class ProductModelNonRegressionTest {
     }
 
     @Test
+    public void testActualExpiryTimestampUsesEarlierOfOriginalAndOpenedExpiry() {
+        Calendar base = Calendar.getInstance();
+        base.set(2026, Calendar.JUNE, 1, 10, 0, 0);
+        base.set(Calendar.MILLISECOND, 0);
+        long openedTs = base.getTimeInMillis();
+
+        Calendar farFuture = (Calendar) base.clone();
+        farFuture.add(Calendar.DAY_OF_YEAR, 180);
+        long farExpiryTs = farFuture.getTimeInMillis();
+
+        Calendar expectedAfterOpening = (Calendar) base.clone();
+        expectedAfterOpening.add(Calendar.DAY_OF_YEAR, 3);
+        long expectedAfterOpeningTs = expectedAfterOpening.getTimeInMillis();
+
+        // UHT milk: expires in 180 days, opened today with 3 days shelf life -> must expire in 3 days
+        Product uhtMilk = new Product("800600", 1, farExpiryTs, "Latte UHT", null, "fridge", openedTs, 3);
+        Assert.assertTrue(uhtMilk.isOpened());
+        Assert.assertEquals(expectedAfterOpeningTs, uhtMilk.getActualExpiryTimestamp().longValue());
+
+        // Short original expiry: expires in 2 days, opened today with 10 days shelf life -> must expire in 2 days
+        Calendar soon = (Calendar) base.clone();
+        soon.add(Calendar.DAY_OF_YEAR, 2);
+        long soonExpiryTs = soon.getTimeInMillis();
+        Product shortExpiry = new Product("800601", 1, soonExpiryTs, "Yogurt", null, "fridge", openedTs, 10);
+        Assert.assertEquals(soonExpiryTs, shortExpiry.getActualExpiryTimestamp().longValue());
+
+        // No original expiry date, opened with 5 days shelf life -> uses expiry after opening
+        Calendar fiveDays = (Calendar) base.clone();
+        fiveDays.add(Calendar.DAY_OF_YEAR, 5);
+        Product openedNoExpiry = new Product("800602", 1, null, "Salsa", null, "fridge", openedTs, 5);
+        Assert.assertEquals(fiveDays.getTimeInMillis(), openedNoExpiry.getActualExpiryTimestamp().longValue());
+
+        // Opened without valid shelf life after opening -> falls back to original expiry
+        Product openedNoShelfLife = new Product("800603", 1, farExpiryTs, "Marmellata", null, "fridge", openedTs, -1);
+        Assert.assertEquals(farExpiryTs, openedNoShelfLife.getActualExpiryTimestamp().longValue());
+    }
+
+    @Test
     public void testRemainingPercentageClampingAndCopyWithNewQuantity() {
         Product p = new Product("800333", 5, 1750000000000L, "Biscotti", "https://img.example.com/a.jpg", "pantry", 1740000000000L, 14, "Nota test");
         p.id = 42;

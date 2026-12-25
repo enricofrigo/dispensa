@@ -167,4 +167,51 @@ public class ExpiryWorkerAndDateNonRegressionTest {
         Assert.assertTrue("Expired product key must be recorded after first notification",
                 notifiedKeys.contains(prodId + ":" + pastExpiry));
     }
+
+    @Test
+    public void testOpenedProductUsesActualExpiryTimestampInWorker() throws Exception {
+        Dispensa disp = new Dispensa("Dispensa", true);
+        int dispId = (int) db.dispensaDao().insert(disp);
+
+        java.util.Calendar openedCal = java.util.Calendar.getInstance();
+        openedCal.add(java.util.Calendar.DAY_OF_YEAR, -10);
+        long openedTs = openedCal.getTimeInMillis();
+
+        java.util.Calendar farFuture = java.util.Calendar.getInstance();
+        farFuture.add(java.util.Calendar.DAY_OF_YEAR, 180);
+        long farExpiryTs = farFuture.getTimeInMillis();
+
+        // Opened 10 days ago with 3 days shelf life -> effectively expired 7 days ago, despite +180d original expiry
+        Product openedMilk = new Product("801000", 1, farExpiryTs, "Latte UHT Aperto", null, "fridge", openedTs, 3);
+        openedMilk.dispensaId = dispId;
+        int milkId = (int) db.productDao().insert(openedMilk);
+
+        // Opened 10 days ago with 4 days shelf life and no original expiry date -> effectively expired 6 days ago
+        Product openedNoExpiry = new Product("801001", 1, null, "Salsa Aperta", null, "fridge", openedTs, 4);
+        openedNoExpiry.dispensaId = dispId;
+        int sauceId = (int) db.productDao().insert(openedNoExpiry);
+
+        java.lang.reflect.Constructor<?> ctor = WorkerParameters.class.getConstructors()[0];
+        Class<?>[] paramTypes = ctor.getParameterTypes();
+        Object[] args = new Object[paramTypes.length];
+        for (int i = 0; i < paramTypes.length; i++) {
+            Class<?> pt = paramTypes[i];
+            if (pt == int.class) args[i] = 0;
+            else if (pt == java.util.UUID.class) args[i] = java.util.UUID.randomUUID();
+            else if (pt == androidx.work.Data.class) args[i] = androidx.work.Data.EMPTY;
+            else if (pt == java.util.Collection.class) args[i] = java.util.Collections.emptyList();
+            else args[i] = null;
+        }
+        WorkerParameters mockParams = (WorkerParameters) ctor.newInstance(args);
+        ExpiryCheckWorker worker = new ExpiryCheckWorker(context, mockParams);
+
+        Assert.assertEquals(ListenableWorker.Result.success(), worker.doWork());
+
+        android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        java.util.Set<String> notifiedKeys = prefs.getStringSet(ExpiryCheckWorker.PREF_NOTIFIED_EXPIRED_KEYS, java.util.Collections.emptySet());
+        Assert.assertTrue("Opened product with far future original expiry must be tracked by its actual post-opening expiry",
+                notifiedKeys.contains(milkId + ":" + openedMilk.getActualExpiryTimestamp()));
+        Assert.assertTrue("Opened product with null original expiry must be tracked by its actual post-opening expiry",
+                notifiedKeys.contains(sauceId + ":" + openedNoExpiry.getActualExpiryTimestamp()));
+    }
 }

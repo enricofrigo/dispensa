@@ -41,6 +41,7 @@
     <string name="filter_all_count">Alle (%d)</string>
     <string name="filter_expiring_soon_count">Bald ablaufend (%d)</string>
     <string name="filter_expired_count">Abgelaufen (%d)</string>
+    <string name="filter_opened_count">Geöffnet (%d)</string>
     <string name="action_consume">1 Einheit verbrauchen</string>
     <string name="no_products_matching_filter">Keine Produkte entsprechen dem ausgewählten Filter</string>
     <string name="quantity_label">Anzahl: %d</string>

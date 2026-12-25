@@ -41,6 +41,7 @@
     <string name="filter_all_count">Tutti (%d)</string>
     <string name="filter_expiring_soon_count">In scadenza (%d)</string>
     <string name="filter_expired_count">Scaduti (%d)</string>
+    <string name="filter_opened_count">Aperti (%d)</string>
     <string name="action_consume">Consuma una unità</string>
     <string name="no_products_matching_filter">Nessun prodotto corrisponde al filtro</string>
     <string name="quantity_label">Quantità: %d</string>

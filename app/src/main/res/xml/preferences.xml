@@ -30,12 +30,6 @@
             android:persistent="true"/>
 
         <Preference
-            app:key="@string/pref_key_location"
-            app:title="@string/title_manage_locations"
-            app:summary="@string/hint_manage_locations"
-            app:icon="@drawable/location_home_24px"/>
-
-        <Preference
             app:key="pref_replay_onboarding"
             app:title="@string/pref_replay_onboarding_title"
             app:summary="@string/pref_replay_onboarding_summary"

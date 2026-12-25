@@ -350,14 +350,6 @@ public class MainActivity extends AppCompatActivity
 
         viewPager = findViewById(R.id.viewPager);
         TabLayout tabLayout = findViewById(R.id.tabLayout);
-        ImageButton btnManageLocations = findViewById(R.id.button_manage_locations);
-        if (btnManageLocations != null) {
-            btnManageLocations.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
-                intent.putExtra("OPEN_MANAGE_LOCATIONS", true);
-                startActivity(intent);
-            });
-        }
 
         // Shopping list button
         ImageButton btnShoppingList = findViewById(R.id.button_shopping_list);
@@ -652,8 +644,16 @@ public class MainActivity extends AppCompatActivity
         if (onboardingTourHelper == null || waitingForNotificationPermission) {
             return;
         }
-        ImageButton btnManageLocations = findViewById(R.id.button_manage_locations);
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        View settingsAnchor = findOverflowMenuButton(toolbar);
+        if (settingsAnchor == null) {
+            settingsAnchor = toolbar;
+        }
         View layoutDispensaTitle = findViewById(R.id.layout_dispensa_title);
+
+        String settingsLocationsHint = getString(R.string.title_manage_locations)
+                + ": "
+                + getString(R.string.hint_manage_locations);
 
         List<OnboardingTourHelper.TourStep> steps = new ArrayList<>(4);
         steps.add(new OnboardingTourHelper.TourStep(
@@ -667,10 +667,10 @@ public class MainActivity extends AppCompatActivity
                 ArrowOrientation.BOTTOM,
                 true));
         steps.add(new OnboardingTourHelper.TourStep(
-                btnManageLocations,
-                getString(R.string.hint_manage_locations),
+                settingsAnchor,
+                settingsLocationsHint,
                 ArrowOrientation.TOP,
-                true));
+                settingsAnchor != toolbar));
         steps.add(new OnboardingTourHelper.TourStep(
                 layoutDispensaTitle,
                 getString(R.string.hint_manage_pantries),
@@ -678,6 +678,29 @@ public class MainActivity extends AppCompatActivity
                 false));
 
         onboardingTourHelper.startIfNeeded(steps);
+    }
+
+    @androidx.annotation.Nullable
+    private View findOverflowMenuButton(@androidx.annotation.Nullable Toolbar toolbar) {
+        if (toolbar == null) {
+            return null;
+        }
+        String overflowDesc = getString(androidx.appcompat.R.string.abc_action_menu_overflow_description);
+        for (int i = 0; i < toolbar.getChildCount(); i++) {
+            View child = toolbar.getChildAt(i);
+            if (child instanceof androidx.appcompat.widget.ActionMenuView) {
+                androidx.appcompat.widget.ActionMenuView menuView = (androidx.appcompat.widget.ActionMenuView) child;
+                for (int j = 0; j < menuView.getChildCount(); j++) {
+                    View menuChild = menuView.getChildAt(j);
+                    CharSequence desc = menuChild.getContentDescription();
+                    if ((desc != null && overflowDesc.contentEquals(desc))
+                            || menuChild.getClass().getSimpleName().contains("OverflowMenuButton")) {
+                        return menuChild;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private void observeLocationsForTabs() {
@@ -1166,6 +1189,11 @@ public class MainActivity extends AppCompatActivity
         int id = item.getItemId();
         if (id == R.id.action_manage_dispense) {
             Intent intent = new Intent(MainActivity.this, DispensaManagerActivity.class);
+            startActivity(intent);
+            return true;
+        } else if (id == R.id.action_manage_locations) {
+            Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
+            intent.putExtra("OPEN_MANAGE_LOCATIONS", true);
             startActivity(intent);
             return true;
         } else if (id == R.id.action_toggle_layout) {

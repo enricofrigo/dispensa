@@ -65,19 +65,10 @@
             android:clipToPadding="true"> <!-- Impedisce ai tab di "uscire" dai bordi -->
 
             <ImageButton
-                android:id="@+id/button_manage_locations"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:src="@drawable/edit_24px"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/title_manage_locations"
-                android:layout_marginStart="8dp"
-                app:tint="?attr/colorControlNormal" />
-
-            <ImageButton
                 android:id="@+id/button_shopping_list"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:layout_marginStart="8dp"
                 android:src="@drawable/shopping_cart_24px"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/shopping_list_title"

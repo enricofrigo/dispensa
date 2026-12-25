@@ -560,17 +560,6 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         if (context == null) {return;}
         System.exit(0);
     }
-    @Override
-    public boolean onPreferenceTreeClick(Preference preference) {
-        if (preference.getKey() != null && preference.getKey().equals(getString(R.string.pref_key_location))) {
-            getParentFragmentManager().beginTransaction()
-                .replace(R.id.settings_container, new ManageLocationsFragment())
-                .addToBackStack(null)
-                .commit();
-            return true;
-        }
-        return super.onPreferenceTreeClick(preference);
-    }
 
     private void openExternalUrl(String url) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

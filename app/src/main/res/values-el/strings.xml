@@ -41,6 +41,7 @@
     <string name="filter_all_count">Όλα (%d)</string>
     <string name="filter_expiring_soon_count">Λήγουν σύντομα (%d)</string>
     <string name="filter_expired_count">Ληγμένα (%d)</string>
+    <string name="filter_opened_count">Ανοιχτά (%d)</string>
     <string name="action_consume">Κατανάλωση 1 τεμαχίου</string>
     <string name="no_products_matching_filter">Δεν υπάρχουν προϊόντα που να αντιστοιχούν στο επιλεγμένο φίλτρο</string>
     <string name="quantity_label">Ποσότητα: %d</string>

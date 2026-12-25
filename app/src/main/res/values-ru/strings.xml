@@ -41,6 +41,7 @@
     <string name="filter_all_count">Все (%d)</string>
     <string name="filter_expiring_soon_count">Скоро истечёт срок (%d)</string>
     <string name="filter_expired_count">Просрочено (%d)</string>
+    <string name="filter_opened_count">Открытые (%d)</string>
     <string name="action_consume">Использовать 1 единицу</string>
     <string name="no_products_matching_filter">Нет продуктов, соответствующих выбранному фильтру</string>
     <string name="quantity_label">Количество: %d</string>

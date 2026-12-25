@@ -213,7 +213,7 @@ public class Product {
             // Il prodotto scade prima tra la sua data di scadenza originale
             // e quella calcolata dopo l'apertura.
             if (expiryDate != null && expiryDate > 0) {
-                return Math.max(expiryDate, expiryAfterOpening);
+                return Math.min(expiryDate, expiryAfterOpening);
             } else {
                 return expiryAfterOpening;
             }
