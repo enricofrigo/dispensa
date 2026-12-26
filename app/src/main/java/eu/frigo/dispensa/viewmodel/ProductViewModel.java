@@ -45,6 +45,10 @@ public class ProductViewModel extends AndroidViewModel {
     public void insert(Product product) {
         repository.insert(product);
     }
+
+    public void splitProduct(Product originalProduct, int newPercentage) {
+        repository.splitProduct(originalProduct, newPercentage);
+    }
     public void setSearchQuery(String query) {searchQuery.setValue(query);}
     public LiveData<String> getSearchQuery() {return searchQuery;}
     public LiveData<List<ProductWithCategoryDefinitions>> getAllProductsWithCategories() {

@@ -238,4 +238,129 @@ public class RepositoryBaselineNonRegressionTest {
         Assert.assertEquals("cleanOrphanData must remove orphan shopping_items",
                 0, db.shoppingItemDao().getAllItemsSync(999).size());
     }
+
+    @Test
+    public void testInsertPreservesExplicitDispensaId() throws Exception {
+        int secondDispId = (int) repository.insertDispensaSync(new Dispensa("Ufficio", false), false);
+        flushAsyncTasks();
+
+        // Active dispensa is still defaultDispensaId, but product explicitly belongs to secondDispId
+        Product milk = new Product("8001234567890", 2, 1750000000000L, "Latte Ufficio", null, "fridge", 0L, 4);
+        milk.dispensaId = secondDispId;
+        repository.insert(milk);
+        flushAsyncTasks();
+
+        Assert.assertEquals(0, db.productDao().getAllProductsListStatic(defaultDispensaId).size());
+        List<Product> officeProducts = db.productDao().getAllProductsListStatic(secondDispId);
+        Assert.assertEquals(1, officeProducts.size());
+        Assert.assertEquals(secondDispId, officeProducts.get(0).dispensaId);
+    }
+
+    @Test
+    public void testSplitProductPreservesCategoriesAndDispensaId() throws Exception {
+        int secondDispId = (int) repository.insertDispensaSync(new Dispensa("Casa Vacanze", false), false);
+        flushAsyncTasks();
+
+        Product milk = new Product("8009876543210", 2, 1750000000000L, "Latte Intero", null, "fridge", 0L, 3);
+        milk.dispensaId = secondDispId;
+        // Switch active dispensa to insert with API tags into secondDispId, then switch back
+        repository.setCurrentDispensaId(secondDispId);
+        flushAsyncTasks();
+        repository.insertProductWithApiTags(milk, Arrays.asList("en:dairies", "it:latte"));
+        flushAsyncTasks();
+        repository.setCurrentDispensaId(defaultDispensaId);
+        flushAsyncTasks();
+
+        List<Product> beforeSplit = db.productDao().getAllProductsListStatic(secondDispId);
+        Assert.assertEquals(1, beforeSplit.size());
+        Product original = beforeSplit.get(0);
+
+        repository.splitProduct(original, 75);
+        flushAsyncTasks();
+
+        List<Product> afterSplit = db.productDao().getAllProductsListStatic(secondDispId);
+        Assert.assertEquals(2, afterSplit.size());
+
+        Product sealedLot = null;
+        Product openedLot = null;
+        for (Product p : afterSplit) {
+            if (p.getId() == original.getId()) {
+                sealedLot = p;
+            } else {
+                openedLot = p;
+            }
+        }
+
+        Assert.assertNotNull(sealedLot);
+        Assert.assertNotNull(openedLot);
+        Assert.assertEquals(1, sealedLot.getQuantity());
+        Assert.assertEquals(100, sealedLot.getRemainingPercentage());
+        Assert.assertFalse(sealedLot.isOpened());
+
+        Assert.assertEquals(1, openedLot.getQuantity());
+        Assert.assertEquals(75, openedLot.getRemainingPercentage());
+        Assert.assertTrue(openedLot.isOpened());
+        Assert.assertEquals(secondDispId, openedLot.dispensaId);
+        Assert.assertNotEquals(sealedLot.syncUuid, openedLot.syncUuid);
+
+        List<ProductCategoryLink> originalLinks = db.productCategoryLinkDao().getProductCategoryLinksByProductIdSync(sealedLot.getId());
+        List<ProductCategoryLink> openedLinks = db.productCategoryLinkDao().getProductCategoryLinksByProductIdSync(openedLot.getId());
+        Assert.assertEquals(2, originalLinks.size());
+        Assert.assertEquals(2, openedLinks.size());
+
+        List<SyncOutbox> outbox = db.syncOutboxDao().getPendingChangesSync(secondDispId);
+        Assert.assertTrue("Split must emit UPSERT_PRODUCT events", outbox.size() >= 3);
+        SyncOutbox openedEvent = outbox.get(outbox.size() - 1);
+        Assert.assertEquals("UPSERT_PRODUCT", openedEvent.dataType);
+        Assert.assertTrue("Opened lot sync payload must preserve category_tags",
+                openedEvent.payload.contains("en:dairies") && openedEvent.payload.contains("it:latte"));
+    }
+
+    @Test
+    public void testDeleteAndUpdateKeepSharedLocalImageUntilLastReferenceRemoved() throws Exception {
+        java.io.File tempImage = java.io.File.createTempFile("dispensa_shared_test_", ".jpg");
+        try {
+            Assert.assertTrue(tempImage.exists());
+            String imageUrl = android.net.Uri.fromFile(tempImage).toString();
+
+            Product milk = new Product("8005555666677", 2, 1750000000000L, "Latte Foto Locale", imageUrl, "fridge", 0L, 3);
+            repository.insert(milk);
+            flushAsyncTasks();
+
+            List<Product> initial = db.productDao().getAllProductsListStatic(defaultDispensaId);
+            Assert.assertEquals(1, initial.size());
+            repository.splitProduct(initial.get(0), 50);
+            flushAsyncTasks();
+
+            List<Product> afterSplit = db.productDao().getAllProductsListStatic(defaultDispensaId);
+            Assert.assertEquals(2, afterSplit.size());
+            Assert.assertEquals(2, db.productDao().countProductsByImageUrlSync(imageUrl));
+
+            Product firstLot = afterSplit.get(0);
+            Product secondLot = afterSplit.get(1);
+
+            // Updating image on first lot must NOT delete the file still used by second lot
+            firstLot.setImageUrl(null);
+            repository.update(firstLot);
+            flushAsyncTasks();
+            Assert.assertTrue("Shared local image must not be deleted while still referenced", tempImage.exists());
+
+            // Restoring shared image and deleting first lot must still keep file
+            firstLot.setImageUrl(imageUrl);
+            repository.update(firstLot);
+            flushAsyncTasks();
+            repository.delete(firstLot);
+            flushAsyncTasks();
+            Assert.assertTrue("Shared local image must survive delete of first lot", tempImage.exists());
+
+            // Deleting the last lot referencing the image MUST delete the file
+            repository.delete(secondLot);
+            flushAsyncTasks();
+            Assert.assertFalse("Local image must be deleted once no products reference it", tempImage.exists());
+        } finally {
+            if (tempImage.exists()) {
+                tempImage.delete();
+            }
+        }
+    }
 }

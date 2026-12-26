@@ -109,4 +109,7 @@ public interface ProductDao {
 
     @Query("SELECT DISTINCT image_url FROM products WHERE image_url IS NOT NULL AND TRIM(image_url) != ''")
     List<String> getAllReferencedImageUrlsSync();
+
+    @Query("SELECT COUNT(*) FROM products WHERE image_url = :imageUrl")
+    int countProductsByImageUrlSync(String imageUrl);
 }

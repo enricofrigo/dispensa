@@ -280,6 +280,10 @@ public class Repository {
 
     private void deleteLocalImageIfAny(String imageUrl) {
         if (imageUrl != null && imageUrl.startsWith("file://")) {
+            if (productDao.countProductsByImageUrlSync(imageUrl) > 0) {
+                Log.d("Repository", "Skipping deletion of shared local image file: " + imageUrl);
+                return;
+            }
             try {
                 String path = android.net.Uri.parse(imageUrl).getPath();
                 if (path != null) {
@@ -327,7 +331,7 @@ public class Repository {
     public void insert(Product product) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             db.runInTransaction(() -> {
-                product.dispensaId = resolveEffectiveDispensaId();
+                product.dispensaId = product.dispensaId > 0 ? product.dispensaId : resolveEffectiveDispensaId();
                 if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
                     product.syncUuid = UUID.randomUUID().toString();
                 }
@@ -339,19 +343,74 @@ public class Repository {
         });
     }
 
+    public void splitProduct(Product originalProduct, int newPercentage) {
+        if (originalProduct == null) return;
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                long now = System.currentTimeMillis();
+                Product dbOriginal = productDao.getProductByIdSync(originalProduct.getId());
+                Product source = dbOriginal != null ? dbOriginal : originalProduct;
+                int currentQty = source.getQuantity();
+                if (currentQty <= 1) {
+                    return;
+                }
+
+                int effectiveDispensaId = source.dispensaId > 0 ? source.dispensaId : resolveEffectiveDispensaId();
+                List<ProductCategoryLink> sourceLinks = productCategoryLinkDao.getProductCategoryLinksByProductIdSync(source.getId());
+                List<String> sourceTags = getCategoryTagsForProductSync(source.getId());
+
+                Product updatedOriginal = source.copyWithNewQuantity(currentQty - 1);
+                updatedOriginal.dispensaId = effectiveDispensaId;
+                updatedOriginal.lastModified = now;
+                productDao.update(updatedOriginal);
+                updatedOriginal.categoryTags = sourceTags != null ? new ArrayList<>(sourceTags) : new ArrayList<>();
+                recordSyncEventForDispensa(effectiveDispensaId, "UPSERT_PRODUCT", updatedOriginal);
+
+                Product openedLot = new Product();
+                openedLot.dispensaId = effectiveDispensaId;
+                openedLot.barcode = source.barcode;
+                openedLot.setProductName(source.getProductName());
+                openedLot.setImageUrl(source.getImageUrl());
+                openedLot.setStorageLocation(source.getStorageLocation());
+                openedLot.setExpiryDate(source.getExpiryDate());
+                openedLot.shelfLifeAfterOpeningDays = source.shelfLifeAfterOpeningDays;
+                openedLot.setNote(source.getNote());
+                openedLot.setQuantity(1);
+                openedLot.setRemainingPercentage(newPercentage);
+                openedLot.setOpenedDate(now);
+                openedLot.lastModified = now;
+
+                long openedId = productDao.insert(openedLot);
+                openedLot.setId((int) openedId);
+
+                if (sourceLinks != null && !sourceLinks.isEmpty()) {
+                    List<ProductCategoryLink> copiedLinks = new ArrayList<>();
+                    for (ProductCategoryLink link : sourceLinks) {
+                        copiedLinks.add(new ProductCategoryLink(openedLot.getId(), link.categoryIdFk));
+                    }
+                    productCategoryLinkDao.insertAll(copiedLinks);
+                }
+                openedLot.categoryTags = sourceTags != null ? new ArrayList<>(sourceTags) : new ArrayList<>();
+                recordSyncEventForDispensa(effectiveDispensaId, "UPSERT_PRODUCT", openedLot);
+            });
+        });
+    }
+
     public void delete(Product selectedProduct) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            deleteLocalImageIfAny(selectedProduct.getImageUrl());
+            String imageUrlToClean = selectedProduct.getImageUrl();
             db.runInTransaction(() -> {
                 selectedProduct.lastModified = System.currentTimeMillis();
                 productDao.delete(selectedProduct);
                 recordSyncEvent("DELETE_PRODUCT", selectedProduct);
             });
+            deleteLocalImageIfAny(imageUrlToClean);
         });
     }
 
     public void update(Product product) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
+            final String[] oldImageUrlToClean = { null };
             db.runInTransaction(() -> {
                 product.dispensaId = product.dispensaId > 0 ? product.dispensaId : resolveEffectiveDispensaId();
                 product.lastModified = System.currentTimeMillis();
@@ -366,7 +425,7 @@ public class Repository {
                         product.dispensaId = oldProduct.dispensaId;
                     }
                     if (oldProduct.getImageUrl() != null && !oldProduct.getImageUrl().equals(product.getImageUrl())) {
-                        deleteLocalImageIfAny(oldProduct.getImageUrl());
+                        oldImageUrlToClean[0] = oldProduct.getImageUrl();
                     }
                 } else if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
                     product.syncUuid = UUID.randomUUID().toString();
@@ -375,6 +434,9 @@ public class Repository {
                 product.categoryTags = getCategoryTagsForProductSync(product.getId());
                 recordSyncEvent("UPSERT_PRODUCT", product);
             });
+            if (oldImageUrlToClean[0] != null) {
+                deleteLocalImageIfAny(oldImageUrlToClean[0]);
+            }
         });
     }
 
@@ -442,6 +504,7 @@ public class Repository {
 
     public void updateProductWithApiTags(Product product, List<String> apiTags) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
+            final String[] oldImageUrlToClean = { null };
             db.runInTransaction(() -> {
                 product.dispensaId = product.dispensaId > 0 ? product.dispensaId : resolveEffectiveDispensaId();
                 product.lastModified = System.currentTimeMillis();
@@ -456,7 +519,7 @@ public class Repository {
                         product.dispensaId = oldProduct.dispensaId;
                     }
                     if (oldProduct.getImageUrl() != null && !oldProduct.getImageUrl().equals(product.getImageUrl())) {
-                        deleteLocalImageIfAny(oldProduct.getImageUrl());
+                        oldImageUrlToClean[0] = oldProduct.getImageUrl();
                     }
                 } else if (product.syncUuid == null || product.syncUuid.trim().isEmpty()) {
                     product.syncUuid = UUID.randomUUID().toString();
@@ -490,6 +553,9 @@ public class Repository {
                 }
                 recordSyncEvent("UPSERT_PRODUCT", product);
             });
+            if (oldImageUrlToClean[0] != null) {
+                deleteLocalImageIfAny(oldImageUrlToClean[0]);
+            }
         });
     }
     public LiveData<List<StorageLocation>> getAllLocationsSorted() {

@@ -968,28 +968,14 @@ public class MainActivity extends AppCompatActivity
             @Override
             public void onSplitAndConsume(Product originalProduct, int newPercentage) {
                 int currentQty = originalProduct.getQuantity();
-                Product updatedOriginal = originalProduct.copyWithNewQuantity(currentQty - 1);
-                productViewModel.update(updatedOriginal);
+                if (currentQty <= 1) return;
 
-                Product openedLot = new Product();
-                openedLot.dispensaId = originalProduct.dispensaId;
-                openedLot.barcode = originalProduct.barcode;
-                openedLot.setProductName(originalProduct.getProductName());
-                openedLot.setImageUrl(originalProduct.getImageUrl());
-                openedLot.setStorageLocation(originalProduct.getStorageLocation());
-                openedLot.setExpiryDate(originalProduct.getExpiryDate());
-                openedLot.shelfLifeAfterOpeningDays = originalProduct.shelfLifeAfterOpeningDays;
-                openedLot.setNote(originalProduct.getNote());
-                openedLot.setQuantity(1);
-                openedLot.setRemainingPercentage(newPercentage);
-                openedLot.setOpenedDate(System.currentTimeMillis());
-
-                productViewModel.insert(openedLot);
+                productViewModel.splitProduct(originalProduct, newPercentage);
 
                 showSnackbarWithUndo(getString(R.string.opened_and_split_success, newPercentage, currentQty - 1), null);
 
                 if (newPercentage <= 25) {
-                    showShoppingSuggestionSnackbar(openedLot);
+                    showShoppingSuggestionSnackbar(originalProduct);
                 }
             }
 
