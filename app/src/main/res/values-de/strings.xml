@@ -160,6 +160,7 @@
     <string name="language_italian">Italienisch</string>
     <string name="language_german">Deutsch</string>
     <string name="language_czech">Tschechisch</string>
+    <string name="language_catalan">Katalanisch</string>
 
     <string name="pref_cat_data_title">Daten und Erweitert</string>
     <string name="pref_off_title">Open Food Fact API aktivieren</string>

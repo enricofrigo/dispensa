@@ -124,6 +124,8 @@ public class LocaleHelper {
                 return "ru-RU";
             case "cs":
                 return "cs-CZ";
+            case "ca":
+                return "ca-ES";
             case "en":
                 return "en-US";
             default:

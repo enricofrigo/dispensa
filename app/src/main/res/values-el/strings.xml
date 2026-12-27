@@ -161,6 +161,7 @@
     <string name="language_german">Γερμανικά</string>
     <string name="language_greek">Ελληνικά</string>
     <string name="language_czech">Τσεχικά</string>
+    <string name="language_catalan">Καταλανικά</string>
 
     <string name="pref_cat_data_title">Δεδομένα και Προχωρημένες Επιλογές</string>
     <string name="pref_off_title">Ενεργοποίηση της API του Open Food Facts</string>
