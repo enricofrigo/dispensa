@@ -952,10 +952,39 @@ public class MainActivity extends AppCompatActivity
 
             @Override
             public void onUpdatePercentage(Product productToUpdate, int newPercentage) {
-                productToUpdate.setRemainingPercentage(newPercentage);
                 if (newPercentage < 100 && productToUpdate.getOpenedDate() <= 0) {
-                    productToUpdate.setOpenedDate(System.currentTimeMillis());
-                } else if (newPercentage == 100) {
+                    long now = System.currentTimeMillis();
+                    eu.frigo.dispensa.ui.OpenedExpiryHelper.confirmOrProceed(
+                            MainActivity.this,
+                            productToUpdate.getExpiryDate(),
+                            now,
+                            productToUpdate.getShelfLifeAfterOpeningDays(),
+                            new eu.frigo.dispensa.ui.OpenedExpiryHelper.OnExpiryChoiceListener() {
+                                @Override
+                                public void onUseOriginalExpiry(long openedTimestampMs) {
+                                    productToUpdate.setRemainingPercentage(newPercentage);
+                                    productToUpdate.setOpenedDate(openedTimestampMs);
+                                    productViewModel.update(productToUpdate);
+                                    if (newPercentage <= 25) {
+                                        showShoppingSuggestionSnackbar(productToUpdate);
+                                    }
+                                }
+
+                                @Override
+                                public void onUseOpenedExpiry(long openedTimestampMs, long newExpiryTimestampMs) {
+                                    productToUpdate.setRemainingPercentage(newPercentage);
+                                    productToUpdate.setOpenedDate(openedTimestampMs);
+                                    productToUpdate.setExpiryDate(newExpiryTimestampMs);
+                                    productViewModel.update(productToUpdate);
+                                    if (newPercentage <= 25) {
+                                        showShoppingSuggestionSnackbar(productToUpdate);
+                                    }
+                                }
+                            });
+                    return;
+                }
+                productToUpdate.setRemainingPercentage(newPercentage);
+                if (newPercentage == 100) {
                     productToUpdate.setOpenedDate(0L);
                 }
                 productViewModel.update(productToUpdate);
@@ -970,13 +999,31 @@ public class MainActivity extends AppCompatActivity
                 int currentQty = originalProduct.getQuantity();
                 if (currentQty <= 1) return;
 
-                productViewModel.splitProduct(originalProduct, newPercentage);
+                long now = System.currentTimeMillis();
+                eu.frigo.dispensa.ui.OpenedExpiryHelper.confirmOrProceed(
+                        MainActivity.this,
+                        originalProduct.getExpiryDate(),
+                        now,
+                        originalProduct.getShelfLifeAfterOpeningDays(),
+                        new eu.frigo.dispensa.ui.OpenedExpiryHelper.OnExpiryChoiceListener() {
+                            @Override
+                            public void onUseOriginalExpiry(long openedTimestampMs) {
+                                productViewModel.splitProduct(originalProduct, newPercentage, null);
+                                showSnackbarWithUndo(getString(R.string.opened_and_split_success, newPercentage, currentQty - 1), null);
+                                if (newPercentage <= 25) {
+                                    showShoppingSuggestionSnackbar(originalProduct);
+                                }
+                            }
 
-                showSnackbarWithUndo(getString(R.string.opened_and_split_success, newPercentage, currentQty - 1), null);
-
-                if (newPercentage <= 25) {
-                    showShoppingSuggestionSnackbar(originalProduct);
-                }
+                            @Override
+                            public void onUseOpenedExpiry(long openedTimestampMs, long newExpiryTimestampMs) {
+                                productViewModel.splitProduct(originalProduct, newPercentage, newExpiryTimestampMs);
+                                showSnackbarWithUndo(getString(R.string.opened_and_split_success, newPercentage, currentQty - 1), null);
+                                if (newPercentage <= 25) {
+                                    showShoppingSuggestionSnackbar(originalProduct);
+                                }
+                            }
+                        });
             }
 
             @Override

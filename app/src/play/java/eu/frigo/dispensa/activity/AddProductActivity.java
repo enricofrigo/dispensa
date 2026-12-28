@@ -451,10 +451,7 @@ public class AddProductActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayShowHomeEnabled(true);
         }
         if (buttonMarkAsOpened != null) {
-            buttonMarkAsOpened.setOnClickListener(v -> {
-                currentOpenedDate = System.currentTimeMillis();
-                updateOpenedDateUI(currentOpenedDate);
-            });
+            buttonMarkAsOpened.setOnClickListener(v -> confirmAndMarkAsOpened(null));
         }
         editTextExpiryDate.setOnClickListener(v -> {
             KeyboardUtils.hideKeyboard(AddProductActivity.this);
@@ -512,11 +509,81 @@ public class AddProductActivity extends AppCompatActivity {
     }
 
     private void setPercentageAndAutoOpen(int percentage) {
-        currentRemainingPercentage = percentage;
         if (currentOpenedDate == null || currentOpenedDate <= 0L) {
-            currentOpenedDate = System.currentTimeMillis();
-            updateOpenedDateUI(currentOpenedDate);
+            confirmAndMarkAsOpened(percentage);
+        } else {
+            currentRemainingPercentage = percentage;
         }
+    }
+
+    private void confirmAndMarkAsOpened(@androidx.annotation.Nullable Integer targetPercentage) {
+        int previousPercentage = currentRemainingPercentage;
+        String expiryStr = editTextExpiryDate != null && editTextExpiryDate.getText() != null
+                ? editTextExpiryDate.getText().toString().trim() : "";
+        Long originalExpiryMs = DateConverter.parseDisplayDateToTimestampMs(expiryStr);
+        int shelfLifeDays = parseShelfLifeDaysInput();
+        long now = System.currentTimeMillis();
+
+        eu.frigo.dispensa.ui.OpenedExpiryHelper.confirmOrProceed(
+                this,
+                originalExpiryMs,
+                now,
+                shelfLifeDays,
+                new eu.frigo.dispensa.ui.OpenedExpiryHelper.OnExpiryChoiceListener() {
+                    @Override
+                    public void onUseOriginalExpiry(long openedTimestampMs) {
+                        if (targetPercentage != null) {
+                            currentRemainingPercentage = targetPercentage;
+                        }
+                        currentOpenedDate = openedTimestampMs;
+                        updateOpenedDateUI(currentOpenedDate);
+                    }
+
+                    @Override
+                    public void onUseOpenedExpiry(long openedTimestampMs, long newExpiryTimestampMs) {
+                        if (targetPercentage != null) {
+                            currentRemainingPercentage = targetPercentage;
+                        }
+                        currentOpenedDate = openedTimestampMs;
+                        if (editTextExpiryDate != null) {
+                            editTextExpiryDate.setText(DateConverter.formatTimestampToDisplayDate(newExpiryTimestampMs));
+                            editTextExpiryDate.setError(null);
+                        }
+                        updateOpenedDateUI(currentOpenedDate);
+                    }
+
+                    @Override
+                    public void onCancel() {
+                        if (targetPercentage != null) {
+                            currentRemainingPercentage = previousPercentage;
+                            restorePercentageChip(previousPercentage);
+                        }
+                    }
+                });
+    }
+
+    private int parseShelfLifeDaysInput() {
+        if (editTextShelfLifeAfterOpening == null || editTextShelfLifeAfterOpening.getText() == null) {
+            return -1;
+        }
+        String raw = editTextShelfLifeAfterOpening.getText().toString().trim();
+        if (raw.isEmpty()) {
+            return -1;
+        }
+        try {
+            int parsed = Integer.parseInt(raw);
+            return parsed > 0 ? parsed : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private void restorePercentageChip(int percentage) {
+        if (chipGroupEditPercentages == null) return;
+        if (percentage <= 25 && chipEditPercent25 != null) chipEditPercent25.setChecked(true);
+        else if (percentage <= 50 && chipEditPercent50 != null) chipEditPercent50.setChecked(true);
+        else if (percentage <= 75 && chipEditPercent75 != null) chipEditPercent75.setChecked(true);
+        else if (chipEditPercent100 != null) chipEditPercent100.setChecked(true);
     }
 
     /**

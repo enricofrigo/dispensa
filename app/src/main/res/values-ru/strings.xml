@@ -449,4 +449,8 @@
     <string name="sort_name_asc">Названию (А–Я)</string>
     <string name="sort_remaining_asc">Остатку в % (сначала меньше)</string>
     <string name="sort_quantity_asc">Количеству (сначала меньше)</string>
+    <string name="opened_expiry_conflict_title">Новый срок превышает указанную дату</string>
+    <string name="opened_expiry_conflict_message">Срок после вскрытия (%1$d дн.) переносит годность на %2$s, позже указанной даты (%3$s). Какую дату использовать?</string>
+    <string name="opened_expiry_use_new">Использовать %s</string>
+    <string name="opened_expiry_use_original">Оставить %s</string>
 </resources>

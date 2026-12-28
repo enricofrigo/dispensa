@@ -448,4 +448,8 @@
     <string name="sort_name_asc">Nom (A–Z)</string>
     <string name="sort_remaining_asc">Percentatge restant (més baix primer)</string>
     <string name="sort_quantity_asc">Quantitat (més baixa primer)</string>
+    <string name="opened_expiry_conflict_title">La nova caducitat supera la data marcada</string>
+    <string name="opened_expiry_conflict_message">La durada un cop obert (%1$d dies) situa la caducitat al %2$s, més tard de la data marcada (%3$s). Quina data vols utilitzar?</string>
+    <string name="opened_expiry_use_new">Utilitza %s</string>
+    <string name="opened_expiry_use_original">Mantén %s</string>
 </resources>

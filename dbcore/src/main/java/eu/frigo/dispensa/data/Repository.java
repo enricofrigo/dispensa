@@ -344,6 +344,10 @@ public class Repository {
     }
 
     public void splitProduct(Product originalProduct, int newPercentage) {
+        splitProduct(originalProduct, newPercentage, null);
+    }
+
+    public void splitProduct(Product originalProduct, int newPercentage, @androidx.annotation.Nullable Long openedExpiryDateOverride) {
         if (originalProduct == null) return;
         AppDatabase.databaseWriteExecutor.execute(() -> {
             db.runInTransaction(() -> {
@@ -372,7 +376,9 @@ public class Repository {
                 openedLot.setProductName(source.getProductName());
                 openedLot.setImageUrl(source.getImageUrl());
                 openedLot.setStorageLocation(source.getStorageLocation());
-                openedLot.setExpiryDate(source.getExpiryDate());
+                openedLot.setExpiryDate(openedExpiryDateOverride != null && openedExpiryDateOverride > 0
+                        ? openedExpiryDateOverride
+                        : source.getExpiryDate());
                 openedLot.shelfLifeAfterOpeningDays = source.shelfLifeAfterOpeningDays;
                 openedLot.setNote(source.getNote());
                 openedLot.setQuantity(1);

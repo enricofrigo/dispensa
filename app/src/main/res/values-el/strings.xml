@@ -445,4 +445,8 @@
     <string name="sort_name_asc">Όνομα (Α–Ω)</string>
     <string name="sort_remaining_asc">Υπόλοιπο ποσοστό (χαμηλότερο πρώτα)</string>
     <string name="sort_quantity_asc">Ποσότητα (χαμηλότερη πρώτα)</string>
+    <string name="opened_expiry_conflict_title">Η νέα λήξη υπερβαίνει την αναγραφόμενη</string>
+    <string name="opened_expiry_conflict_message">Η διάρκεια μετά το άνοιγμα (%1$d ημέρες) ορίζει τη λήξη στις %2$s, μετά την αναγραφόμενη ημερομηνία (%3$s). Ποια ημερομηνία θέλετε να χρησιμοποιήσετε;</string>
+    <string name="opened_expiry_use_new">Χρήση %s</string>
+    <string name="opened_expiry_use_original">Διατήρηση %s</string>
 </resources>

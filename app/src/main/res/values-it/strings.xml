@@ -444,4 +444,8 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="sort_name_asc">Nome (A–Z)</string>
     <string name="sort_remaining_asc">Percentuale residua (più bassa prima)</string>
     <string name="sort_quantity_asc">Quantità (più bassa prima)</string>
+    <string name="opened_expiry_conflict_title">La nuova scadenza supera la data segnata</string>
+    <string name="opened_expiry_conflict_message">La durata dopo l\'apertura (%1$d giorni) porta la scadenza al %2$s, oltre la data di scadenza segnata (%3$s). Quale data vuoi usare?</string>
+    <string name="opened_expiry_use_new">Usa %s</string>
+    <string name="opened_expiry_use_original">Mantieni %s</string>
 </resources>

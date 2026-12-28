@@ -448,4 +448,8 @@
     <string name="sort_name_asc">Nome (A–Z)</string>
     <string name="sort_remaining_asc">Porcentagem restante (menor primeiro)</string>
     <string name="sort_quantity_asc">Quantidade (menor primeiro)</string>
+    <string name="opened_expiry_conflict_title">Nova validade ultrapassa a data marcada</string>
+    <string name="opened_expiry_conflict_message">A duração após aberto (%1$d dias) define a validade para %2$s, depois da data marcada (%3$s). Qual data você deseja usar?</string>
+    <string name="opened_expiry_use_new">Usar %s</string>
+    <string name="opened_expiry_use_original">Manter %s</string>
 </resources>

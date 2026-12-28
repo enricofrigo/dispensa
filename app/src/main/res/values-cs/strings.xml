@@ -448,4 +448,8 @@
     <string name="sort_name_asc">Názvu (A–Z)</string>
     <string name="sort_remaining_asc">Zbývajícího % (nejméně nejprve)</string>
     <string name="sort_quantity_asc">Množství (nejméně nejprve)</string>
+    <string name="opened_expiry_conflict_title">Nové datum překračuje vyznačené</string>
+    <string name="opened_expiry_conflict_message">Trvanlivost po otevření (%1$d dní) nastaví datum spotřeby na %2$s, tedy po vyznačeném datu (%3$s). Které datum chcete použít?</string>
+    <string name="opened_expiry_use_new">Použít %s</string>
+    <string name="opened_expiry_use_original">Ponechat %s</string>
 </resources>

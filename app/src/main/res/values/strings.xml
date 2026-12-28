@@ -443,4 +443,8 @@
     <string name="sort_name_asc">Name (A–Z)</string>
     <string name="sort_remaining_asc">Remaining percentage (lowest first)</string>
     <string name="sort_quantity_asc">Quantity (lowest first)</string>
+    <string name="opened_expiry_conflict_title">New expiry exceeds marked date</string>
+    <string name="opened_expiry_conflict_message">The duration after opening (%1$d days) sets the expiry to %2$s, which is later than the marked expiry date (%3$s). Which date do you want to use?</string>
+    <string name="opened_expiry_use_new">Use %s</string>
+    <string name="opened_expiry_use_original">Keep %s</string>
 </resources>

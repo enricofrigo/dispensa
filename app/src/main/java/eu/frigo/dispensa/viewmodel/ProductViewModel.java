@@ -56,6 +56,10 @@ public class ProductViewModel extends AndroidViewModel {
     public void splitProduct(Product originalProduct, int newPercentage) {
         repository.splitProduct(originalProduct, newPercentage);
     }
+
+    public void splitProduct(Product originalProduct, int newPercentage, Long openedExpiryDateOverride) {
+        repository.splitProduct(originalProduct, newPercentage, openedExpiryDateOverride);
+    }
     public void setSearchQuery(String query) {searchQuery.setValue(query);}
     public LiveData<String> getSearchQuery() {return searchQuery;}
 

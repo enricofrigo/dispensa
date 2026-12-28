@@ -440,4 +440,8 @@
     <string name="sort_name_asc">Name (A–Z)</string>
     <string name="sort_remaining_asc">Restmenge % (niedrigste zuerst)</string>
     <string name="sort_quantity_asc">Menge (niedrigste zuerst)</string>
+    <string name="opened_expiry_conflict_title">Neues MHD überschreitet aufgedrucktes Datum</string>
+    <string name="opened_expiry_conflict_message">Die Haltbarkeit nach dem Öffnen (%1$d Tage) ergibt das %2$s und liegt damit nach dem aufgedruckten Datum (%3$s). Welches Datum möchten Sie verwenden?</string>
+    <string name="opened_expiry_use_new">%s verwenden</string>
+    <string name="opened_expiry_use_original">%s behalten</string>
 </resources>
