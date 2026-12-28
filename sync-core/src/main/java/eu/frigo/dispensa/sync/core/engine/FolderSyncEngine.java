@@ -18,7 +18,9 @@ import eu.frigo.dispensa.sync.core.event.SyncBus;
 import eu.frigo.dispensa.sync.core.event.SyncEvent;
 import eu.frigo.dispensa.sync.core.model.PantryDevice;
 import eu.frigo.dispensa.sync.core.model.PantryEvent;
+import eu.frigo.dispensa.sync.core.model.PantryLogEntry;
 import eu.frigo.dispensa.sync.core.model.PantryManifest;
+import eu.frigo.dispensa.sync.core.policy.LogRetentionPolicy;
 import eu.frigo.dispensa.sync.core.policy.SyncPolicy;
 import eu.frigo.dispensa.sync.core.store.SharedFolderStore;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStore;
@@ -40,6 +42,8 @@ public class FolderSyncEngine implements SyncEngine {
     private final String pantryPath;
     private final int dispensaId;
     private final Gson gson;
+    private final RemoteLogStore remoteLogStore;
+    private LogRetentionPolicy logRetentionPolicy = LogRetentionPolicy.defaults();
 
     public FolderSyncEngine(
             SharedFolderStore store,
@@ -58,6 +62,15 @@ public class FolderSyncEngine implements SyncEngine {
         this.pantryPath = (pantryPath == null || pantryPath.isEmpty()) ? "" : (pantryPath.endsWith("/") ? pantryPath : pantryPath + "/");
         this.dispensaId = dispensaId;
         this.gson = new Gson();
+        this.remoteLogStore = new RemoteLogStore(store, this.pantryPath);
+    }
+
+    public void setLogRetentionPolicy(LogRetentionPolicy logRetentionPolicy) {
+        this.logRetentionPolicy = logRetentionPolicy != null ? logRetentionPolicy : LogRetentionPolicy.defaults();
+    }
+
+    public RemoteLogStore getRemoteLogStore() {
+        return remoteLogStore;
     }
 
     public SharedFolderStore getStore() {
@@ -380,6 +393,7 @@ public class FolderSyncEngine implements SyncEngine {
 
         List<String> uploadedFiles = new ArrayList<>();
         List<String> syncedIds = new ArrayList<>();
+        List<PantryLogEntry> logEntries = new ArrayList<>();
         long maxTs = 0;
 
         for (PantryOutboxItem item : pending) {
@@ -400,6 +414,10 @@ public class FolderSyncEngine implements SyncEngine {
             store.writeAtomic(fullFilePath, eventData, null).blockingAwait();
             uploadedFiles.add(fileName);
             syncedIds.add(item.syncId);
+            PantryLogEntry logEntry = RemoteLogStore.fromEvent(event, deviceName);
+            if (logEntry != null) {
+                logEntries.add(logEntry);
+            }
             maxTs = Math.max(maxTs, event.timestamp);
         }
 
@@ -418,6 +436,12 @@ public class FolderSyncEngine implements SyncEngine {
             cursorStore.markEventFileApplied(file, dispensaId);
         }
         dataBridge.markEventsAsSynced(syncedIds);
+
+        try {
+            remoteLogStore.appendEntries(deviceId, logEntries, logRetentionPolicy);
+        } catch (Exception e) {
+            Log.w(TAG, "Impossibile aggiornare il log remoto delle modifiche", e);
+        }
         return true;
     }
 
@@ -482,6 +506,15 @@ public class FolderSyncEngine implements SyncEngine {
             } catch (Exception e) {
                 Log.w(TAG, "Impossibile eliminare vecchio snapshot: " + oldSnap, e);
             }
+        }
+
+        try {
+            int deletedLogs = remoteLogStore.cleanupExpiredLogs(now, logRetentionPolicy);
+            if (deletedLogs > 0) {
+                Log.d(TAG, "Rimossi " + deletedLogs + " file di log scaduti.");
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Impossibile pulire i file di log scaduti", e);
         }
 
         Log.d(TAG, "Snapshot creato e manifest compattato: " + snapshotName);

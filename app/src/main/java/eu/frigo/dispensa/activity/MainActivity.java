@@ -108,6 +108,7 @@ public class MainActivity extends AppCompatActivity
     private io.reactivex.rxjava3.disposables.Disposable syncDisposable;
     private BadgeDrawable shoppingBadge;
     private boolean isOwner = true;
+    private boolean isCurrentDispensaShared = false;
     private DeepLinkHandler deepLinkHandler;
     private OnboardingTourHelper onboardingTourHelper;
     private boolean waitingForNotificationPermission = false;
@@ -341,8 +342,13 @@ public class MainActivity extends AppCompatActivity
                 if (wasOwner != isOwner) {
                     invalidateOptionsMenu();
                 }
+                refreshCurrentDispensaSharedState(dispensa.id);
             } else if (toolbarDispensaTitle != null) {
                 toolbarDispensaTitle.setText(R.string.app_name);
+                if (isCurrentDispensaShared) {
+                    isCurrentDispensaShared = false;
+                    invalidateOptionsMenu();
+                }
             }
         });
 
@@ -729,10 +735,15 @@ public class MainActivity extends AppCompatActivity
         restoreSearchViewQuery();
 
         MenuItem syncNowItem = menu.findItem(R.id.action_sync_now);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        boolean syncEnabled = prefs.getBoolean(SyncManager.KEY_SYNC_ENABLED, false);
         if (syncNowItem != null) {
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-            boolean syncEnabled = prefs.getBoolean(SyncManager.KEY_SYNC_ENABLED, false);
             syncNowItem.setVisible(syncEnabled);
+        }
+
+        MenuItem syncLogItem = menu.findItem(R.id.action_sync_log);
+        if (syncLogItem != null) {
+            syncLogItem.setVisible(syncEnabled && isCurrentDispensaShared && currentDispensa != null);
         }
 
         MenuItem importItem = menu.findItem(R.id.action_import);
@@ -741,6 +752,33 @@ public class MainActivity extends AppCompatActivity
         }
 
         return super.onPrepareOptionsMenu(menu);
+    }
+
+    private void refreshCurrentDispensaSharedState(int dispensaId) {
+        io.reactivex.rxjava3.core.Single.fromCallable(() -> {
+            eu.frigo.dispensa.data.AppDatabase db = eu.frigo.dispensa.data.AppDatabase.getDatabase(this);
+            if (db.joinedPantryConfigDao().getConfigByDispensaId(dispensaId) != null) {
+                return true;
+            }
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            String syncedIdsStr = prefs.getString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, "");
+            if (!syncedIdsStr.isEmpty()) {
+                for (String sId : syncedIdsStr.split(",")) {
+                    if (sId.trim().equals(String.valueOf(dispensaId))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        })
+        .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
+        .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
+        .subscribe(shared -> {
+            if (currentDispensa != null && currentDispensa.id == dispensaId && isCurrentDispensaShared != shared) {
+                isCurrentDispensaShared = shared;
+                invalidateOptionsMenu();
+            }
+        }, err -> Log.w("MainActivity", "Impossibile verificare stato condivisione dispensa", err));
     }
 
     private void restoreSearchViewQuery() {
@@ -1249,6 +1287,13 @@ public class MainActivity extends AppCompatActivity
         } else if (id == R.id.action_sync_now) {
             SyncCoordinatorImpl.getInstance(this).triggerManualSync();
             Toast.makeText(this, R.string.pref_sync_now_title, Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.action_sync_log) {
+            if (currentDispensa != null) {
+                Intent intent = new Intent(this, SyncLogActivity.class);
+                intent.putExtra(SyncLogActivity.EXTRA_PANTRY, currentDispensa);
+                startActivity(intent);
+            }
             return true;
         } else if (id == R.id.action_settings) {
             Intent intent = new Intent(this, SettingsActivity.class);

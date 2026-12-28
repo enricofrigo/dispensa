@@ -35,6 +35,12 @@
         android:title="@string/pref_sync_now_title"
         app:showAsAction="never"/>
     <item
+        android:id="@+id/action_sync_log"
+        android:orderInCategory="100"
+        android:title="@string/title_sync_log"
+        android:visible="false"
+        app:showAsAction="never"/>
+    <item
         android:id="@+id/action_export"
         android:orderInCategory="100"
         android:title="@string/action_export"

@@ -58,10 +58,19 @@ public class LocalSafSyncProvider implements SyncProvider {
         if (engines.isEmpty()) {
             AppDatabase db = AppDatabase.getDatabase(context);
             RoomPantryDataBridge dataBridge = new RoomPantryDataBridge(db);
-            String deviceName = android.os.Build.MODEL;
+            android.content.SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+            String deviceName = prefs.getString(
+                    eu.frigo.dispensa.sync.core.engine.SyncManager.KEY_DEVICE_NAME,
+                    android.os.Build.MODEL
+            );
+            eu.frigo.dispensa.sync.core.policy.LogRetentionPolicy retentionPolicy =
+                    eu.frigo.dispensa.sync.core.policy.LogRetentionPolicy.fromStrings(
+                            prefs.getString(eu.frigo.dispensa.sync.core.engine.SyncManager.KEY_LOG_MAX_AGE_DAYS, null),
+                            prefs.getString(eu.frigo.dispensa.sync.core.engine.SyncManager.KEY_LOG_MAX_FILE_BYTES, null)
+                    );
 
             for (SyncScope scope : scopes) {
-                engines.add(new FolderSyncEngine(
+                FolderSyncEngine engine = new FolderSyncEngine(
                         scope.store,
                         dataBridge,
                         new SyncCursorStoreImpl(context, scope.dispensaId),
@@ -69,7 +78,9 @@ public class LocalSafSyncProvider implements SyncProvider {
                         deviceName,
                         scope.pantryPath,
                         scope.dispensaId
-                ));
+                );
+                engine.setLogRetentionPolicy(retentionPolicy);
+                engines.add(engine);
             }
         }
         return engines;

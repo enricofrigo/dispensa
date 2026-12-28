@@ -43,4 +43,34 @@
         <item>webdav</item>
         <item>local_saf</item>
     </string-array>
+
+    <string-array name="sync_log_max_age_entries">
+        <item>@string/pref_sync_log_age_30</item>
+        <item>@string/pref_sync_log_age_60</item>
+        <item>@string/pref_sync_log_age_90</item>
+        <item>@string/pref_sync_log_age_180</item>
+        <item>@string/pref_sync_log_age_365</item>
+    </string-array>
+
+    <string-array name="sync_log_max_age_values">
+        <item>30</item>
+        <item>60</item>
+        <item>90</item>
+        <item>180</item>
+        <item>365</item>
+    </string-array>
+
+    <string-array name="sync_log_max_size_entries">
+        <item>256 KB</item>
+        <item>512 KB</item>
+        <item>1 MB</item>
+        <item>2 MB</item>
+    </string-array>
+
+    <string-array name="sync_log_max_size_values">
+        <item>262144</item>
+        <item>524288</item>
+        <item>1048576</item>
+        <item>2097152</item>
+    </string-array>
 </resources>

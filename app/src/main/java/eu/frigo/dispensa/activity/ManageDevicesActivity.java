@@ -332,4 +332,21 @@ public class ManageDevicesActivity extends AppCompatActivity {
             }
         }
     }
+
+    @Override
+    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_manage_devices, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull android.view.MenuItem item) {
+        if (item.getItemId() == R.id.action_open_sync_log && currentDispensa != null) {
+            android.content.Intent intent = new android.content.Intent(this, SyncLogActivity.class);
+            intent.putExtra(SyncLogActivity.EXTRA_PANTRY, currentDispensa);
+            startActivity(intent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
 }

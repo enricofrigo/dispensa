@@ -425,6 +425,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         super.onResume();
         Objects.requireNonNull(getPreferenceManager().getSharedPreferences()).registerOnSharedPreferenceChangeListener(this);
         updateNotificationTimeSummary();
+        updateSyncStatus();
         if (languagePreference != null) {
             String currentLangValue = PreferenceManager.getDefaultSharedPreferences(requireContext())
                     .getString(KEY_LANGUAGE_PREFERENCE, "en");
@@ -471,11 +472,15 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         Preference configPref = findPreference(KEY_SYNC_CONFIG);
         Preference syncNowPref = findPreference("pref_sync_now");
         Preference statusPref = findPreference(KEY_SYNC_STATUS);
+        Preference logMaxAgePref = findPreference(SyncManager.KEY_LOG_MAX_AGE_DAYS);
+        Preference logMaxSizePref = findPreference(SyncManager.KEY_LOG_MAX_FILE_BYTES);
 
         if (sharedPantriesPref != null) sharedPantriesPref.setVisible(enabled);
         if (configPref != null) configPref.setVisible(enabled);
         if (syncNowPref != null) syncNowPref.setVisible(enabled);
         if (statusPref != null) statusPref.setVisible(enabled);
+        if (logMaxAgePref != null) logMaxAgePref.setVisible(enabled);
+        if (logMaxSizePref != null) logMaxSizePref.setVisible(enabled);
     }
 
     private void showProviderConfigurationChooser() {
@@ -551,17 +556,39 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
 
     private void updateSyncStatus() {
         if (syncStatusPreference != null) {
-            SharedPreferences prefs = getContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-            if (prefs == null) prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+            SharedPreferences prefs = requireContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
             boolean enabled = PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(SyncManager.KEY_SYNC_ENABLED, false);
             if (!enabled) {
                 syncStatusPreference.setSummary(R.string.sync_status_disconnected);
             } else {
-                long lastSync = prefs.getLong(KEY_LAST_SYNC, 0);
-                String time = lastSync == 0 ? "Never" : DateFormat.getTimeFormat(requireContext()).format(new java.util.Date(lastSync));
+                long lastSync = getLatestSyncTimestamp(prefs);
+                String time;
+                if (lastSync <= 0L) {
+                    time = "Never";
+                } else {
+                    java.util.Date date = new java.util.Date(lastSync);
+                    time = DateFormat.getDateFormat(requireContext()).format(date)
+                            + " " + DateFormat.getTimeFormat(requireContext()).format(date);
+                }
                 syncStatusPreference.setSummary(getString(R.string.sync_last_time, time));
             }
         }
+    }
+
+    private static long getLatestSyncTimestamp(SharedPreferences cursorPrefs) {
+        if (cursorPrefs == null) return 0L;
+        long latest = cursorPrefs.getLong(KEY_LAST_SYNC, 0L);
+        String prefix = KEY_LAST_SYNC + "_";
+        for (java.util.Map.Entry<String, ?> entry : cursorPrefs.getAll().entrySet()) {
+            String key = entry.getKey();
+            if (key != null && key.startsWith(prefix) && entry.getValue() instanceof Long) {
+                long ts = (Long) entry.getValue();
+                if (ts > latest) {
+                    latest = ts;
+                }
+            }
+        }
+        return latest;
     }
 
     public static void triggerRebirthWithAlarmManager(Context context) {

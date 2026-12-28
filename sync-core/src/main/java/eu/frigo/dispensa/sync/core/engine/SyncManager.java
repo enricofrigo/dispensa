@@ -23,6 +23,8 @@ public class SyncManager {
     public static final String SYNC_WEBDAV_DISPENSA_ID = "sync_webdav_dispensa_id";
     public static final String SYNC_WEBDAV_SYNCED_IDS = "sync_webdav_synced_ids";
     public static final String KEY_DEVICE_NAME = "pref_key_device_name";
+    public static final String KEY_LOG_MAX_AGE_DAYS = "pref_sync_log_max_age_days";
+    public static final String KEY_LOG_MAX_FILE_BYTES = "pref_sync_log_max_file_bytes";
     public static final String DEFAULT_PATH = "/";
     
     public static final String APP_FOLDER_NAME = "Dispensa";
@@ -37,6 +39,7 @@ public class SyncManager {
     public static final String DEFAULT_EVENTS_FOLDER = "events/";
     public static final String DEFAULT_DEVICES_FOLDER = "devices/";
     public static final String DEFAULT_SNAPSHOTS_FOLDER = "snapshots/";
+    public static final String DEFAULT_LOGS_FOLDER = "logs/";
     public static final String MANIFEST_JSON = "manifest.json";
 
     private static SyncManager instance;

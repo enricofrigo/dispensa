@@ -45,6 +45,12 @@ public class WebDavSyncEngine implements SyncEngine {
                 pantryPath,
                 dispensaId
         );
+        this.delegate.setLogRetentionPolicy(
+                eu.frigo.dispensa.sync.core.policy.LogRetentionPolicy.fromStrings(
+                        prefs.getString(SyncManager.KEY_LOG_MAX_AGE_DAYS, null),
+                        prefs.getString(SyncManager.KEY_LOG_MAX_FILE_BYTES, null)
+                )
+        );
     }
 
     @Override

@@ -134,6 +134,11 @@
             android:parentActivityName=".activity.MainActivity" />
 
         <activity
+            android:name=".activity.SyncLogActivity"
+            android:label="@string/title_sync_log"
+            android:parentActivityName=".activity.ManageDevicesActivity" />
+
+        <activity
             android:name=".activity.CategoryManagerActivity"
             android:label="@string/title_manage_categories"
             android:parentActivityName=".activity.SettingsActivity" />

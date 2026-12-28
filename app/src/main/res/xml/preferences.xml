@@ -131,6 +131,26 @@
             app:icon="@drawable/ic_info_24"
             app:selectable="false"/>
 
+        <ListPreference
+            app:key="pref_sync_log_max_age_days"
+            app:title="@string/pref_sync_log_max_age_title"
+            app:entries="@array/sync_log_max_age_entries"
+            app:entryValues="@array/sync_log_max_age_values"
+            app:defaultValue="90"
+            app:useSimpleSummaryProvider="true"
+            app:dependency="pref_sync_enabled"
+            app:icon="@drawable/ic_history_24"/>
+
+        <ListPreference
+            app:key="pref_sync_log_max_file_bytes"
+            app:title="@string/pref_sync_log_max_size_title"
+            app:entries="@array/sync_log_max_size_entries"
+            app:entryValues="@array/sync_log_max_size_values"
+            app:defaultValue="524288"
+            app:useSimpleSummaryProvider="true"
+            app:dependency="pref_sync_enabled"
+            app:icon="@drawable/ic_storage_24"/>
+
     </PreferenceCategory>
 
     <!-- 🗄️ Categoria 4: Dati, OpenFoodFacts e Avanzate -->
