@@ -266,10 +266,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
             queryMatchingList.addAll(originalProductList);
         } else {
             for (ProductWithCategoryDefinitions productWithDefs : originalProductList) {
-                String productName = productWithDefs.product.getProductName() != null ? productWithDefs.product.getProductName().toLowerCase(Locale.getDefault()) : "";
-                String barcode = productWithDefs.product.getBarcode() != null ? productWithDefs.product.getBarcode().toLowerCase(Locale.getDefault()) : "";
-
-                if (productName.contains(currentSearchQuery) || barcode.contains(currentSearchQuery)) {
+                if (ProductSearchMatcher.matches(productWithDefs, currentSearchQuery)) {
                     queryMatchingList.add(productWithDefs);
                 }
             }
