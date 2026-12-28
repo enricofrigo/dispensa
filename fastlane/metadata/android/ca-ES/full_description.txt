@@ -1,0 +1,40 @@
+Tingues sempre sota control el que tens a la cuina, redueix el malbaratament alimentari i estalvia temps al supermercat amb Dispensa!
+
+Dispensa és l'assistent gratuït, sense anuncis i de codi obert dissenyat per ajudar-te a organitzar la nevera, el congelador i el rebost en segons — tant pel teu compte com sincronitzat amb tota la família.
+
+🚀 AFEGEIX PRODUCTES EN SEGONS
+• Escàner de codis de barres: escaneja qualsevol codi de barres per obtenir automàticament noms i imatges gràcies a Open Food Facts.
+• OCR de data de caducitat: llegeix la data de caducitat directament de l'envàs amb la càmera sense haver d'escriure-la manualment.
+• Escàner de consum ràpid: utilitza l'escàner dedicat per reduir quantitats ràpidament a mesura que acabes els productes.
+
+🔔 NO TORNIS A LLENÇAR MENJAR
+• Recordatoris intel·ligents: rep notificacions abans que caduquin els aliments.
+• Seguiment d'envasos oberts: indica quants dies dura un producte un cop obert (p. ex., la llet s'ha de consumir en 3 dies) i l'aplicació recalcula la data de caducitat automàticament.
+• Estat visual clar: targetes amb colors perquè vegis d'un cop d'ull què està fresc, a punt de caducar (groc) o caducat (vermell).
+
+🗄️ ORGANITZACIÓ A MIDA
+• Ubicacions personalitzables: organitza els aliments entre Rebost, Nevera, Congelador, Celler o crea les teves pròpies ubicacions.
+• Categories i etiquetes: classifica els productes (p. ex., Lactis, Ecològic, Sense gluten) i filtra'ls o cerca'ls a l'instant.
+
+🛒 LLISTA DE LA COMPRA INTEGRADA
+• S'ha acabat un ingredient? Afegeix-lo a la llista de la compra amb un sol toc.
+• Marca els articles mentre compres i comparteix la llista amb qui vulguis.
+
+🔄 SINCRONITZACIÓ FAMILIAR (SENSE SERVIDORS PROPIETARIS)
+Comparteix un o diversos rebosts entre dispositius mantenint el control total sobre on es desen les teves dades:
+• Google Drive (fent servir el mateix compte de Google entre dispositius, p. ex., un compte familiar dedicat, per protegir el teu Drive personal)
+• Servidors WebDAV (Nextcloud, ownCloud, etc., també ideal entre comptes diferents)
+• Carpeta local / Syncthing (SAF)
+Convida els membres de la família en segons simplement escanejant un codi QR xifrat!
+
+🔒 PRIVACITAT PRIMER I 100% GRATUÏT
+• Funciona completament fora de línia: les teves dades es queden al teu dispositiu.
+• Sense comptes obligatoris, sense seguiment, sense anuncis ni subscripcions.
+• Còpies de seguretat completes: exporta i restaura la base de dades quan vulguis.
+• Idiomes compatibles: català, anglès, italià, alemany, grec, portuguès del Brasil, rus i txec.
+
+🤝 CODI OBERT I SUPORT
+Dispensa és un projecte de codi obert en constant evolució!
+Has trobat un error, tens una proposta o vols contribuir?
+Informa'n ràpidament a través del nostre bot de Telegram (no cal compte de GitHub): t.me/dispensaissuesbot
+O obre una incidència a GitHub: github.com/enricofrigo/dispensa/issues

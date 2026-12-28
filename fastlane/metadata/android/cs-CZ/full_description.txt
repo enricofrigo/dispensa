@@ -31,7 +31,7 @@ Pozvěte členy rodiny během několika sekund pouhým naskenováním šifrovan�
 • Funguje zcela offline: vaše data zůstávají ve vašem zařízení.
 • Žádné povinné účty, žádné sledování, žádné reklamy a žádné předplatné.
 • Kompletní zálohy: exportujte a obnovte svou databázi kdykoli potřebujete.
-• Podporované jazyky: čeština, angličtina, italština, němčina, řečtina, brazilská portugalština a ruština.
+• Podporované jazyky: čeština, angličtina, italština, němčina, řečtina, brazilská portugalština, ruština a katalánština.
 
 🤝 OPEN SOURCE A PODPORA
 Dispensa je neustále se rozvíjející open-source projekt!

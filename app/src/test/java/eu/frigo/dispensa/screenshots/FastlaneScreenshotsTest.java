@@ -78,7 +78,7 @@ import eu.frigo.dispensa.util.LocaleHelper;
 import eu.frigo.dispensa.util.ThemeHelper;
 
 /**
- * Generates localized Fastlane phone screenshots (it-IT, en-US, de-DE, el-GR, pt-BR, ru-RU, cs-CZ)
+ * Generates localized Fastlane phone screenshots (it-IT, en-US, de-DE, el-GR, pt-BR, ru-RU, cs-CZ, ca-ES)
  * in both Light and Dark themes for ALL defined Activities with realistic fake data on the JVM
  * using Robolectric Native Graphics.
  *
@@ -283,6 +283,20 @@ public class FastlaneScreenshotsTest {
                             "Mletá káva Espresso", "Parmezán 24 měsíců",
                             "Čerstvé bio mléko", "Po otevření uchovávejte v lednici při +4 °C",
                             "Mozzarella", "Kuchyňský tablet"
+                    );
+                case "ca":
+                    return new SampleCopy(
+                            "Rebost de casa", "Casa de la platja (Compartit)", "Aperitius oficina",
+                            "Nevera del celler", "Celler",
+                            "Llet fresca sencera", "Ecològica, consumir en 3 dies un cop oberta",
+                            "Rigatoni artesans", "Temps de cocció 12 min",
+                            "Salsa de tomàquet rústica", "100% tomàquets madurs",
+                            "Beguda de civada Barista", "Sense sucres afegits",
+                            "Lactis", "Ecològic", "Esmorzar",
+                            "Oli d'oliva verge extra", "Ous ecològics (6 u.)", "Farina de blat (1 kg)",
+                            "Cafè mòlt Espresso", "Formatge parmesà 24 mesos",
+                            "Llet fresca ecològica", "Conservar a la nevera a +4 °C un cop oberta",
+                            "Formatge mozzarella", "Tauleta de la cuina"
                     );
                 default:
                     return new SampleCopy(
@@ -579,6 +593,22 @@ public class FastlaneScreenshotsTest {
         SampleCopy copy = SampleCopy.forLanguage("cs");
         prepareEnvironment("cs", copy, true);
         captureAllActivitiesForLocale("cs-CZ", copy, "dark");
+    }
+
+    @Test
+    @Config(qualifiers = "ca-rES-w411dp-h891dp-notnight-xxhdpi")
+    public void captureCatalanLightScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("ca");
+        prepareEnvironment("ca", copy, false);
+        captureAllActivitiesForLocale("ca-ES", copy, "light");
+    }
+
+    @Test
+    @Config(qualifiers = "ca-rES-w411dp-h891dp-night-xxhdpi")
+    public void captureCatalanDarkScreenshots() throws Exception {
+        SampleCopy copy = SampleCopy.forLanguage("ca");
+        prepareEnvironment("ca", copy, true);
+        captureAllActivitiesForLocale("ca-ES", copy, "dark");
     }
 
     private void captureAllActivitiesForLocale(String fastlaneLocaleDir, SampleCopy copy, String themeSuffix) throws Exception {
