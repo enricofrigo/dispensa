@@ -390,6 +390,15 @@
                 app:chipSpacingHorizontal="8dp"
                 app:chipSpacingVertical="4dp"/>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonSuggestExpiryFromCategory"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/category_suggest_expiry_button"
+                app:icon="@drawable/ic_calendar_24" />
+
             <!-- Chip verranno aggiunti programmaticamente -->
             <LinearLayout
                 android:layout_width="match_parent"

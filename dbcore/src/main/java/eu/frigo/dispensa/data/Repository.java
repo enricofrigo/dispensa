@@ -489,12 +489,19 @@ public class Repository {
                         if (existingCategory == null) {
                             CategoryDefinition newCategoryDef = new CategoryDefinition(apiTag);
                             newCategoryDef.setLanguageCode(apiTag.split(":")[0]);
-                            long newCategoryIdLong = categoryDefinitionDao.insert(newCategoryDef);
-                            categoryId = (int) newCategoryIdLong;
+                            long newCategoryIdLong = categoryDefinitionDao.insertIgnore(newCategoryDef);
+                            if (newCategoryIdLong == -1) {
+                                CategoryDefinition reloaded = categoryDefinitionDao.getCategoryByTagName(apiTag);
+                                categoryId = reloaded != null ? reloaded.categoryId : -1;
+                            } else {
+                                categoryId = (int) newCategoryIdLong;
+                            }
                         } else {
                             categoryId = existingCategory.categoryId;
                         }
-                        linksToInsert.add(new ProductCategoryLink(productId, categoryId));
+                        if (categoryId > 0) {
+                            linksToInsert.add(new ProductCategoryLink(productId, categoryId));
+                        }
                     }
                     if (!linksToInsert.isEmpty()) {
                         productCategoryLinkDao.insertAll(linksToInsert);
@@ -543,12 +550,19 @@ public class Repository {
                         if (existingCategory == null) {
                             CategoryDefinition newCategoryDef = new CategoryDefinition(apiTag);
                             newCategoryDef.setLanguageCode(apiTag.split(":")[0]);
-                            long newCategoryIdLong = categoryDefinitionDao.insert(newCategoryDef);
-                            categoryId = (int) newCategoryIdLong;
+                            long newCategoryIdLong = categoryDefinitionDao.insertIgnore(newCategoryDef);
+                            if (newCategoryIdLong == -1) {
+                                CategoryDefinition reloaded = categoryDefinitionDao.getCategoryByTagName(apiTag);
+                                categoryId = reloaded != null ? reloaded.categoryId : -1;
+                            } else {
+                                categoryId = (int) newCategoryIdLong;
+                            }
                         } else {
                             categoryId = existingCategory.categoryId;
                         }
-                        linksToInsert.add(new ProductCategoryLink(productId, categoryId));
+                        if (categoryId > 0) {
+                            linksToInsert.add(new ProductCategoryLink(productId, categoryId));
+                        }
                     }
                     if (!linksToInsert.isEmpty()) {
                         productCategoryLinkDao.insertAll(linksToInsert);

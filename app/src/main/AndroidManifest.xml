@@ -133,6 +133,11 @@
             android:label="@string/title_manage_devices"
             android:parentActivityName=".activity.MainActivity" />
 
+        <activity
+            android:name=".activity.CategoryManagerActivity"
+            android:label="@string/title_manage_categories"
+            android:parentActivityName=".activity.SettingsActivity" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

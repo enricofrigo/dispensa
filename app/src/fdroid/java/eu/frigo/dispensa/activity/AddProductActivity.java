@@ -436,6 +436,10 @@ public class AddProductActivity extends AppCompatActivity {
         }
 
         buttonAddCategory.setOnClickListener(v -> addNewCategoryTag());
+        View btnSuggestExpiry = findViewById(R.id.buttonSuggestExpiryFromCategory);
+        if (btnSuggestExpiry != null) {
+            btnSuggestExpiry.setOnClickListener(v -> showCategoryShelfLifeSuggestion());
+        }
         editTextNewCategory.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 addNewCategoryTag();
@@ -995,6 +999,26 @@ public class AddProductActivity extends AppCompatActivity {
             }
             editTextNewCategory.setText("");
         }
+    }
+
+    private void showCategoryShelfLifeSuggestion() {
+        int pos = spinnerStorageLocation != null ? spinnerStorageLocation.getSelectedItemPosition() : -1;
+        StorageLocation selectedLoc = (pos >= 0 && pos < availableLocations.size()) ? availableLocations.get(pos) : null;
+        eu.frigo.dispensa.ui.CategoryShelfLifePickerDialog.show(this, selectedLoc, (category, days, suggestedExpiryMs) -> {
+            if (category.tagName != null && currentProductTagsSet.add(category.tagName)) {
+                updateChipGroup();
+            }
+            calendar.setTimeInMillis(suggestedExpiryMs);
+            if (editTextExpiryDate != null) {
+                editTextExpiryDate.setText(DateConverter.formatTimestampToDisplayDate(suggestedExpiryMs));
+                editTextExpiryDate.setError(null);
+            }
+            Toast.makeText(this,
+                    getString(R.string.category_suggest_applied_toast,
+                            eu.frigo.dispensa.util.CategoryShelfLifeHelper.getLocalizedDisplayName(this, category),
+                            eu.frigo.dispensa.util.CategoryShelfLifeHelper.formatShelfLifeShort(this, days)),
+                    Toast.LENGTH_LONG).show();
+        });
     }
 
     private void checkCameraPermissionAndStartScanner() {

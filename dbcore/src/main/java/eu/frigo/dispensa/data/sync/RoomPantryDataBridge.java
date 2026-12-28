@@ -501,11 +501,19 @@ public class RoomPantryDataBridge implements PantryDataBridge {
                 if (cleanTag.contains(":")) {
                     newDef.setLanguageCode(cleanTag.split(":")[0]);
                 }
-                catId = (int) db.categoryDefinitionDao().insert(newDef);
+                long insertedId = db.categoryDefinitionDao().insertIgnore(newDef);
+                if (insertedId == -1) {
+                    CategoryDefinition reloaded = db.categoryDefinitionDao().getCategoryByTagName(cleanTag);
+                    catId = reloaded != null ? reloaded.categoryId : -1;
+                } else {
+                    catId = (int) insertedId;
+                }
             } else {
                 catId = existing.categoryId;
             }
-            linksToInsert.add(new ProductCategoryLink(productId, catId));
+            if (catId > 0) {
+                linksToInsert.add(new ProductCategoryLink(productId, catId));
+            }
         }
         if (!linksToInsert.isEmpty()) {
             db.productCategoryLinkDao().insertAll(linksToInsert);

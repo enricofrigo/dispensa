@@ -16,8 +16,14 @@ public interface CategoryDefinitionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insert(CategoryDefinition categoryDefinition);
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    long insertIgnore(CategoryDefinition categoryDefinition);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertAll(List<CategoryDefinition> categoryDefinition);
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    void insertAllIgnore(List<CategoryDefinition> categoryDefinitions);
 
     @Update
     void update(CategoryDefinition categoryDefinition);
@@ -28,7 +34,7 @@ public interface CategoryDefinitionDao {
     @Query("DELETE FROM categories_definitions")
     void deleteAllCategoryDefinitions();
 
-    @Query("SELECT * FROM categories_definitions ")
+    @Query("SELECT * FROM categories_definitions ORDER BY is_predefined DESC, tag_name ASC")
     LiveData<List<CategoryDefinition>> getAllCategoryDefinitions();
 
     @Query("SELECT * FROM categories_definitions WHERE category_id = :categoryDefinitionId")
@@ -37,6 +43,12 @@ public interface CategoryDefinitionDao {
     @Query("SELECT * FROM categories_definitions WHERE tag_name = :apiTag")
     CategoryDefinition getCategoryByTagName(String apiTag);
 
-    @Query("SELECT * FROM categories_definitions")
+    @Query("SELECT * FROM categories_definitions ORDER BY is_predefined DESC, tag_name ASC")
     List<CategoryDefinition> getAllCategoryDefinitionsSync();
+
+    @Query("SELECT COUNT(*) FROM product_category_links WHERE category_id_fk = :categoryId")
+    int countProductLinksForCategory(int categoryId);
+
+    @Query("SELECT COUNT(*) FROM categories_definitions WHERE is_predefined = 1")
+    int countPredefinedCategories();
 }

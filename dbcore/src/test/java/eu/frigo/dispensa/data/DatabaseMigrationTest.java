@@ -149,7 +149,7 @@ public class DatabaseMigrationTest {
 
         // 2. Apri con Room fornendo le migrazioni necessarie fino alla versione corrente
         AppDatabase roomDb = Room.databaseBuilder(context, AppDatabase.class, TEST_DB_NAME)
-                .addMigrations(AppDatabase.MIGRATION_12_21, AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_23_24)
+                .addMigrations(AppDatabase.MIGRATION_12_21, AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_23_24, AppDatabase.MIGRATION_24_25)
                 .allowMainThreadQueries()
                 .build();
 
@@ -280,7 +280,7 @@ public class DatabaseMigrationTest {
 
         // 2. Apri con Room fornendo MIGRATION_20_21, MIGRATION_21_22 e MIGRATION_22_23
         AppDatabase roomDb = Room.databaseBuilder(context, AppDatabase.class, TEST_DB_NAME)
-                .addMigrations(AppDatabase.MIGRATION_20_21, AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_23_24)
+                .addMigrations(AppDatabase.MIGRATION_20_21, AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_23_24, AppDatabase.MIGRATION_24_25)
                 .allowMainThreadQueries()
                 .build();
 
@@ -348,7 +348,7 @@ public class DatabaseMigrationTest {
 
         // 2. Apri con Room fornendo MIGRATION_21_22 e MIGRATION_22_23
         AppDatabase roomDb = Room.databaseBuilder(context, AppDatabase.class, TEST_DB_NAME)
-                .addMigrations(AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_23_24)
+                .addMigrations(AppDatabase.MIGRATION_21_22, AppDatabase.MIGRATION_22_23, AppDatabase.MIGRATION_23_24, AppDatabase.MIGRATION_24_25)
                 .allowMainThreadQueries()
                 .build();
 
@@ -407,7 +407,7 @@ public class DatabaseMigrationTest {
         db.close();
 
         AppDatabase roomDb = Room.databaseBuilder(context, AppDatabase.class, TEST_DB_NAME)
-                .addMigrations(AppDatabase.MIGRATION_23_24)
+                .addMigrations(AppDatabase.MIGRATION_23_24, AppDatabase.MIGRATION_24_25)
                 .allowMainThreadQueries()
                 .build();
 
@@ -424,6 +424,79 @@ public class DatabaseMigrationTest {
                 roomDb.productStockTargetDao().getByProductKeySync(1, "8001234567890");
         Assert.assertNotNull(saved);
         Assert.assertEquals(5, saved.targetQuantity);
+
+        roomDb.close();
+    }
+
+    @Test
+    public void testMigration24To25_addsShelfLifeColumnsAndStorageTypeBackfill() throws Exception {
+        SupportSQLiteDatabase db = createDatabase(24);
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `dispense` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT, `is_default` INTEGER NOT NULL DEFAULT 0, `last_modified` INTEGER NOT NULL DEFAULT 0, `remote_id` TEXT, `device_owner_id` TEXT, `device_owner_name` TEXT)");
+        db.execSQL("INSERT INTO dispense (id, name, is_default, last_modified) VALUES (1, 'Dispensa', 1, 1000)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `products` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sync_uuid` TEXT, `dispensa_id` INTEGER NOT NULL DEFAULT 1, `barcode` TEXT, `quantity` INTEGER NOT NULL, `expiry_date` INTEGER, `product_name` TEXT, `image_url` TEXT, `storage_location` TEXT, `opened_date` INTEGER NOT NULL DEFAULT 0, `shelf_life_after_opening_days` INTEGER NOT NULL DEFAULT -1, `remaining_percentage` INTEGER NOT NULL DEFAULT 100, `note` TEXT, `last_modified` INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_products_storage_location` ON `products` (`storage_location`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_products_dispensa_id` ON `products` (`dispensa_id`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_products_dispensa_id_sync_uuid` ON `products` (`dispensa_id`, `sync_uuid`)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `storage_locations` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `dispensa_id` INTEGER NOT NULL DEFAULT 1, `name` TEXT, `internal_key` TEXT, `order_index` INTEGER NOT NULL, `is_default` INTEGER NOT NULL DEFAULT 0, `is_predefined` INTEGER NOT NULL DEFAULT 0, `last_modified` INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_storage_locations_internal_key_dispensa_id` ON `storage_locations` (`internal_key`, `dispensa_id`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_storage_locations_dispensa_id` ON `storage_locations` (`dispensa_id`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_storage_locations_order_index` ON `storage_locations` (`order_index`)");
+        db.execSQL("INSERT INTO storage_locations (id, dispensa_id, name, internal_key, order_index, is_default, is_predefined) VALUES (1, 1, 'PANTRY', 'PANTRY', 0, 1, 1)");
+        db.execSQL("INSERT INTO storage_locations (id, dispensa_id, name, internal_key, order_index, is_default, is_predefined) VALUES (2, 1, 'FRIDGE', 'FRIDGE', 1, 0, 1)");
+        db.execSQL("INSERT INTO storage_locations (id, dispensa_id, name, internal_key, order_index, is_default, is_predefined) VALUES (3, 1, 'FREEZER', 'FREEZER', 2, 0, 1)");
+        db.execSQL("INSERT INTO storage_locations (id, dispensa_id, name, internal_key, order_index, is_default, is_predefined) VALUES (4, 1, 'Cantina', 'CUSTOM_CELLAR', 3, 0, 0)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `shopping_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sync_uuid` TEXT, `dispensa_id` INTEGER NOT NULL DEFAULT 1, `name` TEXT, `quantity` INTEGER NOT NULL, `checked` INTEGER NOT NULL, `last_modified` INTEGER NOT NULL DEFAULT 0, `product_key` TEXT)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_dispensa_id` ON `shopping_items` (`dispensa_id`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_dispensa_id_sync_uuid` ON `shopping_items` (`dispensa_id`, `sync_uuid`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_dispensa_id_product_key` ON `shopping_items` (`dispensa_id`, `product_key`)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `categories_definitions` (`category_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tag_name` TEXT, `display_name_it` TEXT, `language_code` TEXT, `color_hex` TEXT)");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_categories_definitions_tag_name` ON `categories_definitions` (`tag_name`)");
+        db.execSQL("INSERT INTO categories_definitions (category_id, tag_name, display_name_it) VALUES (1, 'en:custom-tag', 'Custom')");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `product_category_links` (`product_id_fk` INTEGER NOT NULL, `category_id_fk` INTEGER NOT NULL, PRIMARY KEY(`product_id_fk`, `category_id_fk`), FOREIGN KEY(`product_id_fk`) REFERENCES `products`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(`category_id_fk`) REFERENCES `categories_definitions`(`category_id`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_product_category_links_product_id_fk` ON `product_category_links` (`product_id_fk`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_product_category_links_category_id_fk` ON `product_category_links` (`category_id_fk`)");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS `openfoodfact_cache` (`barcode` TEXT NOT NULL, `product_name` TEXT, `image_local_path` TEXT, `categories_tags` TEXT, `timestamp_ms` INTEGER NOT NULL, PRIMARY KEY(`barcode`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `sync_outbox` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `syncId` TEXT, `dataType` TEXT, `payload` TEXT, `timestamp` INTEGER NOT NULL, `isSynced` INTEGER NOT NULL, `dispensa_id` INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `joined_pantry_configs` (`dispensa_id` INTEGER NOT NULL, `provider_id` TEXT NOT NULL DEFAULT 'webdav', `url` TEXT, `username` TEXT, `password` TEXT, `path` TEXT, `is_shared` INTEGER NOT NULL, `pantry_key` TEXT, `config_payload` TEXT, `remote_pantry_id` TEXT, PRIMARY KEY(`dispensa_id`))");
+        db.execSQL("CREATE TABLE IF NOT EXISTS `product_stock_targets` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sync_uuid` TEXT, `dispensa_id` INTEGER NOT NULL DEFAULT 1, `product_key` TEXT NOT NULL, `barcode` TEXT, `display_name` TEXT NOT NULL, `target_quantity` INTEGER NOT NULL, `last_modified` INTEGER NOT NULL DEFAULT 0)");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_product_stock_targets_dispensa_id_product_key` ON `product_stock_targets` (`dispensa_id`, `product_key`)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_product_stock_targets_dispensa_id_sync_uuid` ON `product_stock_targets` (`dispensa_id`, `sync_uuid`)");
+
+        db.setVersion(24);
+        db.close();
+
+        AppDatabase roomDb = Room.databaseBuilder(context, AppDatabase.class, TEST_DB_NAME)
+                .addMigrations(AppDatabase.MIGRATION_24_25)
+                .allowMainThreadQueries()
+                .build();
+
+        Assert.assertEquals("PANTRY", roomDb.storageLocationDao().getLocationByInternalKeySync("PANTRY", 1).storageType);
+        Assert.assertEquals("FRIDGE", roomDb.storageLocationDao().getLocationByInternalKeySync("FRIDGE", 1).storageType);
+        Assert.assertEquals("FREEZER", roomDb.storageLocationDao().getLocationByInternalKeySync("FREEZER", 1).storageType);
+        Assert.assertNull(roomDb.storageLocationDao().getLocationByInternalKeySync("CUSTOM_CELLAR", 1).storageType);
+
+        eu.frigo.dispensa.data.category.CategoryDefinition custom =
+                roomDb.categoryDefinitionDao().getCategoryByTagName("en:custom-tag");
+        Assert.assertNotNull(custom);
+        Assert.assertFalse(custom.isPredefined);
+        Assert.assertNull(custom.freezerShelfLifeDays);
+        Assert.assertNull(custom.fridgeShelfLifeDays);
+        Assert.assertNull(custom.pantryShelfLifeDays);
+
+        eu.frigo.dispensa.data.category.PredefinedCategories.seedIfMissing(roomDb.categoryDefinitionDao());
+        eu.frigo.dispensa.data.category.CategoryDefinition bakery =
+                roomDb.categoryDefinitionDao().getCategoryByTagName(eu.frigo.dispensa.data.category.PredefinedCategories.TAG_BAKERY);
+        Assert.assertNotNull(bakery);
+        Assert.assertTrue(bakery.isPredefined);
+        Assert.assertEquals(Integer.valueOf(90), bakery.freezerShelfLifeDays);
+        Assert.assertEquals(Integer.valueOf(4), bakery.pantryShelfLifeDays);
 
         roomDb.close();
     }

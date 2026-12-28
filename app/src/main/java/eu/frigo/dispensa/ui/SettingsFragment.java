@@ -90,6 +90,14 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             });
         }
 
+        Preference manageCategoriesPref = findPreference("pref_manage_categories");
+        if (manageCategoriesPref != null) {
+            manageCategoriesPref.setOnPreferenceClickListener(preference -> {
+                startActivity(new Intent(requireContext(), eu.frigo.dispensa.activity.CategoryManagerActivity.class));
+                return true;
+            });
+        }
+
         Preference replayOnboardingPref = findPreference("pref_replay_onboarding");
         if (replayOnboardingPref != null) {
             replayOnboardingPref.setOnPreferenceClickListener(preference -> {

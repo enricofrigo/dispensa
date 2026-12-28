@@ -15,14 +15,17 @@ public class PredefinedData {
 
         StorageLocation fridge = new StorageLocation(LOCATION_FRIDGE, LOCATION_FRIDGE, 1, false, true);
         fridge.dispensaId = dispensaId;
+        fridge.storageType = StorageLocation.TYPE_FRIDGE;
         locations.add(fridge);
 
         StorageLocation freezer = new StorageLocation(LOCATION_FREEZER, LOCATION_FREEZER, 2, false, true);
         freezer.dispensaId = dispensaId;
+        freezer.storageType = StorageLocation.TYPE_FREEZER;
         locations.add(freezer);
 
         StorageLocation pantry = new StorageLocation(LOCATION_PANTRY, LOCATION_PANTRY, 0, true, true);
         pantry.dispensaId = dispensaId;
+        pantry.storageType = StorageLocation.TYPE_PANTRY;
         locations.add(pantry); // Dispensa come default, ordine 0
 
         return locations;

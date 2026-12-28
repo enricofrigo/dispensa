@@ -42,9 +42,17 @@ public class StorageLocation {
     @ColumnInfo(name = "is_predefined", defaultValue = "0") // Per marcare le location predefinite
     public boolean isPredefined; // es. FRIDGE, FREEZER, PANTRY iniziali
 
+    public static final String TYPE_FREEZER = "FREEZER";
+    public static final String TYPE_FRIDGE = "FRIDGE";
+    public static final String TYPE_PANTRY = "PANTRY";
+
     @SerializedName("last_modified")
     @ColumnInfo(name = "last_modified", defaultValue = "0")
     public long lastModified = 0L;
+
+    @SerializedName("storage_type")
+    @ColumnInfo(name = "storage_type")
+    public String storageType; // Opzionale: "FREEZER", "FRIDGE", "PANTRY"
 
     @Ignore
     public StorageLocation() {
@@ -97,6 +105,14 @@ public class StorageLocation {
 
     public void setPredefined(boolean predefined) {
         isPredefined = predefined;
+    }
+
+    public String getStorageType() {
+        return storageType;
+    }
+
+    public void setStorageType(String storageType) {
+        this.storageType = storageType;
     }
 
     public StorageLocation(String name, String internalKey, int orderIndex, boolean isDefault, boolean isPredefined) {

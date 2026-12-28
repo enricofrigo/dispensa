@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 import eu.frigo.dispensa.data.backup.PreMigrationBackupHelper;
 import eu.frigo.dispensa.data.category.CategoryDefinition;
 import eu.frigo.dispensa.data.category.CategoryDefinitionDao;
+import eu.frigo.dispensa.data.category.PredefinedCategories;
 import eu.frigo.dispensa.data.category.ProductCategoryLink;
 import eu.frigo.dispensa.data.category.ProductCategoryLinkDao;
 import eu.frigo.dispensa.data.dispensa.Dispensa;
@@ -48,7 +49,7 @@ import eu.frigo.dispensa.sync.core.engine.InstallationIdProvider;
         version = AppDatabase.DB_VERSION)
 public abstract class AppDatabase extends RoomDatabase {
 
-    public static final int DB_VERSION = 24;
+    public static final int DB_VERSION = 25;
 
     public abstract ProductDao productDao();
     public abstract CategoryDefinitionDao categoryDefinitionDao();
@@ -218,6 +219,21 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_24_25 = new Migration(24, 25) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `categories_definitions` ADD COLUMN `freezer_shelf_life_days` INTEGER");
+            database.execSQL("ALTER TABLE `categories_definitions` ADD COLUMN `fridge_shelf_life_days` INTEGER");
+            database.execSQL("ALTER TABLE `categories_definitions` ADD COLUMN `pantry_shelf_life_days` INTEGER");
+            database.execSQL("ALTER TABLE `categories_definitions` ADD COLUMN `is_predefined` INTEGER NOT NULL DEFAULT 0");
+
+            database.execSQL("ALTER TABLE `storage_locations` ADD COLUMN `storage_type` TEXT");
+            database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'FREEZER' WHERE `internal_key` = 'FREEZER'");
+            database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'FRIDGE' WHERE `internal_key` = 'FRIDGE'");
+            database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'PANTRY' WHERE `internal_key` = 'PANTRY'");
+        }
+    };
+
     static final Migration MIGRATION_6_7 = new Migration(6,7) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
@@ -276,6 +292,8 @@ public abstract class AppDatabase extends RoomDatabase {
                                         Log.d("AppDatabase", "Prepopolamento Dispensa e StorageLocations completato.");
                                     }
 
+                                    PredefinedCategories.seedIfMissing(database.categoryDefinitionDao());
+
                                     InitialDataSeeder seeder = initialDataSeeder;
                                     if (seeder != null) {
                                         try {
@@ -291,7 +309,12 @@ public abstract class AppDatabase extends RoomDatabase {
                         @Override
                         public void onOpen(@NonNull SupportSQLiteDatabase db) {
                             super.onOpen(db);
-                            // Rimosso prepopolamento ridondante che causava doppia inizializzazione
+                            databaseWriteExecutor.execute(() -> {
+                                AppDatabase database = INSTANCE;
+                                if (database != null && database.categoryDefinitionDao().countPredefinedCategories() == 0) {
+                                    PredefinedCategories.seedIfMissing(database.categoryDefinitionDao());
+                                }
+                            });
                         }
                     };
 
@@ -308,6 +331,7 @@ public abstract class AppDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_21_22)
                             .addMigrations(MIGRATION_22_23)
                             .addMigrations(MIGRATION_23_24)
+                            .addMigrations(MIGRATION_24_25)
                             .addCallback(sRoomDatabaseCallback)
                             //.fallbackToDestructiveMigration()
                             .build();

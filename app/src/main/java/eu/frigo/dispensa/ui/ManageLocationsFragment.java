@@ -198,6 +198,11 @@ public class ManageLocationsFragment extends Fragment implements
                 : getString(R.string.edit_location);
         builder.setTitle(dialogTitle);
 
+        android.widget.LinearLayout container = new android.widget.LinearLayout(requireContext());
+        container.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padPx = (int) (20 * getResources().getDisplayMetrics().density);
+        container.setPadding(padPx, padPx / 2, padPx, 0);
+
         final EditText input = new EditText(getContext());
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         final int MAX_LOCATION_NAME_LENGTH = 25;
@@ -210,7 +215,46 @@ public class ManageLocationsFragment extends Fragment implements
                 input.setEnabled(false);
             }
         }
-        builder.setView(input);
+        container.addView(input);
+
+        final android.widget.TextView typeLabel = new android.widget.TextView(requireContext());
+        typeLabel.setText(R.string.location_storage_type_label);
+        typeLabel.setPadding(0, padPx / 2, 0, padPx / 4);
+        container.addView(typeLabel);
+
+        final String[] typeValues = {
+                null,
+                StorageLocation.TYPE_FREEZER,
+                StorageLocation.TYPE_FRIDGE,
+                StorageLocation.TYPE_PANTRY
+        };
+        final String[] typeLabels = {
+                getString(R.string.location_storage_type_none),
+                getString(R.string.default_location_freezer_entry),
+                getString(R.string.default_location_fridge_entry),
+                getString(R.string.default_location_pantry_entry)
+        };
+        final android.widget.Spinner typeSpinner = new android.widget.Spinner(requireContext());
+        android.widget.ArrayAdapter<String> typeAdapter = new android.widget.ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_spinner_item, typeLabels);
+        typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        typeSpinner.setAdapter(typeAdapter);
+
+        if (existingLocation != null) {
+            String currentType = eu.frigo.dispensa.util.CategoryShelfLifeHelper.resolveStorageType(existingLocation);
+            for (int i = 0; i < typeValues.length; i++) {
+                if (currentType != null && currentType.equals(typeValues[i])) {
+                    typeSpinner.setSelection(i);
+                    break;
+                }
+            }
+            if (existingLocation.isPredefined()) {
+                typeSpinner.setEnabled(false);
+            }
+        }
+        container.addView(typeSpinner);
+
+        builder.setView(container);
         builder.setPositiveButton(existingLocation == null ? getString(R.string.add) : getString(R.string.save),
                 (dialog, which) -> {
                     String locationName = input.getText().toString().trim();
@@ -219,6 +263,7 @@ public class ManageLocationsFragment extends Fragment implements
                                 .show();
                         return;
                     }
+                    String selectedType = typeValues[typeSpinner.getSelectedItemPosition()];
 
                     if (existingLocation == null) { // Aggiungi Nuova
                         StorageLocation newLocation = new StorageLocation(
@@ -228,6 +273,7 @@ public class ManageLocationsFragment extends Fragment implements
                                 false, // isDefault
                                 false // isPredefined
                         );
+                        newLocation.setStorageType(selectedType);
                         locationViewModel.insert(newLocation);
 
                         Toast.makeText(getContext(),
@@ -236,6 +282,7 @@ public class ManageLocationsFragment extends Fragment implements
                     } else {
                         if (!existingLocation.isPredefined()) {
                             existingLocation.setName(locationName);
+                            existingLocation.setStorageType(selectedType);
                         }
                         locationViewModel.update(existingLocation);
                         Toast.makeText(getContext(), getString(R.string.notify_update_location), Toast.LENGTH_SHORT)

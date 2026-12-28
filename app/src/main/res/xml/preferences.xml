@@ -76,6 +76,12 @@
             app:icon="@drawable/ic_hourglass_24"
             android:inputType="number"/>
 
+        <Preference
+            app:key="pref_manage_categories"
+            app:title="@string/pref_manage_categories_title"
+            app:summary="@string/pref_manage_categories_summary"
+            app:icon="@drawable/ic_palette_24"/>
+
     </PreferenceCategory>
 
     <!-- ☁️ Categoria 3: Sincronizzazione e Condivisione -->
