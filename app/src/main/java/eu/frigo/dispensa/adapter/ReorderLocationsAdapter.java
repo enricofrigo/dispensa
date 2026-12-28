@@ -96,9 +96,10 @@ public class ReorderLocationsAdapter extends RecyclerView.Adapter<ReorderLocatio
                 });
             }
 
-            if (location.isPredefined() && eu.frigo.dispensa.util.LocationFormatter.getIcon(location) != null) {
+            Integer customOrPredefinedIcon = eu.frigo.dispensa.util.LocationFormatter.getIcon(location);
+            if (customOrPredefinedIcon != null) {
                 holder.locationIcon.setVisibility(View.VISIBLE);
-                holder.locationIcon.setImageResource(eu.frigo.dispensa.util.LocationFormatter.getIcon(location));
+                holder.locationIcon.setImageResource(customOrPredefinedIcon);
             } else {
                 holder.locationIcon.setVisibility(View.GONE);
             }

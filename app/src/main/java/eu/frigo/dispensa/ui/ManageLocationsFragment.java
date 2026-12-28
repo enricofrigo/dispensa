@@ -254,7 +254,101 @@ public class ManageLocationsFragment extends Fragment implements
         }
         container.addView(typeSpinner);
 
-        builder.setView(container);
+        // Icon picker (only for custom locations)
+        final String[] selectedIconKey = { existingLocation != null ? existingLocation.getIconKey() : null };
+        if (existingLocation == null || !existingLocation.isPredefined()) {
+            final android.widget.LinearLayout iconHeader = new android.widget.LinearLayout(requireContext());
+            iconHeader.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            iconHeader.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            iconHeader.setPadding(0, padPx / 2, 0, padPx / 4);
+
+            final android.widget.TextView iconLabel = new android.widget.TextView(requireContext());
+            iconLabel.setText(R.string.location_icon_label);
+            iconLabel.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            iconHeader.addView(iconLabel);
+
+            final android.widget.TextView clearIconBtn = new android.widget.TextView(requireContext());
+            clearIconBtn.setText(R.string.location_icon_none);
+            clearIconBtn.setPadding(padPx / 3, padPx / 6, padPx / 3, padPx / 6);
+            clearIconBtn.setClickable(true);
+            clearIconBtn.setFocusable(true);
+            android.util.TypedValue outValue = new android.util.TypedValue();
+            requireContext().getTheme().resolveAttribute(
+                    android.R.attr.selectableItemBackgroundBorderless, outValue, true);
+            clearIconBtn.setBackgroundResource(outValue.resourceId);
+            iconHeader.addView(clearIconBtn);
+            container.addView(iconHeader);
+
+            final android.widget.GridLayout iconGrid = new android.widget.GridLayout(requireContext());
+            iconGrid.setColumnCount(5);
+            iconGrid.setUseDefaultMargins(false);
+            final float density = getResources().getDisplayMetrics().density;
+            final int cellSize = (int) (46 * density);
+            final int cellMargin = (int) (4 * density);
+            final int iconPad = (int) (10 * density);
+
+            final int colorPrimary = resolveThemeColor(com.google.android.material.R.attr.colorPrimary);
+            final int colorPrimaryContainer = resolveThemeColor(com.google.android.material.R.attr.colorPrimaryContainer);
+            final int colorOnPrimaryContainer = resolveThemeColor(com.google.android.material.R.attr.colorOnPrimaryContainer);
+            final int colorNormal = resolveThemeColor(androidx.appcompat.R.attr.colorControlNormal);
+
+            final List<android.widget.ImageButton> iconButtons = new ArrayList<>();
+            final List<eu.frigo.dispensa.util.LocationIconCatalog.IconOption> iconOptions =
+                    eu.frigo.dispensa.util.LocationIconCatalog.getAll();
+
+            final Runnable updateSelectionUi = () -> {
+                for (int i = 0; i < iconOptions.size(); i++) {
+                    String key = iconOptions.get(i).key;
+                    android.widget.ImageButton btn = iconButtons.get(i);
+                    boolean isSelected = key.equals(selectedIconKey[0]);
+                    android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                    bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    if (isSelected) {
+                        bg.setColor(colorPrimaryContainer);
+                        bg.setStroke((int) (2 * density), colorPrimary);
+                        btn.setImageTintList(android.content.res.ColorStateList.valueOf(colorOnPrimaryContainer));
+                    } else {
+                        bg.setColor(android.graphics.Color.TRANSPARENT);
+                        btn.setImageTintList(android.content.res.ColorStateList.valueOf(colorNormal));
+                    }
+                    btn.setBackground(bg);
+                }
+                clearIconBtn.setAlpha(selectedIconKey[0] == null ? 0.4f : 1f);
+                clearIconBtn.setEnabled(selectedIconKey[0] != null);
+            };
+
+            clearIconBtn.setOnClickListener(v -> {
+                selectedIconKey[0] = null;
+                updateSelectionUi.run();
+            });
+
+            for (eu.frigo.dispensa.util.LocationIconCatalog.IconOption option : iconOptions) {
+                android.widget.ImageButton btn = new android.widget.ImageButton(requireContext());
+                btn.setImageResource(option.drawableRes);
+                btn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                btn.setPadding(iconPad, iconPad, iconPad, iconPad);
+                btn.setContentDescription(option.key);
+                android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams();
+                lp.width = cellSize;
+                lp.height = cellSize;
+                lp.setMargins(cellMargin, cellMargin, cellMargin, cellMargin);
+                btn.setLayoutParams(lp);
+                btn.setOnClickListener(v -> {
+                    selectedIconKey[0] = option.key.equals(selectedIconKey[0]) ? null : option.key;
+                    updateSelectionUi.run();
+                });
+                iconButtons.add(btn);
+                iconGrid.addView(btn);
+            }
+            updateSelectionUi.run();
+            container.addView(iconGrid);
+        }
+
+        android.widget.ScrollView scrollView = new android.widget.ScrollView(requireContext());
+        scrollView.addView(container);
+
+        builder.setView(scrollView);
         builder.setPositiveButton(existingLocation == null ? getString(R.string.add) : getString(R.string.save),
                 (dialog, which) -> {
                     String locationName = input.getText().toString().trim();
@@ -274,6 +368,7 @@ public class ManageLocationsFragment extends Fragment implements
                                 false // isPredefined
                         );
                         newLocation.setStorageType(selectedType);
+                        newLocation.setIconKey(selectedIconKey[0]);
                         locationViewModel.insert(newLocation);
 
                         Toast.makeText(getContext(),
@@ -283,6 +378,7 @@ public class ManageLocationsFragment extends Fragment implements
                         if (!existingLocation.isPredefined()) {
                             existingLocation.setName(locationName);
                             existingLocation.setStorageType(selectedType);
+                            existingLocation.setIconKey(selectedIconKey[0]);
                         }
                         locationViewModel.update(existingLocation);
                         Toast.makeText(getContext(), getString(R.string.notify_update_location), Toast.LENGTH_SHORT)
@@ -291,5 +387,14 @@ public class ManageLocationsFragment extends Fragment implements
                 });
         builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.cancel());
         builder.show();
+    }
+
+    private int resolveThemeColor(int attrRes) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        requireContext().getTheme().resolveAttribute(attrRes, tv, true);
+        if (tv.resourceId != 0) {
+            return androidx.core.content.ContextCompat.getColor(requireContext(), tv.resourceId);
+        }
+        return tv.data;
     }
 }

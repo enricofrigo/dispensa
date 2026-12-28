@@ -43,6 +43,7 @@ public class LocationViewPagerAdapter extends FragmentStateAdapter {
             if (a.dispensaId != b.dispensaId
                     || !java.util.Objects.equals(a.getInternalKey(), b.getInternalKey())
                     || !java.util.Objects.equals(a.getName(), b.getName())
+                    || !java.util.Objects.equals(a.getIconKey(), b.getIconKey())
                     || a.isPredefined() != b.isPredefined()
                     || a.isDefault() != b.isDefault()) {
                 return false;

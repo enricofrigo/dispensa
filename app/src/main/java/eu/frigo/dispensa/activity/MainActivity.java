@@ -382,14 +382,13 @@ public class MainActivity extends AppCompatActivity
             if (currentLocation != null) {
                 SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
                 boolean showPredefinedAsIcon = prefs.getBoolean(SettingsFragment.KEY_DEFUALT_ICON, false);
-                if (currentLocation.isPredefined) {
-                    if (showPredefinedAsIcon) {
-                        tab.setIcon(LocationFormatter.getIcon(currentLocation));
-                    } else {
-                        tab.setText(LocationFormatter.getLocalizedName(this, currentLocation));
-                    }
+                Integer tabIcon = LocationFormatter.getIcon(currentLocation);
+                if (showPredefinedAsIcon && tabIcon != null) {
+                    tab.setIcon(tabIcon);
+                    tab.setText(null);
                 } else {
-                    tab.setText(currentLocation.getName());
+                    tab.setIcon(null);
+                    tab.setText(LocationFormatter.getLocalizedName(this, currentLocation));
                 }
             }
         }).attach();

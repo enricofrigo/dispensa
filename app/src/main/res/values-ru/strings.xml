@@ -493,4 +493,59 @@
     <string name="category_no_presets_for_type">Нет категорий со сроком хранения для этого типа.</string>
     <string name="location_storage_type_label">Тип для сроков по умолчанию</string>
     <string name="location_storage_type_none">Нет</string>
+    <string name="location_icon_label">Значок</string>
+    <string name="location_icon_none">Нет</string>
+
+    <!-- Sync Change History -->
+    <string name="title_sync_log">История изменений</string>
+    <string name="sync_log_empty">Изменения ещё не записаны</string>
+    <string name="sync_log_load_error">Не удалось загрузить удалённую историю изменений</string>
+    <string name="sync_log_filter_all">Все</string>
+    <string name="sync_log_filter_updates">Обновления</string>
+    <string name="sync_log_filter_deletes">Удаления</string>
+    <string name="sync_log_filter_pending">Ожидающие</string>
+    <string name="sync_log_pending_badge">Ожидает синхронизации</string>
+    <string name="sync_log_unknown_device">Неизвестное устройство</string>
+    <string name="sync_log_meta_qty">Кол-во: %d</string>
+    <string name="sync_log_action_upsert_product">Продукт сохранён</string>
+    <string name="sync_log_action_delete_product">Продукт удалён</string>
+    <string name="sync_log_action_upsert_location">Место хранения сохранено</string>
+    <string name="sync_log_action_delete_location">Место хранения удалено</string>
+    <string name="sync_log_action_upsert_shopping">Позиция списка покупок сохранена</string>
+    <string name="sync_log_action_delete_shopping">Позиция списка покупок удалена</string>
+    <string name="sync_log_action_upsert_stock">Мин. запас сохранён</string>
+    <string name="sync_log_action_delete_stock">Мин. запас удалён</string>
+    <string name="sync_log_action_generic">Изменение</string>
+    <string name="pref_sync_log_max_age_title">Хранение истории изменений</string>
+    <string name="pref_sync_log_max_size_title">Макс. размер файла журнала</string>
+    <string name="pref_sync_log_age_30">30 дней</string>
+    <string name="pref_sync_log_age_60">60 дней</string>
+    <string name="pref_sync_log_age_90">90 дней</string>
+    <string name="pref_sync_log_age_180">180 дней</string>
+    <string name="pref_sync_log_age_365">365 дней</string>
+
+    <!-- Backup & CSV Import/Export -->
+    <string name="action_more_options">Ещё</string>
+    <string name="dispensa_menu_export_json">Экспортировать резервную копию (JSON)</string>
+    <string name="dispensa_menu_export_csv">Экспортировать для внешнего использования (CSV)</string>
+    <string name="dispensa_menu_import_json">Импортировать резервную копию в эту кладовую (JSON)</string>
+    <string name="dispensa_menu_import_csv">Импортировать из внешнего файла в эту кладовую (CSV)</string>
+    <string name="import_pantry_json">Импортировать резервную копию (JSON)</string>
+    <string name="import_pantry_csv">Импортировать из внешнего файла (CSV)</string>
+    <string name="csv_export_success">CSV успешно экспортирован</string>
+    <string name="csv_import_success">Импортировано продуктов из CSV: %d</string>
+    <string name="csv_import_success_with_pantries">Импортировано продуктов: %1$d (создано новых кладовых: %2$d)</string>
+    <string name="csv_default_pantry_name">Импортированная кладовая</string>
+    <string name="csv_error_open_file">Не удалось открыть выбранный файл</string>
+    <string name="csv_error_empty">Файл CSV пуст</string>
+    <string name="csv_error_file_too_large">Файл CSV превышает лимит 5 МБ</string>
+    <string name="csv_error_too_many_rows">Файл CSV превышает максимум строк: %d</string>
+    <string name="csv_error_missing_name_column">Отсутствует обязательный столбец заголовка: name</string>
+    <string name="csv_validation_failed_title">Ошибка проверки CSV</string>
+    <string name="csv_validation_errors_summary">Найдено недопустимых строк: %1$d (допустимых: %2$d). Изменения ещё не сохранены.</string>
+    <string name="csv_import_valid_only">Импортировать только допустимые (%d)</string>
+    <string name="csv_row_err_line">Строка %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">отсутствует название продукта</string>
+    <string name="csv_row_err_invalid_quantity">недопустимое количество \'%s\'</string>
+    <string name="csv_row_err_invalid_expiry">недопустимый срок годности \'%s\'</string>
 </resources>

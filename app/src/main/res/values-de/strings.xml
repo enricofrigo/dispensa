@@ -484,4 +484,59 @@
     <string name="category_no_presets_for_type">Für diesen Lagerort-Typ sind noch keine Haltbarkeiten hinterlegt.</string>
     <string name="location_storage_type_label">Typ für Standard-Haltbarkeit</string>
     <string name="location_storage_type_none">Keiner</string>
+    <string name="location_icon_label">Symbol</string>
+    <string name="location_icon_none">Keines</string>
+
+    <!-- Sync Change History -->
+    <string name="title_sync_log">Änderungsverlauf</string>
+    <string name="sync_log_empty">Noch keine Änderungen aufgezeichnet</string>
+    <string name="sync_log_load_error">Änderungsverlauf konnte nicht geladen werden</string>
+    <string name="sync_log_filter_all">Alle</string>
+    <string name="sync_log_filter_updates">Aktualisierungen</string>
+    <string name="sync_log_filter_deletes">Löschungen</string>
+    <string name="sync_log_filter_pending">Ausstehend</string>
+    <string name="sync_log_pending_badge">Sync ausstehend</string>
+    <string name="sync_log_unknown_device">Unbekanntes Gerät</string>
+    <string name="sync_log_meta_qty">Menge: %d</string>
+    <string name="sync_log_action_upsert_product">Produkt gespeichert</string>
+    <string name="sync_log_action_delete_product">Produkt entfernt</string>
+    <string name="sync_log_action_upsert_location">Lagerort gespeichert</string>
+    <string name="sync_log_action_delete_location">Lagerort entfernt</string>
+    <string name="sync_log_action_upsert_shopping">Einkaufsartikel gespeichert</string>
+    <string name="sync_log_action_delete_shopping">Einkaufsartikel entfernt</string>
+    <string name="sync_log_action_upsert_stock">Mindestbestand gespeichert</string>
+    <string name="sync_log_action_delete_stock">Mindestbestand entfernt</string>
+    <string name="sync_log_action_generic">Änderung</string>
+    <string name="pref_sync_log_max_age_title">Aufbewahrung des Änderungsverlaufs</string>
+    <string name="pref_sync_log_max_size_title">Max. Größe der Protokolldatei</string>
+    <string name="pref_sync_log_age_30">30 Tage</string>
+    <string name="pref_sync_log_age_60">60 Tage</string>
+    <string name="pref_sync_log_age_90">90 Tage</string>
+    <string name="pref_sync_log_age_180">180 Tage</string>
+    <string name="pref_sync_log_age_365">365 Tage</string>
+
+    <!-- Backup & CSV Import/Export -->
+    <string name="action_more_options">Weitere Optionen</string>
+    <string name="dispensa_menu_export_json">Backup exportieren (JSON)</string>
+    <string name="dispensa_menu_export_csv">Für externen Gebrauch exportieren (CSV)</string>
+    <string name="dispensa_menu_import_json">Backup in diese Vorratskammer importieren (JSON)</string>
+    <string name="dispensa_menu_import_csv">Extern in diese Vorratskammer importieren (CSV)</string>
+    <string name="import_pantry_json">Backup importieren (JSON)</string>
+    <string name="import_pantry_csv">Aus externer Datei importieren (CSV)</string>
+    <string name="csv_export_success">CSV erfolgreich exportiert</string>
+    <string name="csv_import_success">%d Produkte aus CSV importiert</string>
+    <string name="csv_import_success_with_pantries">%1$d Produkte importiert (%2$d neue Vorratskammern erstellt)</string>
+    <string name="csv_default_pantry_name">Importierte Vorratskammer</string>
+    <string name="csv_error_open_file">Die ausgewählte Datei konnte nicht geöffnet werden</string>
+    <string name="csv_error_empty">Die CSV-Datei ist leer</string>
+    <string name="csv_error_file_too_large">Die CSV-Datei überschreitet das Limit von 5 MB</string>
+    <string name="csv_error_too_many_rows">Die CSV-Datei überschreitet das Maximum von %d Zeilen</string>
+    <string name="csv_error_missing_name_column">Erforderliche Kopfspalte fehlt: name</string>
+    <string name="csv_validation_failed_title">CSV-Validierung fehlgeschlagen</string>
+    <string name="csv_validation_errors_summary">%1$d ungültige Zeilen gefunden (%2$d gültig). Es wurden noch keine Änderungen gespeichert.</string>
+    <string name="csv_import_valid_only">Nur gültige importieren (%d)</string>
+    <string name="csv_row_err_line">Zeile %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">Produktname fehlt</string>
+    <string name="csv_row_err_invalid_quantity">ungültige Menge \'%s\'</string>
+    <string name="csv_row_err_invalid_expiry">ungültiges Ablaufdatum \'%s\'</string>
 </resources>

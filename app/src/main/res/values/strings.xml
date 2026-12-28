@@ -487,6 +487,8 @@
     <string name="category_no_presets_for_type">No categories have a default shelf life for this storage type yet.</string>
     <string name="location_storage_type_label">Default shelf-life type</string>
     <string name="location_storage_type_none">None</string>
+    <string name="location_icon_label">Icon</string>
+    <string name="location_icon_none">None</string>
     <string name="title_sync_log">Change History</string>
     <string name="sync_log_filter_all">All</string>
     <string name="sync_log_filter_pending">Pending</string>

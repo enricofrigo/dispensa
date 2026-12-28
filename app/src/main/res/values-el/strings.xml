@@ -489,4 +489,59 @@
     <string name="category_no_presets_for_type">Δεν υπάρχουν κατηγορίες με προτεινόμενη διάρκεια για αυτόν τον τύπο.</string>
     <string name="location_storage_type_label">Τύπος προεπιλεγμένης διάρκειας</string>
     <string name="location_storage_type_none">Κανένας</string>
+    <string name="location_icon_label">Εικονίδιο</string>
+    <string name="location_icon_none">Κανένα</string>
+
+    <!-- Sync Change History -->
+    <string name="title_sync_log">Ιστορικό αλλαγών</string>
+    <string name="sync_log_empty">Δεν έχουν καταγραφεί αλλαγές ακόμα</string>
+    <string name="sync_log_load_error">Αδυναμία φόρτωσης του απομακρυσμένου ιστορικού αλλαγών</string>
+    <string name="sync_log_filter_all">Όλες</string>
+    <string name="sync_log_filter_updates">Ενημερώσεις</string>
+    <string name="sync_log_filter_deletes">Διαγραφές</string>
+    <string name="sync_log_filter_pending">Σε εκκρεμότητα</string>
+    <string name="sync_log_pending_badge">Αναμονή συγχρονισμού</string>
+    <string name="sync_log_unknown_device">Άγνωστη συσκευή</string>
+    <string name="sync_log_meta_qty">Ποσ.: %d</string>
+    <string name="sync_log_action_upsert_product">Το προϊόν αποθηκεύτηκε</string>
+    <string name="sync_log_action_delete_product">Το προϊόν αφαιρέθηκε</string>
+    <string name="sync_log_action_upsert_location">Η τοποθεσία αποθηκεύτηκε</string>
+    <string name="sync_log_action_delete_location">Η τοποθεσία αφαιρέθηκε</string>
+    <string name="sync_log_action_upsert_shopping">Το είδος αγορών αποθηκεύτηκε</string>
+    <string name="sync_log_action_delete_shopping">Το είδος αγορών αφαιρέθηκε</string>
+    <string name="sync_log_action_upsert_stock">Το ελάχιστο απόθεμα αποθηκεύτηκε</string>
+    <string name="sync_log_action_delete_stock">Το ελάχιστο απόθεμα αφαιρέθηκε</string>
+    <string name="sync_log_action_generic">Αλλαγή</string>
+    <string name="pref_sync_log_max_age_title">Διατήρηση ιστορικού αλλαγών</string>
+    <string name="pref_sync_log_max_size_title">Μέγιστο μέγεθος αρχείου καταγραφής</string>
+    <string name="pref_sync_log_age_30">30 ημέρες</string>
+    <string name="pref_sync_log_age_60">60 ημέρες</string>
+    <string name="pref_sync_log_age_90">90 ημέρες</string>
+    <string name="pref_sync_log_age_180">180 ημέρες</string>
+    <string name="pref_sync_log_age_365">365 ημέρες</string>
+
+    <!-- Backup & CSV Import/Export -->
+    <string name="action_more_options">Περισσότερες επιλογές</string>
+    <string name="dispensa_menu_export_json">Εξαγωγή αντιγράφου ασφαλείας (JSON)</string>
+    <string name="dispensa_menu_export_csv">Εξαγωγή για εξωτερική χρήση (CSV)</string>
+    <string name="dispensa_menu_import_json">Εισαγωγή αντιγράφου ασφαλείας σε αυτή την τροφοθήκη (JSON)</string>
+    <string name="dispensa_menu_import_csv">Εισαγωγή από εξωτερικό αρχείο σε αυτή την τροφοθήκη (CSV)</string>
+    <string name="import_pantry_json">Εισαγωγή αντιγράφου ασφαλείας (JSON)</string>
+    <string name="import_pantry_csv">Εισαγωγή από εξωτερικό αρχείο (CSV)</string>
+    <string name="csv_export_success">Το CSV εξήχθη με επιτυχία</string>
+    <string name="csv_import_success">Εισήχθησαν %d προϊόντα από CSV</string>
+    <string name="csv_import_success_with_pantries">Εισήχθησαν %1$d προϊόντα (δημιουργήθηκαν %2$d νέες τροφοθήκες)</string>
+    <string name="csv_default_pantry_name">Εισηγμένη τροφοθήκη</string>
+    <string name="csv_error_open_file">Αδυναμία ανοίγματος του επιλεγμένου αρχείου</string>
+    <string name="csv_error_empty">Το αρχείο CSV είναι κενό</string>
+    <string name="csv_error_file_too_large">Το αρχείο CSV υπερβαίνει το όριο των 5 MB</string>
+    <string name="csv_error_too_many_rows">Το αρχείο CSV υπερβαίνει το μέγιστο όριο των %d γραμμών</string>
+    <string name="csv_error_missing_name_column">Λείπει η απαιτούμενη στήλη επικεφαλίδας: name</string>
+    <string name="csv_validation_failed_title">Η επικύρωση CSV απέτυχε</string>
+    <string name="csv_validation_errors_summary">Βρέθηκαν %1$d μη έγκυρες γραμμές (%2$d έγκυρες). Δεν αποθηκεύτηκαν αλλαγές ακόμα.</string>
+    <string name="csv_import_valid_only">Εισαγωγή μόνο των έγκυρων (%d)</string>
+    <string name="csv_row_err_line">Γραμμή %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">λείπει το όνομα προϊόντος</string>
+    <string name="csv_row_err_invalid_quantity">μη έγκυρη ποσότητα \'%s\'</string>
+    <string name="csv_row_err_invalid_expiry">μη έγκυρη ημερομηνία λήξης \'%s\'</string>
 </resources>

@@ -231,6 +231,7 @@ public abstract class AppDatabase extends RoomDatabase {
             database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'FREEZER' WHERE `internal_key` = 'FREEZER'");
             database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'FRIDGE' WHERE `internal_key` = 'FRIDGE'");
             database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'PANTRY' WHERE `internal_key` = 'PANTRY'");
+            database.execSQL("ALTER TABLE `storage_locations` ADD COLUMN `icon_key` TEXT");
         }
     };
 

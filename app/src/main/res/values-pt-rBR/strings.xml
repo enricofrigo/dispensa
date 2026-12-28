@@ -492,4 +492,59 @@
     <string name="category_no_presets_for_type">Nenhuma categoria tem validade padrão para este tipo de local.</string>
     <string name="location_storage_type_label">Tipo para validades padrão</string>
     <string name="location_storage_type_none">Nenhum</string>
+    <string name="location_icon_label">Ícone</string>
+    <string name="location_icon_none">Nenhum</string>
+
+    <!-- Sync Change History -->
+    <string name="title_sync_log">Histórico de alterações</string>
+    <string name="sync_log_empty">Nenhuma alteração registrada ainda</string>
+    <string name="sync_log_load_error">Não foi possível carregar o histórico remoto de alterações</string>
+    <string name="sync_log_filter_all">Todas</string>
+    <string name="sync_log_filter_updates">Atualizações</string>
+    <string name="sync_log_filter_deletes">Exclusões</string>
+    <string name="sync_log_filter_pending">Pendentes</string>
+    <string name="sync_log_pending_badge">Sincronização pendente</string>
+    <string name="sync_log_unknown_device">Dispositivo desconhecido</string>
+    <string name="sync_log_meta_qty">Qtd.: %d</string>
+    <string name="sync_log_action_upsert_product">Produto salvo</string>
+    <string name="sync_log_action_delete_product">Produto removido</string>
+    <string name="sync_log_action_upsert_location">Local salvo</string>
+    <string name="sync_log_action_delete_location">Local removido</string>
+    <string name="sync_log_action_upsert_shopping">Item de compra salvo</string>
+    <string name="sync_log_action_delete_shopping">Item de compra removido</string>
+    <string name="sync_log_action_upsert_stock">Estoque mínimo salvo</string>
+    <string name="sync_log_action_delete_stock">Estoque mínimo removido</string>
+    <string name="sync_log_action_generic">Alteração</string>
+    <string name="pref_sync_log_max_age_title">Retenção do histórico de alterações</string>
+    <string name="pref_sync_log_max_size_title">Tamanho máx. do arquivo de log</string>
+    <string name="pref_sync_log_age_30">30 dias</string>
+    <string name="pref_sync_log_age_60">60 dias</string>
+    <string name="pref_sync_log_age_90">90 dias</string>
+    <string name="pref_sync_log_age_180">180 dias</string>
+    <string name="pref_sync_log_age_365">365 dias</string>
+
+    <!-- Backup & CSV Import/Export -->
+    <string name="action_more_options">Mais opções</string>
+    <string name="dispensa_menu_export_json">Exportar backup (JSON)</string>
+    <string name="dispensa_menu_export_csv">Exportar para uso externo (CSV)</string>
+    <string name="dispensa_menu_import_json">Importar backup nesta despensa (JSON)</string>
+    <string name="dispensa_menu_import_csv">Importar de fonte externa nesta despensa (CSV)</string>
+    <string name="import_pantry_json">Importar backup (JSON)</string>
+    <string name="import_pantry_csv">Importar de fonte externa (CSV)</string>
+    <string name="csv_export_success">CSV exportado com sucesso</string>
+    <string name="csv_import_success">%d produtos importados do CSV</string>
+    <string name="csv_import_success_with_pantries">%1$d produtos importados (%2$d novas despensas criadas)</string>
+    <string name="csv_default_pantry_name">Despensa importada</string>
+    <string name="csv_error_open_file">Não foi possível abrir o arquivo selecionado</string>
+    <string name="csv_error_empty">O arquivo CSV está vazio</string>
+    <string name="csv_error_file_too_large">O arquivo CSV excede o limite de 5 MB</string>
+    <string name="csv_error_too_many_rows">O arquivo CSV excede o máximo de %d linhas</string>
+    <string name="csv_error_missing_name_column">Coluna de cabeçalho obrigatória ausente: name</string>
+    <string name="csv_validation_failed_title">Falha na validação do CSV</string>
+    <string name="csv_validation_errors_summary">Encontradas %1$d linhas inválidas (%2$d válidas). Nenhuma alteração foi salva ainda.</string>
+    <string name="csv_import_valid_only">Importar apenas válidas (%d)</string>
+    <string name="csv_row_err_line">Linha %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">nome do produto ausente</string>
+    <string name="csv_row_err_invalid_quantity">quantidade inválida \'%s\'</string>
+    <string name="csv_row_err_invalid_expiry">data de validade inválida \'%s\'</string>
 </resources>

@@ -36,10 +36,16 @@ public class LocationFormatter {
     }
 
     public static Integer getIcon(StorageLocation location) {
-        if (location.isPredefined()) {
-            return getDisplayLocationIcon(location.getInternalKey());
-        } else {
+        if (location == null) {
             return null;
         }
+        Integer customIcon = LocationIconCatalog.resolveIconRes(location.getIconKey());
+        if (customIcon != null) {
+            return customIcon;
+        }
+        if (location.isPredefined()) {
+            return getDisplayLocationIcon(location.getInternalKey());
+        }
+        return null;
     }
 }

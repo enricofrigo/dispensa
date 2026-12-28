@@ -481,6 +481,16 @@ public class DatabaseMigrationTest {
         Assert.assertEquals("FRIDGE", roomDb.storageLocationDao().getLocationByInternalKeySync("FRIDGE", 1).storageType);
         Assert.assertEquals("FREEZER", roomDb.storageLocationDao().getLocationByInternalKeySync("FREEZER", 1).storageType);
         Assert.assertNull(roomDb.storageLocationDao().getLocationByInternalKeySync("CUSTOM_CELLAR", 1).storageType);
+        Assert.assertNull(roomDb.storageLocationDao().getLocationByInternalKeySync("CUSTOM_CELLAR", 1).iconKey);
+
+        eu.frigo.dispensa.data.storage.StorageLocation loc =
+                roomDb.storageLocationDao().getLocationByInternalKeySync("CUSTOM_CELLAR", 1);
+        Assert.assertNotNull(loc);
+        loc.setIconKey("cellar");
+        roomDb.storageLocationDao().insert(loc);
+        eu.frigo.dispensa.data.storage.StorageLocation updated =
+                roomDb.storageLocationDao().getLocationByInternalKeySync("CUSTOM_CELLAR", 1);
+        Assert.assertEquals("cellar", updated.getIconKey());
 
         eu.frigo.dispensa.data.category.CategoryDefinition custom =
                 roomDb.categoryDefinitionDao().getCategoryByTagName("en:custom-tag");

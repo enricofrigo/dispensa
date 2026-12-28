@@ -492,4 +492,59 @@
     <string name="category_no_presets_for_type">Pro tento typ místa zatím nejsou žádné výchozí trvanlivosti.</string>
     <string name="location_storage_type_label">Typ pro výchozí trvanlivost</string>
     <string name="location_storage_type_none">Žádný</string>
+    <string name="location_icon_label">Ikona</string>
+    <string name="location_icon_none">Žádná</string>
+
+    <!-- Sync Change History -->
+    <string name="title_sync_log">Historie změn</string>
+    <string name="sync_log_empty">Zatím nejsou zaznamenány žádné změny</string>
+    <string name="sync_log_load_error">Nepodařilo se načíst vzdálenou historii změn</string>
+    <string name="sync_log_filter_all">Vše</string>
+    <string name="sync_log_filter_updates">Aktualizace</string>
+    <string name="sync_log_filter_deletes">Smazání</string>
+    <string name="sync_log_filter_pending">Čekající</string>
+    <string name="sync_log_pending_badge">Čeká na synchronizaci</string>
+    <string name="sync_log_unknown_device">Neznámé zařízení</string>
+    <string name="sync_log_meta_qty">Množ.: %d</string>
+    <string name="sync_log_action_upsert_product">Produkt uložen</string>
+    <string name="sync_log_action_delete_product">Produkt odstraněn</string>
+    <string name="sync_log_action_upsert_location">Úložný prostor uložen</string>
+    <string name="sync_log_action_delete_location">Úložný prostor odstraněn</string>
+    <string name="sync_log_action_upsert_shopping">Položka nákupu uložena</string>
+    <string name="sync_log_action_delete_shopping">Položka nákupu odstraněna</string>
+    <string name="sync_log_action_upsert_stock">Minimální zásoba uložena</string>
+    <string name="sync_log_action_delete_stock">Minimální zásoba odstraněna</string>
+    <string name="sync_log_action_generic">Změna</string>
+    <string name="pref_sync_log_max_age_title">Uchovávání historie změn</string>
+    <string name="pref_sync_log_max_size_title">Max. velikost souboru protokolu</string>
+    <string name="pref_sync_log_age_30">30 dní</string>
+    <string name="pref_sync_log_age_60">60 dní</string>
+    <string name="pref_sync_log_age_90">90 dní</string>
+    <string name="pref_sync_log_age_180">180 dní</string>
+    <string name="pref_sync_log_age_365">365 dní</string>
+
+    <!-- Backup & CSV Import/Export -->
+    <string name="action_more_options">Další možnosti</string>
+    <string name="dispensa_menu_export_json">Exportovat zálohu (JSON)</string>
+    <string name="dispensa_menu_export_csv">Exportovat pro externí použití (CSV)</string>
+    <string name="dispensa_menu_import_json">Importovat zálohu do této spíže (JSON)</string>
+    <string name="dispensa_menu_import_csv">Importovat z externího zdroje do této spíže (CSV)</string>
+    <string name="import_pantry_json">Importovat zálohu (JSON)</string>
+    <string name="import_pantry_csv">Importovat z externího zdroje (CSV)</string>
+    <string name="csv_export_success">CSV úspěšně exportováno</string>
+    <string name="csv_import_success">Importováno %d produktů z CSV</string>
+    <string name="csv_import_success_with_pantries">Importováno %1$d produktů (%2$d nových spíží vytvořeno)</string>
+    <string name="csv_default_pantry_name">Importovaná spíž</string>
+    <string name="csv_error_open_file">Nelze otevřít vybraný soubor</string>
+    <string name="csv_error_empty">Soubor CSV je prázdný</string>
+    <string name="csv_error_file_too_large">Soubor CSV překračuje limit 5 MB</string>
+    <string name="csv_error_too_many_rows">Soubor CSV překračuje maximum %d řádků</string>
+    <string name="csv_error_missing_name_column">Chybí povinný sloupec hlavičky: name</string>
+    <string name="csv_validation_failed_title">Ověření CSV selhalo</string>
+    <string name="csv_validation_errors_summary">Nalezeno %1$d neplatných řádků (%2$d platných). Zatím nebyly uloženy žádné změny.</string>
+    <string name="csv_import_valid_only">Importovat pouze platné (%d)</string>
+    <string name="csv_row_err_line">Řádek %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">chybí název produktu</string>
+    <string name="csv_row_err_invalid_quantity">neplatné množství \'%s\'</string>
+    <string name="csv_row_err_invalid_expiry">neplatné datum spotřeby \'%s\'</string>
 </resources>

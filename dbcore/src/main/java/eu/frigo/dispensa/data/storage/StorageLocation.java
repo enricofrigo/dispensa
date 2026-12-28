@@ -54,6 +54,10 @@ public class StorageLocation {
     @ColumnInfo(name = "storage_type")
     public String storageType; // Opzionale: "FREEZER", "FRIDGE", "PANTRY"
 
+    @SerializedName("icon_key")
+    @ColumnInfo(name = "icon_key")
+    public String iconKey; // Opzionale: chiave icona personalizzata (es. "pharmacy", "car", "tools")
+
     @Ignore
     public StorageLocation() {
     }
@@ -113,6 +117,14 @@ public class StorageLocation {
 
     public void setStorageType(String storageType) {
         this.storageType = storageType;
+    }
+
+    public String getIconKey() {
+        return iconKey;
+    }
+
+    public void setIconKey(String iconKey) {
+        this.iconKey = iconKey;
     }
 
     public StorageLocation(String name, String internalKey, int orderIndex, boolean isDefault, boolean isPredefined) {
