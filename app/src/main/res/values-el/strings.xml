@@ -438,4 +438,5 @@
     <string name="stock_target_clear">Αφαίρεση</string>
     <string name="stock_target_helper_short">Προαιρετικό: αυτόματη προσθήκη κατά την κατανάλωση</string>
     <string name="stock_targets_empty">Δεν έχει οριστεί ελάχιστο απόθεμα για αυτή την αποθήκη.</string>
+    <string name="sync_open_guide">Οδηγός ρύθμισης συγχρονισμού</string>
 </resources>

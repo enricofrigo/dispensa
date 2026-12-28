@@ -72,5 +72,13 @@
             android:layout_height="wrap_content"
             android:text="@string/save" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_gdrive_open_guide"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/sync_open_guide" />
+
     </LinearLayout>
 </ScrollView>

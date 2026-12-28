@@ -23,6 +23,7 @@ import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 
 import eu.frigo.dispensa.R;
+import eu.frigo.dispensa.sync.SyncOnboardingHelper;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.gdrive.auth.GDriveAuthManager;
@@ -127,6 +128,11 @@ public class SyncGDriveConfigActivity extends AppCompatActivity {
         });
 
         saveButton.setOnClickListener(v -> saveConfiguration());
+
+        View openGuideBtn = findViewById(R.id.btn_gdrive_open_guide);
+        if (openGuideBtn != null) {
+            openGuideBtn.setOnClickListener(v -> SyncOnboardingHelper.openSyncDocs(this, SyncOnboardingHelper.PROVIDER_GDRIVE));
+        }
 
         updateUiState();
     }

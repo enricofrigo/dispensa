@@ -86,6 +86,7 @@ import eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsApiService;
 import eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsRetrofitClient;
 import eu.frigo.dispensa.network.openfoodfacts.model.OpenFoodFactsProductResponse;
 import eu.frigo.dispensa.ui.SettingsFragment;
+import eu.frigo.dispensa.util.CategoryTagHelper;
 import eu.frigo.dispensa.util.KeyboardUtils;
 import eu.frigo.dispensa.viewmodel.AddProductViewModel;
 import eu.frigo.dispensa.util.DateConverter;
@@ -919,11 +920,9 @@ public class AddProductActivity extends AppCompatActivity {
     }
 
     private void addNewCategoryTag() {
-        String newTag = Objects.requireNonNull(editTextNewCategory.getText()).toString().trim();
-        if (!newTag.isEmpty()) {
-            if (!newTag.matches("^[a-z]{2}:.*")) {
-                newTag = "it:" + newTag;
-            }
+        CharSequence rawText = editTextNewCategory.getText();
+        String newTag = CategoryTagHelper.normalizeTag(rawText != null ? rawText.toString() : null, this);
+        if (newTag != null) {
             if (currentProductTagsSet.add(newTag)) {
                 updateChipGroup();
             }

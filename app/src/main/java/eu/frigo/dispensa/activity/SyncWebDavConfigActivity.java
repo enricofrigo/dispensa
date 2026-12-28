@@ -23,6 +23,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.Objects;
 
 import eu.frigo.dispensa.R;
+import eu.frigo.dispensa.sync.SyncOnboardingHelper;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClient;
@@ -97,6 +98,11 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
         });
 
         saveBtn.setOnClickListener(v -> startSetupFlow());
+
+        View openGuideBtn = findViewById(R.id.btn_webdav_open_guide);
+        if (openGuideBtn != null) {
+            openGuideBtn.setOnClickListener(v -> SyncOnboardingHelper.openSyncDocs(this, SyncOnboardingHelper.PROVIDER_WEBDAV));
+        }
     }
 
     private void updatePasswordToggle(String currentText) {

@@ -441,4 +441,5 @@
     <string name="stock_target_clear">Treu</string>
     <string name="stock_target_helper_short">Opcional: afegeix automàticament les unitats que falten en consumir-ne (buit o 0 = desactivat)</string>
     <string name="stock_targets_empty">Encara no s\'ha definit cap regla d\'estoc objectiu per a aquest rebost.</string>
+    <string name="sync_open_guide">Guia de configuració</string>
 </resources>

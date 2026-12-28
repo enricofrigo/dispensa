@@ -1,6 +1,10 @@
 package eu.frigo.dispensa.sync;
 
+import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.widget.Toast;
 
 import eu.frigo.dispensa.data.sync.JoinedPantryConfig;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
@@ -16,6 +20,11 @@ public final class SyncOnboardingHelper {
     public static final String PROVIDER_WEBDAV = "webdav";
     public static final String PROVIDER_GDRIVE = "gdrive";
     public static final String PROVIDER_LOCAL_SAF = LocalSafPairingHandler.PROVIDER_ID;
+
+    public static final String SYNC_DOCS_BASE_URL = "https://dispensa-app-frigo.web.app/sync.html";
+    public static final String SYNC_DOCS_WEBDAV_URL = SYNC_DOCS_BASE_URL + "#webdav";
+    public static final String SYNC_DOCS_LOCAL_URL = SYNC_DOCS_BASE_URL + "#local";
+    public static final String SYNC_DOCS_GDRIVE_URL = SYNC_DOCS_BASE_URL + "#gdrive";
 
     public static final class WebDavShareParams {
         public final String url;
@@ -96,5 +105,28 @@ public final class SyncOnboardingHelper {
 
     public static WebDavUrlPolicy.ValidationResult validateWebDavUrl(String url) {
         return WebDavUrlPolicy.validate(url);
+    }
+
+    public static String getDocsUrlForProvider(String providerId) {
+        if (PROVIDER_WEBDAV.equals(providerId)) {
+            return SYNC_DOCS_WEBDAV_URL;
+        }
+        if (PROVIDER_LOCAL_SAF.equals(providerId)) {
+            return SYNC_DOCS_LOCAL_URL;
+        }
+        if (PROVIDER_GDRIVE.equals(providerId)) {
+            return SYNC_DOCS_GDRIVE_URL;
+        }
+        return SYNC_DOCS_BASE_URL;
+    }
+
+    public static void openSyncDocs(Context context, String providerId) {
+        String url = getDocsUrlForProvider(providerId);
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            context.startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(context, url, Toast.LENGTH_LONG).show();
+        }
     }
 }

@@ -22,6 +22,7 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.appbar.MaterialToolbar;
 
 import eu.frigo.dispensa.R;
+import eu.frigo.dispensa.sync.SyncOnboardingHelper;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.local.LocalSafSyncProviderLoader;
@@ -95,6 +96,11 @@ public class SyncLocalSafConfigActivity extends AppCompatActivity {
         });
 
         saveButton.setOnClickListener(v -> saveConfiguration());
+
+        View openGuideBtn = findViewById(R.id.btn_saf_open_guide);
+        if (openGuideBtn != null) {
+            openGuideBtn.setOnClickListener(v -> SyncOnboardingHelper.openSyncDocs(this, SyncOnboardingHelper.PROVIDER_LOCAL_SAF));
+        }
 
         updateUi();
     }

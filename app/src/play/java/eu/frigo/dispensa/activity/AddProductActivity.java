@@ -83,6 +83,7 @@ import java.util.regex.Pattern;
 import androidx.core.content.FileProvider;
 
 import eu.frigo.dispensa.R;
+import eu.frigo.dispensa.util.CategoryTagHelper;
 import eu.frigo.dispensa.data.category.CategoryDefinition;
 import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.category.ProductWithCategoryDefinitions;
@@ -910,11 +911,9 @@ public class AddProductActivity extends AppCompatActivity {
     }
 
     private void addNewCategoryTag() {
-        String newTag = editTextNewCategory.getText().toString().trim();
-        if (!newTag.isEmpty()) {
-            if (!newTag.matches("^[a-z]{2}:.*")) {
-                newTag = "it:" + newTag;
-            }
+        CharSequence rawText = editTextNewCategory.getText();
+        String newTag = CategoryTagHelper.normalizeTag(rawText != null ? rawText.toString() : null, this);
+        if (newTag != null) {
             if (currentProductTagsSet.add(newTag)) {
                 updateChipGroup();
             }

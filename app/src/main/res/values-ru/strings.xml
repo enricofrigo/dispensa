@@ -441,5 +441,6 @@
     <string name="stock_target_clear">Удалить</string>
     <string name="stock_target_helper_short">Необязательно: добавлять недостающие при расходе (пусто или 0 = выкл.)</string>
     <string name="stock_targets_empty">Для этой кладовой пока не задан минимальный запас.</string>
+    <string name="sync_open_guide">Руководство по настройке</string>
 
 </resources>

@@ -441,4 +441,5 @@
     <string name="stock_target_clear">Odstranit</string>
     <string name="stock_target_helper_short">Volitelné: přidá chybějící kusy při spotřebě (prázdné nebo 0 = vypnuto)</string>
     <string name="stock_targets_empty">Pro tuto spíž zatím není nastavena žádná minimální zásoba.</string>
+    <string name="sync_open_guide">Průvodce nastavením</string>
 </resources>

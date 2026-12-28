@@ -441,4 +441,5 @@
     <string name="stock_target_clear">Remover</string>
     <string name="stock_target_helper_short">Opcional: adiciona faltantes ao consumir (vazio ou 0 = desativado)</string>
     <string name="stock_targets_empty">Nenhum estoque mínimo definido para esta despensa.</string>
+    <string name="sync_open_guide">Guia de configuração</string>
 </resources>

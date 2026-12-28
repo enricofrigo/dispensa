@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispensa — Sync Guide</title>
+  <meta name="description" content="Step-by-step guide to synchronize Dispensa across multiple Android devices using WebDAV, Local Folder (SAF / Syncthing), or Google Drive." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #F8FAF7;
+      --bg-alt: #EEF3EE;
+      --surface: #FFFFFF;
+      --surface-glass: rgba(248, 250, 247, 0.88);
+      --text: #191C1A;
+      --text-muted: #5C6660;
+      --border: #DDE5DF;
+      --primary: #2E6B4E;
+      --primary-hover: #23533C;
+      --primary-soft: #E8F4EC;
+      --accent-warm: #C86D51;
+      --accent-warm-soft: #FCEEE9;
+      --accent-tertiary: #3D6373;
+      --accent-tertiary-soft: #E9F1F4;
+      --code-bg: #F1F5F2;
+      --shadow-sm: 0 4px 12px rgba(25, 28, 26, 0.05);
+      --shadow-md: 0 12px 28px rgba(25, 28, 26, 0.07);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max-w: 960px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111613;
+      --bg-alt: #18201A;
+      --surface: #1A211D;
+      --surface-glass: rgba(26, 33, 29, 0.88);
+      --text: #E1E3DF;
+      --text-muted: #A3AEA7;
+      --border: #2E3832;
+      --primary: #95D5B2;
+      --primary-hover: #B7E4C7;
+      --primary-soft: rgba(149, 213, 178, 0.16);
+      --accent-warm: #F4A261;
+      --accent-warm-soft: rgba(244, 162, 97, 0.16);
+      --accent-tertiary: #A5CCDF;
+      --accent-tertiary-soft: rgba(165, 204, 223, 0.16);
+      --code-bg: #242E28;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: var(--shadow-sm); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-pill, .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .select-pill:focus-visible, .icon-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero {
+      padding: 40px 0 22px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 1.06rem;
+      max-width: 720px;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0 26px;
+    }
+
+    .toc a {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    .toc a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      scroll-margin-top: 86px;
+    }
+
+    .provider-picker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: -4px 0 24px;
+      scroll-margin-top: 86px;
+    }
+
+    .provider-picker-label {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .provider-picker-bar .select-pill {
+      min-width: 240px;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    h2 {
+      font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+      line-height: 1.25;
+      color: var(--primary);
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 20px 0 8px;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 12px; }
+    ul, ol { margin: 8px 0 14px 22px; }
+    li { margin-bottom: 7px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-warm { background: var(--accent-warm-soft); color: var(--accent-warm); }
+    .badge-info { background: var(--accent-tertiary-soft); color: var(--accent-tertiary); }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.warn {
+      border-left-color: var(--accent-warm);
+      background: var(--accent-warm-soft);
+    }
+    .callout.info {
+      border-left-color: var(--accent-tertiary);
+      background: var(--accent-tertiary-soft);
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-word;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 14px 0 8px 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin: 0;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .ui-path {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding: 14px 0 4px;
+      margin-top: 10px;
+    }
+    .faq-item:first-of-type { border-top: none; margin-top: 0; padding-top: 4px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 48px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links a { color: var(--text-muted); }
+    .footer-links a:hover { color: var(--primary); }
+
+    @media (max-width: 640px) {
+      .card { padding: 20px; border-radius: 16px; }
+      .nav-inner { height: 62px; }
+      .provider-picker-bar .select-pill { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/icon.png" alt="Dispensa" />
+        <span>Dispensa</span>
+      </a>
+
+      <div class="nav-controls">
+        <select id="lang-select" class="select-pill" onchange="setLanguage(this.value)" aria-label="Language">
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="el">Ελληνικά</option>
+          <option value="pt-BR">Português (BR)</option>
+          <option value="ru">Русский</option>
+          <option value="cs">Čeština</option>
+          <option value="ca">Català</option>
+        </select>
+        <button type="button" class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Scuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow" id="t-eyebrow"></span>
+      <h1 id="t-hero-title"></h1>
+      <p class="lead" id="t-hero-lead"></p>
+
+      <nav class="toc" aria-label="Contents">
+        <a href="#choose" id="t-toc-choose"></a>
+        <a href="#provider-guide" id="t-toc-provider"></a>
+        <a href="#pairing" id="t-toc-pairing"></a>
+        <a href="#troubleshooting" id="t-toc-faq"></a>
+      </nav>
+    </section>
+
+    <!-- Choose provider comparison -->
+    <section id="choose" class="card">
+      <div class="card-header">
+        <span class="card-icon">🧭</span>
+        <h2 id="t-choose-title"></h2>
+      </div>
+      <p id="t-choose-path"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="t-th-provider"></th>
+              <th id="t-th-google"></th>
+              <th id="t-th-best"></th>
+              <th id="t-th-store"></th>
+            </tr>
+          </thead>
+          <tbody id="t-compare-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="callout" id="t-no-google-callout"></div>
+    </section>
+
+    <!-- Provider filter dropdown -->
+    <div id="provider-guide" class="provider-picker-bar">
+      <label class="provider-picker-label" for="provider-select" id="t-picker-label"></label>
+      <select id="provider-select" class="select-pill" onchange="setProvider(this.value, true)">
+        <option value="webdav" id="opt-webdav">☁️ WebDAV / Nextcloud</option>
+        <option value="local" id="opt-local">📁 Local Folder (SAF / Syncthing)</option>
+        <option value="gdrive" id="opt-gdrive">🔄 Google Drive</option>
+      </select>
+    </div>
+
+    <!-- Single visible provider card -->
+    <section id="webdav" class="card provider-card" data-provider="webdav"></section>
+    <section id="local" class="card provider-card" data-provider="local" style="display:none;"></section>
+    <section id="gdrive" class="card provider-card" data-provider="gdrive" style="display:none;"></section>
+
+    <!-- Pairing -->
+    <section id="pairing" class="card"></section>
+
+    <!-- Troubleshooting -->
+    <section id="troubleshooting" class="card"></section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>📦 Dispensa</strong> — Enrico Frigo (Open Source)</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html" id="t-footer-privacy">Privacy Policy</a>
+        <a href="terms.html" id="t-footer-terms">Terms</a>
+        <a href="https://github.com/enricofrigo/dispensa/issues" target="_blank" rel="noopener">GitHub Issues</a>
+        <a href="https://t.me/dispensaissuesbot" target="_blank" rel="noopener">Telegram Bot</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const THEME_KEY = "dispensa_theme";
+    const LANG_KEY = "dispensa_lang";
+    const PROVIDER_KEY = "dispensa_sync_provider";
+
+    const i18n = {
+      it: {
+        pageTitle: "Dispensa — Guida alla sincronizzazione",
+        dark: "Scuro",
+        light: "Chiaro",
+        eyebrow: "📚 Documentazione Sincronizzazione",
+        heroTitle: "Come sincronizzare Dispensa tra più dispositivi",
+        heroLead: "Dispensa è <strong>offline-first</strong> e non usa server proprietari: scegli tu dove salvare i dati condivisi. Qui trovi il confronto tra i provider e i passaggi esatti per configurarli.",
+        tocChoose: "Scegliere il provider",
+        tocProvider: "Guida provider",
+        tocPairing: "📲 QR e PIN",
+        tocFaq: "🛠️ Problemi comuni",
+        chooseTitle: "Quale provider scegliere?",
+        choosePath: "Apri la configurazione da: <span class=\"ui-path\">Impostazioni → Sincronizzazione e Condivisione → Provider di Condivisione</span> (oppure da <span class=\"ui-path\">Dispense Condivise</span>).",
+        thProvider: "Provider",
+        thGoogle: "Account Google?",
+        thBest: "Ideale per",
+        thStore: "Disponibilità",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "No", "Famiglie con account diversi, NAS domestico, server Nextcloud/ownCloud", "Play Store e F-Droid"],
+          ["<strong>📁 Cartella Locale (SAF)</strong>", "No", "Due telefoni Android <strong>senza Google</strong> (es. Syncthing, FolderSync, LAN)", "Play Store e F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Sì (stesso account)", "Sincronizzazione rapida tra dispositivi con lo <strong>stesso account Google</strong>", "Solo Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Due telefoni Android senza Google?</strong> Scegli <strong>Cartella Condivisa Locale (SAF)</strong> con <strong>Syncthing</strong> (peer-to-peer, gratuito e open-source) oppure <strong>WebDAV</strong>.",
+        pickerLabel: "Mostra la guida per:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Cartella Locale (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Privacy Policy",
+        footerTerms: "Termini di Servizio",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["No Google", "primary"], ["Account diversi", "info"]],
+          intro: "La soluzione più flessibile per sincronizzare tra <strong>dispositivi e persone con account diversi</strong>, usando un server WebDAV di tua scelta (Nextcloud, ownCloud, NAS domestico o host compatibile).",
+          fieldsTitle: "Campi in <span class=\"ui-path\">Configurazione della sincronizzazione</span>",
+          fields: [
+            "<strong>URL WebDAV:</strong> indirizzo completo del server. Esempio Nextcloud: <code>https://cloud.esempio.it/remote.php/dav/files/utente/</code>",
+            "<strong>Cartella Condivisa (Solo password):</strong> attivalo per link pubblici protetti solo da password (senza nome utente).",
+            "<strong>Nome utente:</strong> il tuo utente sul server (nascosto in modalità Solo password).",
+            "<strong>Password / Token app:</strong> su Nextcloud/ownCloud è consigliata una <em>Password dell'app</em> dedicata.",
+            "<strong>Percorso cartella remota:</strong> cartella di sincronizzazione (predefinito: <code>/dispensa/</code>)."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>Regola HTTPS / HTTP:</strong> per i server pubblici è obbligatorio <code>https://</code>. <code>http://</code> è consentito <strong>solo per indirizzi di rete locale</strong>.",
+          stepsTitle: "Configurazione passo-passo",
+          steps: [
+            "Apri <span class=\"ui-path\">Impostazioni → Sincronizzazione e Condivisione → Provider di Condivisione → WebDAV</span>.",
+            "Inserisci <strong>URL WebDAV</strong>, credenziali (o attiva <strong>Cartella Condivisa (Solo password)</strong>) e percorso, poi tocca <strong>Salva</strong>.",
+            "L'app verifica la connessione e abilita automaticamente la sincronizzazione.",
+            "Condividi la dispensa da <span class=\"ui-path\">Dispense Condivise</span> per generare <strong>QR Code / Link di invito</strong> e <strong>PIN</strong>.",
+            "Sul secondo dispositivo scansiona il QR (o apri il link) e inserisci il PIN entro <strong>10 minuti</strong>."
+          ]
+        },
+        local: {
+          title: "Cartella Condivisa Locale (SAF / Syncthing)",
+          badges: [["No Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Salva i dati della dispensa in una <strong>normale cartella del dispositivo</strong> tramite Android SAF. Nessun server centrale e nessun account Google: basta un'app esterna come <strong>Syncthing</strong> per tenere la cartella allineata tra i telefoni.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Funziona anche con una <strong>scheda SD</strong> o con FolderSync, Nextcloud client o SMB locale, purché entrambi i dispositivi leggano e scrivano la stessa cartella.",
+          stepsTitle: "Configurazione passo-passo con Syncthing (2 telefoni Android)",
+          steps: [
+            "Installa <strong>Syncthing</strong> (o un'app equivalente) su entrambi i telefoni Android.",
+            "Crea una cartella vuota su entrambi (es. <code>DispensaSync</code>) e condividila in modalità <strong>Invia e Ricevi</strong> (<em>Send &amp; Receive</em>). Attendi che i dispositivi risultino connessi.",
+            "Sul <strong>Dispositivo A</strong> apri <span class=\"ui-path\">Impostazioni → Sincronizzazione e Condivisione → Provider di Condivisione → Cartella Condivisa Locale (SAF)</span>.",
+            "Tocca <strong>Seleziona cartella</strong> → scegli <code>DispensaSync</code> → <strong>Verifica permessi</strong> → <strong>Salva</strong>.",
+            "Condividi la dispensa per generare <strong>QR Code / Link di invito</strong> e <strong>PIN</strong>, e attendi che Syncthing sincronizzi i file sul <strong>Dispositivo B</strong>.",
+            "Sul <strong>Dispositivo B</strong> scansiona il QR, inserisci il PIN e in <strong>Seleziona cartella locale condivisa</strong> scegli la stessa cartella <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (Solo Google Play)",
+          badges: [["Stesso account Google", "warm"]],
+          intro: "Salva i file della dispensa nel tuo Google Drive. Disponibile <strong>solo nella versione Google Play</strong> (non su F-Droid) e pensato per dispositivi con lo <strong>stesso account Google</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Account Google diversi?</strong> Su Google Drive la sincronizzazione collega dispositivi sullo stesso account (es. un account famiglia dedicato). Per condividere tra account diversi usa <strong>WebDAV</strong> o <strong>Cartella Locale (SAF) + Syncthing</strong>.",
+          stepsTitle: "Configurazione passo-passo",
+          steps: [
+            "Apri <span class=\"ui-path\">Impostazioni → Sincronizzazione e Condivisione → Provider di Condivisione → Google Drive</span>.",
+            "Tocca <strong>Accedi con Google</strong>, scegli l'account e concedi il consenso per Google Drive.",
+            "Quando compare <em>Connesso come: …</em>, tocca <strong>Salva</strong>.",
+            "Dalla dispensa da sincronizzare tocca <strong>Genera codice QR</strong>.",
+            "Sul secondo dispositivo accedi con lo <strong>stesso account Google</strong>, scansiona il QR e inserisci il PIN."
+          ]
+        },
+        pairingTitle: "Come funziona l'abbinamento (QR Code e PIN)",
+        pairingItems: [
+          "Ogni QR Code o link di invito scade dopo <strong>10 minuti</strong> per sicurezza.",
+          "Per collegare un dispositivo sono sempre richiesti il <strong>PIN di abbinamento</strong> e una conferma esplicita.",
+          "Da <span class=\"ui-path\">Dispense Condivise</span> puoi vedere e rimuovere i dispositivi abbinati in qualsiasi momento."
+        ],
+        faqTitle: "Problemi comuni e soluzioni",
+        faqs: [
+          ["«Il codice QR è scaduto»", "I codici QR hanno validità di <strong>10 minuti</strong>. Generane uno nuovo dal dispositivo proprietario."],
+          ["«Dispensa non trovata nella cartella» (SAF / Syncthing)", "Attendi che Syncthing mostri la cartella come aggiornata (<em>Up to Date</em>), poi riprova o tocca <strong>Scegli un'altra cartella</strong>."],
+          ["«HTTP è consentito solo per indirizzi di rete locale»", "I server pubblici richiedono <code>https://</code>. Usa <code>http://</code> solo per IP/host nella tua rete domestica."],
+          ["«Account Google diverso» (Google Drive)", "Tocca <strong>Cambia account</strong> e seleziona l'account indicato, oppure usa WebDAV / SAF per account diversi."],
+          ["«Questo dispositivo è già registrato in questa dispensa»", "Il telefono è già collegato: apri <span class=\"ui-path\">Dispense Condivise</span>."],
+          ["Cosa succede se interrompo la condivisione?", "Da <span class=\"ui-path\">Dispense Condivise</span>, l'owner può scegliere tra scollegare <strong>Solo locale</strong> oppure eliminare definitivamente anche la cartella remota."]
+        ]
+      },
+      en: {
+        pageTitle: "Dispensa — Sync Guide",
+        dark: "Dark",
+        light: "Light",
+        eyebrow: "📚 Sync Documentation",
+        heroTitle: "How to sync Dispensa across multiple devices",
+        heroLead: "Dispensa is <strong>offline-first</strong> and does not rely on proprietary servers: you choose where your shared data lives. Compare providers below and follow the steps for your choice.",
+        tocChoose: "Choose a provider",
+        tocProvider: "Provider guide",
+        tocPairing: "📲 QR & PIN",
+        tocFaq: "🛠️ Troubleshooting",
+        chooseTitle: "Which provider should I choose?",
+        choosePath: "Open setup from: <span class=\"ui-path\">Settings → Sync and Sharing → Sync Providers</span> (or from <span class=\"ui-path\">Shared Pantries</span>).",
+        thProvider: "Provider",
+        thGoogle: "Google account?",
+        thBest: "Best for",
+        thStore: "Availability",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "No", "Households with different accounts, home NAS, Nextcloud/ownCloud server", "Play Store & F-Droid"],
+          ["<strong>📁 Local Folder (SAF)</strong>", "No", "Two Android phones <strong>without Google</strong> (e.g. Syncthing, FolderSync, LAN)", "Play Store & F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Yes (same account)", "Quick sync across devices signed in to the <strong>same Google account</strong>", "Google Play only"]
+        ],
+        noGoogleCallout: "💡 <strong>Two Android phones without Google?</strong> Choose <strong>Local Shared Folder (SAF)</strong> paired with <strong>Syncthing</strong> (free, open-source, peer-to-peer) or <strong>WebDAV</strong>.",
+        pickerLabel: "Show guide for:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Local Folder (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Privacy Policy",
+        footerTerms: "Terms",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["No Google", "primary"], ["Different accounts", "info"]],
+          intro: "The most flexible option for syncing across <strong>devices and people with different accounts</strong>, using your own WebDAV server (Nextcloud, ownCloud, home NAS, or any compatible host).",
+          fieldsTitle: "Fields in <span class=\"ui-path\">Sync Setup</span>",
+          fields: [
+            "<strong>WebDAV URL:</strong> full endpoint URL. Nextcloud example: <code>https://cloud.example.com/remote.php/dav/files/username/</code>",
+            "<strong>Shared Folder (Password only):</strong> enable for password-protected shared folder links with no username.",
+            "<strong>Username:</strong> your server username (hidden in Password-only mode).",
+            "<strong>Password / App Token:</strong> on Nextcloud/ownCloud, creating a dedicated <em>App Password</em> is recommended.",
+            "<strong>Remote Folder Path:</strong> sync folder path (default: <code>/dispensa/</code>)."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>HTTPS / HTTP policy:</strong> public servers require <code>https://</code>. Plain <code>http://</code> is allowed <strong>only for local network addresses</strong>.",
+          stepsTitle: "Step-by-step setup",
+          steps: [
+            "Open <span class=\"ui-path\">Settings → Sync and Sharing → Sync Providers → WebDAV</span>.",
+            "Enter your <strong>WebDAV URL</strong>, credentials (or toggle <strong>Shared Folder (Password only)</strong>), and path, then tap <strong>Save</strong>.",
+            "The app verifies the connection and enables sync automatically.",
+            "Share the pantry from <span class=\"ui-path\">Shared Pantries</span> to generate the <strong>QR Code / invite link</strong> and <strong>PIN</strong>.",
+            "On the second device, scan the QR (or open the link) and enter the PIN within <strong>10 minutes</strong>."
+          ]
+        },
+        local: {
+          title: "Local Shared Folder (SAF / Syncthing)",
+          badges: [["No Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Stores pantry sync files in a <strong>regular folder on your device</strong> via Android SAF. No central server or Google account required—just an external app like <strong>Syncthing</strong> to keep the folder synced.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Also works with an <strong>SD card</strong> or FolderSync, Nextcloud client, or local SMB, as long as both devices read and write the same folder.",
+          stepsTitle: "Step-by-step setup with Syncthing (2 Android phones)",
+          steps: [
+            "Install <strong>Syncthing</strong> (or an equivalent folder-sync app) on both Android phones.",
+            "Create an empty folder on both (e.g. <code>DispensaSync</code>) and share it in <strong>Send &amp; Receive</strong> mode. Wait until both devices show as connected.",
+            "On <strong>Device A</strong>, open <span class=\"ui-path\">Settings → Sync and Sharing → Sync Providers → Local Shared Folder (SAF)</span>.",
+            "Tap <strong>Select Folder</strong> → pick <code>DispensaSync</code> → <strong>Test Permissions</strong> → <strong>Save</strong>.",
+            "Share the pantry to generate a <strong>QR Code / invite link</strong> and <strong>PIN</strong>, and wait for Syncthing to sync the files to <strong>Device B</strong>.",
+            "On <strong>Device B</strong>, scan the QR, enter the PIN, and in <strong>Select Shared Local Folder</strong> pick the same <code>DispensaSync</code> folder."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (Google Play only)",
+          badges: [["Same Google account", "warm"]],
+          intro: "Stores pantry sync files in your Google Drive. Available <strong>only on Google Play</strong> (not F-Droid) and designed for devices signed in to the <strong>same Google account</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Different Google accounts?</strong> Google Drive sync links devices using the same account (e.g. a dedicated family account). To share across different accounts, use <strong>WebDAV</strong> or <strong>Local Folder (SAF) + Syncthing</strong>.",
+          stepsTitle: "Step-by-step setup",
+          steps: [
+            "Open <span class=\"ui-path\">Settings → Sync and Sharing → Sync Providers → Google Drive</span>.",
+            "Tap <strong>Sign in with Google</strong>, pick the account, and grant Google Drive consent.",
+            "Once you see <em>Connected as: …</em>, tap <strong>Save</strong>.",
+            "From the pantry to sync, tap <strong>Generate QR Code</strong>.",
+            "On the second device, sign in with the <strong>same Google account</strong>, scan the QR, and enter the PIN."
+          ]
+        },
+        pairingTitle: "How pairing works (QR Code & PIN)",
+        pairingItems: [
+          "Every QR Code or invite link expires after <strong>10 minutes</strong> for security.",
+          "Joining always requires the <strong>pairing PIN</strong> and explicit confirmation.",
+          "In <span class=\"ui-path\">Shared Pantries</span> you can view or remove paired devices anytime."
+        ],
+        faqTitle: "Common issues & solutions",
+        faqs: [
+          ["“The QR code has expired”", "Pairing QR codes expire after <strong>10 minutes</strong>. Generate a new one on the owner device."],
+          ["“Pantry Not Found in Folder” (SAF / Syncthing)", "Wait until Syncthing shows the folder as <em>Up to Date</em>, then retry or tap <strong>Select Another Folder</strong>."],
+          ["“HTTP is only allowed for local network addresses”", "Public servers require <code>https://</code>. Use <code>http://</code> only for local network addresses."],
+          ["“Different Google Account” (Google Drive)", "Tap <strong>Switch account</strong> and choose the matching account, or use WebDAV / SAF for different accounts."],
+          ["“This device is already registered in this pantry”", "This phone is already linked: open <span class=\"ui-path\">Shared Pantries</span>."],
+          ["What happens if I stop sharing?", "In <span class=\"ui-path\">Shared Pantries</span>, the owner can unlink <strong>locally only</strong> or permanently delete the remote folder."]
+        ]
+      },
+      de: {
+        pageTitle: "Dispensa — Synchronisierungs-Anleitung",
+        dark: "Dunkel",
+        light: "Hell",
+        eyebrow: "📚 Synchronisierungs-Dokumentation",
+        heroTitle: "Dispensa auf mehreren Geräten synchronisieren",
+        heroLead: "Dispensa ist <strong>offline-first</strong> und nutzt keine eigenen Server: Du entscheidest, wo deine geteilten Daten liegen. Vergleiche die Anbieter und folge der Schritt-für-Schritt-Anleitung.",
+        tocChoose: "Anbieter wählen",
+        tocProvider: "Anbieter-Anleitung",
+        tocPairing: "📲 QR & PIN",
+        tocFaq: "🛠️ Fehlerbehebung",
+        chooseTitle: "Welchen Anbieter soll ich wählen?",
+        choosePath: "Öffne die Einrichtung über: <span class=\"ui-path\">Einstellungen → Synchronisierung und Freigabe → Synchronisierungsanbieter</span> (oder über <span class=\"ui-path\">Geteilte Vorratskammern</span>).",
+        thProvider: "Anbieter",
+        thGoogle: "Google-Konto?",
+        thBest: "Ideal für",
+        thStore: "Verfügbarkeit",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "Nein", "Haushalte mit verschiedenen Konten, Heim-NAS, Nextcloud/ownCloud", "Play Store & F-Droid"],
+          ["<strong>📁 Lokaler Ordner (SAF)</strong>", "Nein", "Zwei Android-Geräte <strong>ohne Google</strong> (z. B. Syncthing, FolderSync, LAN)", "Play Store & F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Ja (gleiches Konto)", "Schnelle Synchronisierung mit <strong>demselben Google-Konto</strong>", "Nur Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Zwei Android-Geräte ohne Google?</strong> Nutze <strong>Lokaler geteilter Ordner (SAF)</strong> mit <strong>Syncthing</strong> (Peer-to-Peer, kostenlos und Open Source) oder <strong>WebDAV</strong>.",
+        pickerLabel: "Anleitung anzeigen für:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Lokaler Ordner (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Datenschutz",
+        footerTerms: "Nutzungsbedingungen",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["Ohne Google", "primary"], ["Verschiedene Konten", "info"]],
+          intro: "Die flexibelste Option zum Synchronisieren über <strong>verschiedene Konten und Geräte</strong> mit deinem eigenen WebDAV-Server (Nextcloud, ownCloud, NAS oder kompatiblem Anbieter).",
+          fieldsTitle: "Felder in der <span class=\"ui-path\">Synchronisierungseinrichtung</span>",
+          fields: [
+            "<strong>WebDAV-URL:</strong> vollständige Serveradresse. Beispiel Nextcloud: <code>https://cloud.beispiel.de/remote.php/dav/files/benutzer/</code>",
+            "<strong>Geteilter Ordner (nur Passwort):</strong> für passwortgeschützte Freigabelinks ohne Benutzernamen aktivieren.",
+            "<strong>Benutzername:</strong> dein WebDAV-Benutzername (im Nur-Passwort-Modus ausgeblendet).",
+            "<strong>Passwort / App-Token:</strong> bei Nextcloud/ownCloud wird ein eigenes <em>App-Passwort</em> empfohlen.",
+            "<strong>Remote-Ordnerpfad:</strong> Synchronisierungsordner (Standard: <code>/dispensa/</code>)."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>HTTPS-/HTTP-Regel:</strong> Öffentliche Server benötigen <code>https://</code>. <code>http://</code> ist <strong>nur im lokalen Netzwerk</strong> erlaubt.",
+          stepsTitle: "Schritt-für-Schritt-Einrichtung",
+          steps: [
+            "Öffne <span class=\"ui-path\">Einstellungen → Synchronisierung und Freigabe → WebDAV</span>.",
+            "Gib <strong>WebDAV-URL</strong>, Zugangsdaten (oder <strong>Nur Passwort</strong>) und Pfad ein und tippe auf <strong>Speichern</strong>.",
+            "Die App prüft die Verbindung und aktiviert die Synchronisierung automatisch.",
+            "Teile die Vorratskammer in <span class=\"ui-path\">Geteilte Vorratskammern</span>, um <strong>QR-Code / Einladungslink</strong> und <strong>PIN</strong> zu erstellen.",
+            "Scanne auf dem zweiten Gerät den QR-Code und gib die PIN innerhalb von <strong>10 Minuten</strong> ein."
+          ]
+        },
+        local: {
+          title: "Lokaler geteilter Ordner (SAF / Syncthing)",
+          badges: [["Ohne Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Speichert die Synchronisierungsdaten in einem <strong>normalen Ordner auf dem Gerät</strong> (Android SAF). Kein zentraler Server und kein Google-Konto nötig – eine App wie <strong>Syncthing</strong> hält den Ordner synchron.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Funktioniert auch mit einer <strong>SD-Karte</strong>, FolderSync, Nextcloud-Client oder lokalem SMB.",
+          stepsTitle: "Einrichtung mit Syncthing (2 Android-Geräte)",
+          steps: [
+            "Installiere <strong>Syncthing</strong> (oder eine vergleichbare App) auf beiden Android-Geräten.",
+            "Erstelle auf beiden Geräten einen leeren Ordner (z. B. <code>DispensaSync</code>) und teile ihn im Modus <strong>Senden &amp; Empfangen</strong>.",
+            "Öffne auf <strong>Gerät A</strong> <span class=\"ui-path\">Einstellungen → Synchronisierung und Freigabe → Lokaler geteilter Ordner (SAF)</span>.",
+            "Tippe auf <strong>Ordner wählen</strong> → <code>DispensaSync</code> → <strong>Berechtigungen prüfen</strong> → <strong>Speichern</strong>.",
+            "Teile die Vorratskammer für <strong>QR-Code</strong> und <strong>PIN</strong> und warte, bis Syncthing die Dateien auf <strong>Gerät B</strong> synchronisiert hat.",
+            "Scanne auf <strong>Gerät B</strong> den QR-Code, gib die PIN ein und wähle denselben Ordner <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (nur Google Play)",
+          badges: [["Gleiches Google-Konto", "warm"]],
+          intro: "Speichert die Synchronisierungsdaten in deinem Google Drive. <strong>Nur in der Google-Play-Version</strong> verfügbar und für Geräte mit <strong>demselben Google-Konto</strong> ausgelegt.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Verschiedene Google-Konten?</strong> Google Drive verbindet Geräte desselben Kontos (z. B. Familienkonto). Für verschiedene Konten nutze <strong>WebDAV</strong> oder <strong>Lokaler Ordner (SAF) + Syncthing</strong>.",
+          stepsTitle: "Schritt-für-Schritt-Einrichtung",
+          steps: [
+            "Öffne <span class=\"ui-path\">Einstellungen → Synchronisierung und Freigabe → Google Drive</span>.",
+            "Tippe auf <strong>Mit Google anmelden</strong> und erteile die Drive-Berechtigung.",
+            "Sobald <em>Verbunden als: …</em> erscheint, tippe auf <strong>Speichern</strong>.",
+            "Tippe bei der gewünschten Vorratskammer auf <strong>QR-Code generieren</strong>.",
+            "Melde dich auf dem zweiten Gerät mit <strong>demselben Google-Konto</strong> an, scanne den QR-Code und gib die PIN ein."
+          ]
+        },
+        pairingTitle: "So funktioniert die Kopplung (QR-Code & PIN)",
+        pairingItems: [
+          "Jeder QR-Code oder Einladungslink ist aus Sicherheitsgründen <strong>10 Minuten</strong> gültig.",
+          "Zum Beitritt sind immer die <strong>Kopplungs-PIN</strong> und eine ausdrückliche Bestätigung erforderlich.",
+          "Unter <span class=\"ui-path\">Geteilte Vorratskammern</span> kannst du Geräte jederzeit verwalten oder entfernen."
+        ],
+        faqTitle: "Häufige Probleme & Lösungen",
+        faqs: [
+          ["„QR-Code abgelaufen“", "QR-Codes laufen nach <strong>10 Minuten</strong> ab. Erstelle auf dem Besitzer-Gerät einen neuen."],
+          ["„Vorratskammer im Ordner nicht gefunden“ (SAF)", "Warte, bis Syncthing <em>Aktuell</em> anzeigt, und versuche es erneut oder wähle einen anderen Ordner."],
+          ["„HTTP ist nur für lokale Netzwerkadressen erlaubt“", "Öffentliche Server erfordern <code>https://</code>. Nutze <code>http://</code> nur im Heimnetzwerk."],
+          ["„Anderes Google-Konto“ (Google Drive)", "Wechsle zum angegebenen Konto oder nutze WebDAV / SAF für verschiedene Konten."],
+          ["„Dieses Gerät ist bereits registriert“", "Das Gerät ist bereits verbunden: öffne <span class=\"ui-path\">Geteilte Vorratskammern</span>."],
+          ["Was passiert beim Beenden der Freigabe?", "Der Besitzer kann wählen, ob nur <strong>lokal getrennt</strong> oder auch der Remote-Ordner dauerhaft gelöscht wird."]
+        ]
+      },
+      el: {
+        pageTitle: "Dispensa — Οδηγός συγχρονισμού",
+        dark: "Σκούρο",
+        light: "Φωτεινό",
+        eyebrow: "📚 Τεκμηρίωση Συγχρονισμού",
+        heroTitle: "Πώς να συγχρονίσετε το Dispensa σε πολλές συσκευές",
+        heroLead: "Το Dispensa είναι <strong>offline-first</strong> και δεν χρησιμοποιεί ιδιόκτητους διακομιστές: επιλέγετε εσείς πού αποθηκεύονται τα κοινόχρηστα δεδομένα σας.",
+        tocChoose: "Επιλογή παρόχου",
+        tocProvider: "Οδηγός παρόχου",
+        tocPairing: "📲 QR & PIN",
+        tocFaq: "🛠️ Επίλυση προβλημάτων",
+        chooseTitle: "Ποιον πάροχο να επιλέξω;",
+        choosePath: "Ανοίξτε τη ρύθμιση από: <span class=\"ui-path\">Ρυθμίσεις → Συγχρονισμός και Κοινή χρήση → Πάροχοι Συγχρονισμού</span> (ή από <span class=\"ui-path\">Κοινόχρηστες Αποθήκες</span>).",
+        thProvider: "Πάροχος",
+        thGoogle: "Λογαριασμός Google;",
+        thBest: "Ιδανικό για",
+        thStore: "Διαθεσιμότητα",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "Όχι", "Οικογένειες με διαφορετικούς λογαριασμούς, NAS, Nextcloud/ownCloud", "Play Store & F-Droid"],
+          ["<strong>📁 Τοπικός Φάκελος (SAF)</strong>", "Όχι", "Δύο τηλέφωνα Android <strong>χωρίς Google</strong> (π.χ. Syncthing, FolderSync, LAN)", "Play Store & F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Ναι (ίδιος λογαριασμός)", "Γρήγορος συγχρονισμός με τον <strong>ίδιο λογαριασμό Google</strong>", "Μόνο Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Δύο συσκευές Android χωρίς Google;</strong> Επιλέξτε <strong>Τοπικός Κοινόχρηστος Φάκελος (SAF)</strong> με <strong>Syncthing</strong> ή <strong>WebDAV</strong>.",
+        pickerLabel: "Εμφάνιση οδηγού για:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Τοπικός Φάκελος (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Πολιτική Απορρήτου",
+        footerTerms: "Όροι Χρήσης",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["Χωρίς Google", "primary"], ["Διαφορετικοί λογαριασμοί", "info"]],
+          intro: "Η πιο ευέλικτη λύση για συγχρονισμό μεταξύ <strong>διαφορετικών λογαριασμών και συσκευών</strong> χρησιμοποιώντας τον δικό σας διακομιστή WebDAV.",
+          fieldsTitle: "Πεδία στη <span class=\"ui-path\">Ρύθμιση Συγχρονισμού</span>",
+          fields: [
+            "<strong>WebDAV URL:</strong> πλήρης διεύθυνση. Παράδειγμα Nextcloud: <code>https://cloud.example.com/remote.php/dav/files/user/</code>",
+            "<strong>Κοινόχρηστος φάκελος (Μόνο κωδικός):</strong> για συνδέσμους που προστατεύονται μόνο με κωδικό.",
+            "<strong>Όνομα χρήστη:</strong> το όνομα χρήστη σας (κρύβεται στη λειτουργία μόνο κωδικού).",
+            "<strong>Κωδικός / Token εφαρμογής:</strong> συνιστάται ξεχωριστός <em>κωδικός εφαρμογής</em> σε Nextcloud/ownCloud.",
+            "<strong>Διαδρομή απομακρυσμένου φακέλου:</strong> προεπιλογή <code>/dispensa/</code>."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>Κανόνας HTTPS / HTTP:</strong> οι δημόσιοι διακομιστές απαιτούν <code>https://</code>. Το <code>http://</code> επιτρέπεται <strong>μόνο σε τοπικό δίκτυο</strong>.",
+          stepsTitle: "Ρύθμιση βήμα προς βήμα",
+          steps: [
+            "Ανοίξτε <span class=\"ui-path\">Ρυθμίσεις → Συγχρονισμός και Κοινή χρήση → WebDAV</span>.",
+            "Συμπληρώστε <strong>URL WebDAV</strong>, διαπιστευτήρια και διαδρομή, και πατήστε <strong>Αποθήκευση</strong>.",
+            "Η εφαρμογή ελέγχει τη σύνδεση και ενεργοποιεί τον συγχρονισμό.",
+            "Κοινοποιήστε την αποθήκη για να δημιουργήσετε <strong>QR Code</strong> και <strong>PIN</strong>.",
+            "Στη δεύτερη συσκευή σαρώστε το QR και εισαγάγετε το PIN εντός <strong>10 λεπτών</strong>."
+          ]
+        },
+        local: {
+          title: "Τοπικός Κοινόχρηστος Φάκελος (SAF / Syncthing)",
+          badges: [["Χωρίς Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Αποθηκεύει τα δεδομένα σε έναν <strong>κανονικό φάκελο της συσκευής</strong> μέσω SAF. Δεν απαιτείται λογαριασμός Google ή κεντρικός server.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Λειτουργεί επίσης με κάρτα SD, FolderSync ή τοπικό SMB.",
+          stepsTitle: "Ρύθμιση με Syncthing (2 Android)",
+          steps: [
+            "Εγκαταστήστε το <strong>Syncthing</strong> και στα δύο τηλέφωνα.",
+            "Δημιουργήστε έναν κενό φάκελο (π.χ. <code>DispensaSync</code>) και μοιραστείτε τον σε λειτουργία <strong>Αποστολή &amp; Λήψη</strong>.",
+            "Στη <strong>Συσκευή Α</strong> ανοίξτε <span class=\"ui-path\">Ρυθμίσεις → Συγχρονισμός και Κοινή χρήση → Τοπικός Φάκελος (SAF)</span>.",
+            "Πατήστε <strong>Επιλογή φακέλου</strong> → <code>DispensaSync</code> → <strong>Έλεγχος δικαιωμάτων</strong> → <strong>Αποθήκευση</strong>.",
+            "Κοινοποιήστε την αποθήκη για <strong>QR</strong> και <strong>PIN</strong> και περιμένετε να ολοκληρωθεί ο συγχρονισμός στη <strong>Συσκευή Β</strong>.",
+            "Στη <strong>Συσκευή Β</strong> σαρώστε το QR, βάλτε το PIN και επιλέξτε τον ίδιο φάκελο <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (Μόνο Google Play)",
+          badges: [["Ίδιος λογαριασμός Google", "warm"]],
+          intro: "Αποθηκεύει τα δεδομένα στο Google Drive σας. Διαθέσιμο <strong>μόνο στο Google Play</strong> για συσκευές με τον <strong>ίδιο λογαριασμό Google</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Διαφορετικοί λογαριασμοί;</strong> Χρησιμοποιήστε <strong>WebDAV</strong> ή <strong>Τοπικό Φάκελο (SAF) + Syncthing</strong>.",
+          stepsTitle: "Ρύθμιση βήμα προς βήμα",
+          steps: [
+            "Ανοίξτε <span class=\"ui-path\">Ρυθμίσεις → Συγχρονισμός και Κοινή χρήση → Google Drive</span>.",
+            "Πατήστε <strong>Σύνδεση με Google</strong> και δώστε άδεια για το Google Drive.",
+            "Πατήστε <strong>Αποθήκευση</strong> μόλις συνδεθεί.",
+            "Πατήστε <strong>Δημιουργία κωδικού QR</strong>.",
+            "Στη δεύτερη συσκευή συνδεθείτε με τον <strong>ίδιο λογαριασμό Google</strong>, σαρώστε το QR και βάλτε το PIN."
+          ]
+        },
+        pairingTitle: "Πώς λειτουργεί η σύζευξη (QR & PIN)",
+        pairingItems: [
+          "Κάθε κωδικός QR λήγει μετά από <strong>10 λεπτά</strong>.",
+          "Απαιτείται πάντα το <strong>PIN σύζευξης</strong> και ρητή επιβεβαίωση.",
+          "Από τις <span class=\"ui-path\">Κοινόχρηστες Αποθήκες</span> μπορείτε να διαχειριστείτε τις συνδεδεμένες συσκευές."
+        ],
+        faqTitle: "Συχνά προβλήματα & λύσεις",
+        faqs: [
+          ["«Ο κωδικός QR έληξε»", "Δημιουργήστε έναν νέο κωδικό QR από τη συσκευή κατόχου."],
+          ["«Η αποθήκη δεν βρέθηκε στον φάκελο»", "Περιμένετε να ολοκληρωθεί το Syncthing και δοκιμάστε ξανά."],
+          ["«Το HTTP επιτρέπεται μόνο σε τοπικό δίκτυο»", "Οι δημόσιοι διακομιστές απαιτούν <code>https://</code>."],
+          ["«Διαφορετικός λογαριασμός Google»", "Αλλάξτε λογαριασμό ή χρησιμοποιήστε WebDAV / SAF."],
+          ["«Αυτή η συσκευή είναι ήδη εγγεγραμμένη»", "Ανοίξτε τις <span class=\"ui-path\">Κοινόχρηστες Αποθήκες</span>."],
+          ["Τι συμβαίνει αν σταματήσω την κοινή χρήση;", "Ο κάτοχος μπορεί να αποσυνδέσει <strong>μόνο τοπικά</strong> ή να διαγράψει οριστικά τον απομακρυσμένο φάκελο."]
+        ]
+      },
+      "pt-BR": {
+        pageTitle: "Dispensa — Guia de sincronização",
+        dark: "Escuro",
+        light: "Claro",
+        eyebrow: "📚 Documentação de Sincronização",
+        heroTitle: "Como sincronizar o Dispensa em vários dispositivos",
+        heroLead: "O Dispensa é <strong>offline-first</strong> e não usa servidores proprietários: você escolhe onde guardar seus dados compartilhados.",
+        tocChoose: "Escolher provedor",
+        tocProvider: "Guia do provedor",
+        tocPairing: "📲 QR e PIN",
+        tocFaq: "🛠️ Problemas comuns",
+        chooseTitle: "Qual provedor escolher?",
+        choosePath: "Abra a configuração em: <span class=\"ui-path\">Configurações → Sincronização e Compartilhamento → Provedores de Sincronização</span> (ou em <span class=\"ui-path\">Despensas Compartilhadas</span>).",
+        thProvider: "Provedor",
+        thGoogle: "Conta Google?",
+        thBest: "Ideal para",
+        thStore: "Disponibilidade",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "Não", "Famílias com contas diferentes, NAS local, servidor Nextcloud/ownCloud", "Play Store e F-Droid"],
+          ["<strong>📁 Pasta Local (SAF)</strong>", "Não", "Dois Androids <strong>sem Google</strong> (ex. Syncthing, FolderSync, LAN)", "Play Store e F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Sim (mesma conta)", "Sincronização rápida com a <strong>mesma conta Google</strong>", "Somente Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Dois celulares Android sem Google?</strong> Use <strong>Pasta Local Compartilhada (SAF)</strong> com <strong>Syncthing</strong> ou <strong>WebDAV</strong>.",
+        pickerLabel: "Mostrar guia para:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Pasta Local (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Política de Privacidade",
+        footerTerms: "Termos",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["Sem Google", "primary"], ["Contas diferentes", "info"]],
+          intro: "A opção mais flexível para sincronizar entre <strong>dispositivos e pessoas com contas diferentes</strong>, usando seu próprio servidor WebDAV.",
+          fieldsTitle: "Campos em <span class=\"ui-path\">Configuração de Sincronização</span>",
+          fields: [
+            "<strong>URL WebDAV:</strong> endereço completo. Exemplo Nextcloud: <code>https://cloud.exemplo.com/remote.php/dav/files/usuario/</code>",
+            "<strong>Pasta Compartilhada (somente senha):</strong> ative para links públicos protegidos apenas por senha.",
+            "<strong>Usuário:</strong> seu usuário no servidor (oculto no modo somente senha).",
+            "<strong>Senha / Token de app:</strong> no Nextcloud/ownCloud, recomenda-se criar uma <em>Senha de app</em>.",
+            "<strong>Caminho da pasta remota:</strong> padrão <code>/dispensa/</code>."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>Regra HTTPS / HTTP:</strong> servidores públicos exigem <code>https://</code>. <code>http://</code> é permitido <strong>apenas na rede local</strong>.",
+          stepsTitle: "Passo a passo",
+          steps: [
+            "Abra <span class=\"ui-path\">Configurações → Sincronização e Compartilhamento → WebDAV</span>.",
+            "Preencha <strong>URL WebDAV</strong>, credenciais e caminho, depois toque em <strong>Salvar</strong>.",
+            "O app verifica a conexão e ativa a sincronização automaticamente.",
+            "Compartilhe a despensa em <span class=\"ui-path\">Despensas Compartilhadas</span> para gerar o <strong>QR Code</strong> e o <strong>PIN</strong>.",
+            "No segundo aparelho, escaneie o QR e digite o PIN em até <strong>10 minutos</strong>."
+          ]
+        },
+        local: {
+          title: "Pasta Local Compartilhada (SAF / Syncthing)",
+          badges: [["Sem Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Salva os dados em uma <strong>pasta comum do aparelho</strong> via Android SAF. Não precisa de servidor central nem de conta Google.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Também funciona com <strong>cartão SD</strong>, FolderSync, cliente Nextcloud ou SMB local.",
+          stepsTitle: "Passo a passo com Syncthing (2 Androids)",
+          steps: [
+            "Instale o <strong>Syncthing</strong> nos dois celulares.",
+            "Crie uma pasta vazia (ex. <code>DispensaSync</code>) e compartilhe em modo <strong>Enviar e Receber</strong>.",
+            "No <strong>Aparelho A</strong>, abra <span class=\"ui-path\">Configurações → Sincronização e Compartilhamento → Pasta Local (SAF)</span>.",
+            "Toque em <strong>Selecionar pasta</strong> → <code>DispensaSync</code> → <strong>Testar permissões</strong> → <strong>Salvar</strong>.",
+            "Compartilhe a despensa para gerar <strong>QR Code</strong> e <strong>PIN</strong> e aguarde a sincronização no <strong>Aparelho B</strong>.",
+            "No <strong>Aparelho B</strong>, escaneie o QR, digite o PIN e selecione a mesma pasta <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (somente Google Play)",
+          badges: [["Mesma conta Google", "warm"]],
+          intro: "Salva os dados no seu Google Drive. Disponível <strong>somente na versão Google Play</strong> para aparelhos com a <strong>mesma conta Google</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Contas Google diferentes?</strong> Use <strong>WebDAV</strong> ou <strong>Pasta Local (SAF) + Syncthing</strong>.",
+          stepsTitle: "Passo a passo",
+          steps: [
+            "Abra <span class=\"ui-path\">Configurações → Sincronização e Compartilhamento → Google Drive</span>.",
+            "Toque em <strong>Entrar com Google</strong> e autorize o acesso ao Drive.",
+            "Quando aparecer <em>Conectado como: …</em>, toque em <strong>Salvar</strong>.",
+            "Na despensa desejada, toque em <strong>Gerar QR Code</strong>.",
+            "No segundo aparelho, entre com a <strong>mesma conta Google</strong>, escaneie o QR e digite o PIN."
+          ]
+        },
+        pairingTitle: "Como funciona o pareamento (QR e PIN)",
+        pairingItems: [
+          "Todo QR Code ou link de convite expira em <strong>10 minutos</strong>.",
+          "É sempre necessário informar o <strong>PIN</strong> e confirmar a conexão.",
+          "Em <span class=\"ui-path\">Despensas Compartilhadas</span> você pode gerenciar ou remover dispositivos."
+        ],
+        faqTitle: "Problemas comuns e soluções",
+        faqs: [
+          ["“O código QR expirou”", "Gere um novo QR Code no dispositivo proprietário."],
+          ["“Despensa não encontrada na pasta”", "Aguarde o Syncthing mostrar a pasta como atualizada e tente novamente."],
+          ["“HTTP é permitido apenas na rede local”", "Servidores públicos exigem <code>https://</code>."],
+          ["“Conta Google diferente”", "Troque de conta ou use WebDAV / SAF para contas diferentes."],
+          ["“Este dispositivo já está registrado”", "Ele já está vinculado: abra <span class=\"ui-path\">Despensas Compartilhadas</span>."],
+          ["O que acontece se eu parar de compartilhar?", "O proprietário pode desvincular <strong>apenas localmente</strong> ou excluir a pasta remota."]
+        ]
+      },
+      ru: {
+        pageTitle: "Dispensa — Руководство по синхронизации",
+        dark: "Тёмная",
+        light: "Светлая",
+        eyebrow: "📚 Документация по синхронизации",
+        heroTitle: "Как синхронизировать Dispensa между устройствами",
+        heroLead: "Dispensa работает по принципу <strong>offline-first</strong> без собственных серверов: вы сами выбираете, где хранить общие данные.",
+        tocChoose: "Выбор провайдера",
+        tocProvider: "Инструкция",
+        tocPairing: "📲 QR и PIN",
+        tocFaq: "🛠️ Частые проблемы",
+        chooseTitle: "Какой провайдер выбрать?",
+        choosePath: "Откройте: <span class=\"ui-path\">Настройки → Синхронизация и общий доступ → Провайдеры синхронизации</span> (или <span class=\"ui-path\">Общие кладовые</span>).",
+        thProvider: "Провайдер",
+        thGoogle: "Аккаунт Google?",
+        thBest: "Подходит для",
+        thStore: "Доступность",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "Нет", "Семьи с разными аккаунтами, домашний NAS, Nextcloud/ownCloud", "Play Store и F-Droid"],
+          ["<strong>📁 Локальная папка (SAF)</strong>", "Нет", "Два Android-телефона <strong>без Google</strong> (Syncthing, FolderSync, LAN)", "Play Store и F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Да (один аккаунт)", "Быстрая синхронизация с <strong>одним аккаунтом Google</strong>", "Только Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Два Android-устройства без Google?</strong> Используйте <strong>Локальную папку (SAF)</strong> с <strong>Syncthing</strong> или <strong>WebDAV</strong>.",
+        pickerLabel: "Показать инструкцию для:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Локальная папка (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Политика конфиденциальности",
+        footerTerms: "Условия",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["Без Google", "primary"], ["Разные аккаунты", "info"]],
+          intro: "Самый гибкий вариант для синхронизации между <strong>разными аккаунтами и устройствами</strong> через ваш сервер WebDAV.",
+          fieldsTitle: "Поля в <span class=\"ui-path\">Настройке синхронизации</span>",
+          fields: [
+            "<strong>URL WebDAV:</strong> полный адрес. Пример Nextcloud: <code>https://cloud.example.com/remote.php/dav/files/user/</code>",
+            "<strong>Общая папка (только пароль):</strong> для ссылок, защищённых только паролем.",
+            "<strong>Имя пользователя:</strong> ваш логин (скрыто в режиме только пароля).",
+            "<strong>Пароль / токен:</strong> в Nextcloud/ownCloud рекомендуется создать отдельный <em>пароль приложения</em>.",
+            "<strong>Путь к удалённой папке:</strong> по умолчанию <code>/dispensa/</code>."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>Правило HTTPS / HTTP:</strong> для публичных серверов нужен <code>https://</code>. <code>http://</code> разрешён <strong>только в локальной сети</strong>.",
+          stepsTitle: "Пошаговая настройка",
+          steps: [
+            "Откройте <span class=\"ui-path\">Настройки → Синхронизация и общий доступ → WebDAV</span>.",
+            "Укажите <strong>URL WebDAV</strong>, учётные данные и путь, затем нажмите <strong>Сохранить</strong>.",
+            "Приложение проверит соединение и включит синхронизацию.",
+            "Поделитесь кладовой в <span class=\"ui-path\">Общие кладовые</span>, чтобы получить <strong>QR-код</strong> и <strong>PIN</strong>.",
+            "На втором устройстве отсканируйте QR и введите PIN в течение <strong>10 минут</strong>."
+          ]
+        },
+        local: {
+          title: "Локальная общая папка (SAF / Syncthing)",
+          badges: [["Без Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Хранит данные в <strong>обычной папке на устройстве</strong> через Android SAF. Не нужен ни центральный сервер, ни аккаунт Google.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Также работает с <strong>SD-картой</strong>, FolderSync или локальным SMB.",
+          stepsTitle: "Настройка с Syncthing (2 Android)",
+          steps: [
+            "Установите <strong>Syncthing</strong> на оба телефона.",
+            "Создайте пустую папку (например <code>DispensaSync</code>) и настройте общий доступ в режиме <strong>Отправка и получение</strong>.",
+            "На <strong>Устройстве A</strong> откройте <span class=\"ui-path\">Настройки → Синхронизация и общий доступ → Локальная папка (SAF)</span>.",
+            "Нажмите <strong>Выбрать папку</strong> → <code>DispensaSync</code> → <strong>Проверить права</strong> → <strong>Сохранить</strong>.",
+            "Создайте <strong>QR-код</strong> и <strong>PIN</strong> и дождитесь синхронизации файлов на <strong>Устройстве B</strong>.",
+            "На <strong>Устройстве B</strong> отсканируйте QR, введите PIN и выберите ту же папку <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (только Google Play)",
+          badges: [["Один аккаунт Google", "warm"]],
+          intro: "Сохраняет данные на Google Drive. Доступно <strong>только в Google Play</strong> для устройств с <strong>одним аккаунтом Google</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Разные аккаунты Google?</strong> Используйте <strong>WebDAV</strong> или <strong>Локальную папку (SAF) + Syncthing</strong>.",
+          stepsTitle: "Пошаговая настройка",
+          steps: [
+            "Откройте <span class=\"ui-path\">Настройки → Синхронизация и общий доступ → Google Drive</span>.",
+            "Нажмите <strong>Войти с Google</strong> и предоставьте доступ к Drive.",
+            "Нажмите <strong>Сохранить</strong>.",
+            "В нужной кладовой нажмите <strong>Создать QR-код</strong>.",
+            "На втором устройстве войдите в <strong>тот же аккаунт Google</strong>, отсканируйте QR и введите PIN."
+          ]
+        },
+        pairingTitle: "Как работает подключение (QR и PIN)",
+        pairingItems: [
+          "Каждый QR-код действует <strong>10 минут</strong>.",
+          "Всегда требуется <strong>PIN</strong> и подтверждение.",
+          "Управлять устройствами можно в разделе <span class=\"ui-path\">Общие кладовые</span>."
+        ],
+        faqTitle: "Частые проблемы и решения",
+        faqs: [
+          ["«Срок действия QR-кода истёк»", "Создайте новый QR-код на устройстве владельца."],
+          ["«Кладовая не найдена в папке»", "Дождитесь завершения синхронизации в Syncthing и повторите попытку."],
+          ["«HTTP разрешён только в локальной сети»", "Для публичных серверов используйте <code>https://</code>."],
+          ["«Другой аккаунт Google»", "Смените аккаунт или используйте WebDAV / SAF."],
+          ["«Устройство уже зарегистрировано»", "Оно уже подключено: откройте <span class=\"ui-path\">Общие кладовые</span>."],
+          ["Что будет при остановке общего доступа?", "Владелец может отключить <strong>только локально</strong> или удалить удалённую папку."]
+        ]
+      },
+      cs: {
+        pageTitle: "Dispensa — Průvodce synchronizací",
+        dark: "Tmavý",
+        light: "Světlý",
+        eyebrow: "📚 Dokumentace synchronizace",
+        heroTitle: "Jak synchronizovat Dispensa na více zařízeních",
+        heroLead: "Dispensa funguje <strong>offline-first</strong> bez vlastních serverů: sami si vyberete, kde budou sdílená data uložena.",
+        tocChoose: "Výběr poskytovatele",
+        tocProvider: "Návod",
+        tocPairing: "📲 QR a PIN",
+        tocFaq: "🛠️ Řešení potíží",
+        chooseTitle: "Kterého poskytovatele zvolit?",
+        choosePath: "Otevřete nastavení v: <span class=\"ui-path\">Nastavení → Synchronizace a sdílení → Poskytovatelé synchronizace</span> (nebo ve <span class=\"ui-path\">Sdílené spíže</span>).",
+        thProvider: "Poskytovatel",
+        thGoogle: "Účet Google?",
+        thBest: "Ideální pro",
+        thStore: "Dostupnost",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "Ne", "Domácnosti s různými účty, domácí NAS, Nextcloud/ownCloud", "Play Store i F-Droid"],
+          ["<strong>📁 Místní složka (SAF)</strong>", "Ne", "Dva telefony Android <strong>bez Google</strong> (Syncthing, FolderSync, LAN)", "Play Store i F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Ano (stejný účet)", "Rychlá synchronizace se <strong>stejným účtem Google</strong>", "Pouze Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Dva telefony Android bez Google?</strong> Zvolte <strong>Místní sdílenou složku (SAF)</strong> se <strong>Syncthing</strong> nebo <strong>WebDAV</strong>.",
+        pickerLabel: "Zobrazit návod pro:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Místní složka (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Zásady ochrany osobních údajů",
+        footerTerms: "Podmínky",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["Bez Google", "primary"], ["Různé účty", "info"]],
+          intro: "Nejflexibilnější možnost pro synchronizaci mezi <strong>různými účty a zařízeními</strong> přes vlastní server WebDAV.",
+          fieldsTitle: "Pole v <span class=\"ui-path\">Nastavení synchronizace</span>",
+          fields: [
+            "<strong>URL WebDAV:</strong> úplná adresa. Příklad Nextcloud: <code>https://cloud.priklad.cz/remote.php/dav/files/uzivatel/</code>",
+            "<strong>Sdílená složka (pouze heslo):</strong> pro odkazy chráněné jen heslem bez uživatelského jména.",
+            "<strong>Uživatelské jméno:</strong> vaše jméno na serveru.",
+            "<strong>Heslo / Token aplikace:</strong> u Nextcloud/ownCloud doporučujeme vytvořit <em>heslo aplikace</em>.",
+            "<strong>Cesta ke vzdálené složce:</strong> výchozí <code>/dispensa/</code>."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>Pravidlo HTTPS / HTTP:</strong> veřejné servery vyžadují <code>https://</code>. <code>http://</code> je povoleno <strong>pouze v místní síti</strong>.",
+          stepsTitle: "Postup krok za krokem",
+          steps: [
+            "Otevřete <span class=\"ui-path\">Nastavení → Synchronizace a sdílení → WebDAV</span>.",
+            "Vyplňte <strong>URL WebDAV</strong>, přihlašovací údaje a cestu, poté klepněte na <strong>Uložit</strong>.",
+            "Aplikace ověří připojení a zapne synchronizaci.",
+            "Sdílejte spíž ve <span class=\"ui-path\">Sdílené spíže</span> pro vygenerování <strong>QR kódu</strong> a <strong>PINu</strong>.",
+            "Na druhém zařízení naskenujte QR a zadejte PIN do <strong>10 minut</strong>."
+          ]
+        },
+        local: {
+          title: "Místní sdílená složka (SAF / Syncthing)",
+          badges: [["Bez Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Ukládá data do <strong>běžné složky v zařízení</strong> přes Android SAF. Bez centrálního serveru i bez účtu Google.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ Funguje také s <strong>SD kartou</strong>, FolderSync nebo místním SMB.",
+          stepsTitle: "Nastavení se Syncthing (2 Androidy)",
+          steps: [
+            "Nainstalujte <strong>Syncthing</strong> na oba telefony.",
+            "Vytvořte prázdnou složku (např. <code>DispensaSync</code>) a sdílejte ji v režimu <strong>Odesílat a přijímat</strong>.",
+            "Na <strong>Zařízení A</strong> otevřete <span class=\"ui-path\">Nastavení → Synchronizace a sdílení → Místní složka (SAF)</span>.",
+            "Klepněte na <strong>Vybrat složku</strong> → <code>DispensaSync</code> → <strong>Ověřit oprávnění</strong> → <strong>Uložit</strong>.",
+            "Vygenerujte <strong>QR kód</strong> a <strong>PIN</strong> a počkejte na synchronizaci souborů do <strong>Zařízení B</strong>.",
+            "Na <strong>Zařízení B</strong> naskenujte QR, zadejte PIN a vyberte stejnou složku <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (pouze Google Play)",
+          badges: [["Stejný účet Google", "warm"]],
+          intro: "Ukládá data na váš Google Drive. K dispozici <strong>pouze v Google Play</strong> pro zařízení se <strong>stejným účtem Google</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Různé účty Google?</strong> Použijte <strong>WebDAV</strong> nebo <strong>Místní složku (SAF) + Syncthing</strong>.",
+          stepsTitle: "Postup krok za krokem",
+          steps: [
+            "Otevřete <span class=\"ui-path\">Nastavení → Synchronizace a sdílení → Google Drive</span>.",
+            "Klepněte na <strong>Přihlásit se přes Google</strong> a povolte přístup.",
+            "Klepněte na <strong>Uložit</strong>.",
+            "U vybrané spíže klepněte na <strong>Generovat QR kód</strong>.",
+            "Na druhém zařízení se přihlaste ke <strong>stejnému účtu Google</strong>, naskenujte QR a zadejte PIN."
+          ]
+        },
+        pairingTitle: "Jak funguje párování (QR a PIN)",
+        pairingItems: [
+          "Každý QR kód má platnost <strong>10 minut</strong>.",
+          "Připojení vždy vyžaduje <strong>PIN</strong> a potvrzení.",
+          "Ve <span class=\"ui-path\">Sdílené spíže</span> můžete spravovat nebo odebírat zařízení."
+        ],
+        faqTitle: "Časté problémy a řešení",
+        faqs: [
+          ["„QR kód vypršel“", "Vygenerujte nový QR kód na zařízení vlastníka."],
+          ["„Spíž nebyla ve složce nalezena“", "Počkejte, až Syncthing dokončí synchronizaci, a zkuste to znovu."],
+          ["„HTTP je povoleno pouze pro místní síť“", "Veřejné servery vyžadují <code>https://</code>."],
+          ["„Jiný účet Google“", "Přepněte účet nebo použijte WebDAV / SAF."],
+          ["„Toto zařízení je již zaregistrováno“", "Zařízení je již připojené: otevřete <span class=\"ui-path\">Sdílené spíže</span>."],
+          ["Co se stane při ukončení sdílení?", "Vlastník může odpojit <strong>pouze lokálně</strong> nebo trvale smazat vzdálenou složku."]
+        ]
+      },
+      ca: {
+        pageTitle: "Dispensa — Guia de sincronització",
+        dark: "Fosc",
+        light: "Clar",
+        eyebrow: "📚 Documentació de Sincronització",
+        heroTitle: "Com sincronitzar Dispensa entre diversos dispositius",
+        heroLead: "Dispensa és <strong>offline-first</strong> i no fa servir servidors propietaris: tu tries on desar les teves dades compartides.",
+        tocChoose: "Triar proveïdor",
+        tocProvider: "Guia del proveïdor",
+        tocPairing: "📲 QR i PIN",
+        tocFaq: "🛠️ Problemes freqüents",
+        chooseTitle: "Quin proveïdor triar?",
+        choosePath: "Obre la configuració a: <span class=\"ui-path\">Configuració → Sincronització i compartició → Proveïdors de sincronització</span> (o a <span class=\"ui-path\">Rebostos compartits</span>).",
+        thProvider: "Proveïdor",
+        thGoogle: "Compte Google?",
+        thBest: "Ideal per a",
+        thStore: "Disponibilitat",
+        rows: [
+          ["<strong>☁️ WebDAV / Nextcloud</strong>", "No", "Famílies amb comptes diferents, NAS domèstic, Nextcloud/ownCloud", "Play Store i F-Droid"],
+          ["<strong>📁 Carpeta local (SAF)</strong>", "No", "Dos telèfons Android <strong>sense Google</strong> (ex. Syncthing, FolderSync, LAN)", "Play Store i F-Droid"],
+          ["<strong>🔄 Google Drive</strong>", "Sí (mateix compte)", "Sincronització ràpida amb el <strong>mateix compte Google</strong>", "Només Google Play"]
+        ],
+        noGoogleCallout: "💡 <strong>Dos telèfons Android sense Google?</strong> Tria <strong>Carpeta compartida local (SAF)</strong> amb <strong>Syncthing</strong> o <strong>WebDAV</strong>.",
+        pickerLabel: "Mostra la guia per a:",
+        optWebdav: "☁️ WebDAV / Nextcloud",
+        optLocal: "📁 Carpeta local (SAF / Syncthing)",
+        optGdrive: "🔄 Google Drive (Play Store)",
+        footerPrivacy: "Política de privacitat",
+        footerTerms: "Condicions",
+        webdav: {
+          title: "WebDAV (Nextcloud, ownCloud, NAS)",
+          badges: [["Sense Google", "primary"], ["Comptes diferents", "info"]],
+          intro: "L'opció més flexible per sincronitzar entre <strong>dispositius i comptes diferents</strong> amb el teu propi servidor WebDAV.",
+          fieldsTitle: "Camps a <span class=\"ui-path\">Configuració de sincronització</span>",
+          fields: [
+            "<strong>URL WebDAV:</strong> adreça completa. Exemple Nextcloud: <code>https://cloud.exemple.cat/remote.php/dav/files/usuari/</code>",
+            "<strong>Carpeta compartida (només contrasenya):</strong> activa-ho per a enllaços protegits només amb contrasenya.",
+            "<strong>Nom d'usuari:</strong> el teu usuari (ocult en mode només contrasenya).",
+            "<strong>Contrasenya / Token d'app:</strong> a Nextcloud/ownCloud es recomana crear una <em>Contrasenya d'aplicació</em>.",
+            "<strong>Ruta de la carpeta remota:</strong> per defecte <code>/dispensa/</code>."
+          ],
+          calloutClass: "warn",
+          callout: "🔒 <strong>Norma HTTPS / HTTP:</strong> els servidors públics requereixen <code>https://</code>. <code>http://</code> només es permet <strong>en xarxa local</strong>.",
+          stepsTitle: "Configuració pas a pas",
+          steps: [
+            "Obre <span class=\"ui-path\">Configuració → Sincronització i compartició → WebDAV</span>.",
+            "Introdueix <strong>URL WebDAV</strong>, credencials i ruta, i toca <strong>Desar</strong>.",
+            "L'app verifica la connexió i activa la sincronització.",
+            "Comparteix el rebost des de <span class=\"ui-path\">Rebostos compartits</span> per generar el <strong>codi QR</strong> i el <strong>PIN</strong>.",
+            "Al segon dispositiu, escaneja el QR i introdueix el PIN en <strong>10 minuts</strong>."
+          ]
+        },
+        local: {
+          title: "Carpeta compartida local (SAF / Syncthing)",
+          badges: [["Sense Google", "primary"], ["Peer-to-Peer", "info"]],
+          intro: "Desa les dades en una <strong>carpeta normal del dispositiu</strong> mitjançant Android SAF. Sense servidor central ni compte Google.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "info",
+          callout: "ℹ️ També funciona amb una <strong>targeta SD</strong>, FolderSync o SMB local.",
+          stepsTitle: "Configuració pas a pas amb Syncthing (2 Android)",
+          steps: [
+            "Instal·la <strong>Syncthing</strong> als dos telèfons.",
+            "Crea una carpeta buida (ex. <code>DispensaSync</code>) i comparteix-la en mode <strong>Envia i rep</strong>.",
+            "Al <strong>Dispositiu A</strong>, obre <span class=\"ui-path\">Configuració → Sincronització i compartició → Carpeta local (SAF)</span>.",
+            "Toca <strong>Selecciona carpeta</strong> → <code>DispensaSync</code> → <strong>Verifica permisos</strong> → <strong>Desar</strong>.",
+            "Genera el <strong>codi QR</strong> i el <strong>PIN</strong> i espera que Syncthing sincronitzi els fitxers al <strong>Dispositiu B</strong>.",
+            "Al <strong>Dispositiu B</strong>, escaneja el QR, introdueix el PIN i selecciona la mateixa carpeta <code>DispensaSync</code>."
+          ]
+        },
+        gdrive: {
+          title: "Google Drive (només Google Play)",
+          badges: [["Mateix compte Google", "warm"]],
+          intro: "Desa les dades al teu Google Drive. Disponible <strong>només a Google Play</strong> per a dispositius amb el <strong>mateix compte Google</strong>.",
+          fieldsTitle: "",
+          fields: [],
+          calloutClass: "warn",
+          callout: "⚠️ <strong>Comptes Google diferents?</strong> Fes servir <strong>WebDAV</strong> o <strong>Carpeta local (SAF) + Syncthing</strong>.",
+          stepsTitle: "Configuració pas a pas",
+          steps: [
+            "Obre <span class=\"ui-path\">Configuració → Sincronització i compartició → Google Drive</span>.",
+            "Toca <strong>Inicia sessió amb Google</strong> i concedeix el permís.",
+            "Quan vegis <em>Connectat com a: …</em>, toca <strong>Desar</strong>.",
+            "Al rebost que vulguis sincronitzar, toca <strong>Genera codi QR</strong>.",
+            "Al segon dispositiu, inicia sessió amb el <strong>mateix compte Google</strong>, escaneja el QR i introdueix el PIN."
+          ]
+        },
+        pairingTitle: "Com funciona l'enllaçament (QR i PIN)",
+        pairingItems: [
+          "Cada codi QR caduca al cap de <strong>10 minuts</strong>.",
+          "Sempre es demana el <strong>PIN</strong> i una confirmació explícita.",
+          "Des de <span class=\"ui-path\">Rebostos compartits</span> pots gestionar o eliminar dispositius."
+        ],
+        faqTitle: "Problemes freqüents i solucions",
+        faqs: [
+          ["«El codi QR ha caducat»", "Genera'n un de nou des del dispositiu propietari."],
+          ["«Rebost no trobat a la carpeta»", "Espera que Syncthing estigui actualitzat i torna-ho a provar."],
+          ["«HTTP només es permet a la xarxa local»", "Els servidors públics requereixen <code>https://</code>."],
+          ["«Compte Google diferent»", "Canvia de compte o fes servir WebDAV / SAF."],
+          ["«Aquest dispositiu ja està registrat»", "Ja està vinculat: obre <span class=\"ui-path\">Rebostos compartits</span>."],
+          ["Què passa si aturo la compartició?", "El propietari pot desvincular <strong>només localment</strong> o suprimir permanentment la carpeta remota."]
+        ]
+      }
+    };
+
+    const VALID_LANGS = Object.keys(i18n);
+    const VALID_PROVIDERS = ["webdav", "local", "gdrive"];
+
+    function normalizeLang(raw) {
+      if (!raw) return "it";
+      const exact = VALID_LANGS.find(l => l.toLowerCase() === raw.toLowerCase());
+      if (exact) return exact;
+      const prefix = raw.toLowerCase().split("-")[0];
+      if (prefix === "pt") return "pt-BR";
+      return VALID_LANGS.find(l => l.toLowerCase() === prefix) || "en";
+    }
+
+    function renderProviderCard(id, icon, data) {
+      const el = document.getElementById(id);
+      const badgesHtml = data.badges
+        .map(([label, cls]) => `<span class="badge badge-${cls}">${label}</span>`)
+        .join("");
+
+      const fieldsHtml = data.fields.length
+        ? `<h3>${data.fieldsTitle}</h3><ul>${data.fields.map(f => `<li>${f}</li>`).join("")}</ul>`
+        : "";
+
+      const stepsHtml = `<h3>${data.stepsTitle}</h3><ol class="steps">${
+        data.steps.map((s, idx) => `<li><span class="step-num">${idx + 1}</span><div>${s}</div></li>`).join("")
+      }</ol>`;
+
+      const calloutHtml = `<div class="callout ${data.calloutClass}">${data.callout}</div>`;
+
+      el.innerHTML = `
+        <div class="card-header">
+          <span class="card-icon">${icon}</span>
+          <h2>${data.title}</h2>
+          ${badgesHtml}
+        </div>
+        <p>${data.intro}</p>
+        ${fieldsHtml}
+        ${calloutHtml}
+        ${stepsHtml}
+      `;
+    }
+
+    function setLanguage(lang) {
+      const selected = normalizeLang(lang);
+      const t = i18n[selected];
+      document.documentElement.lang = selected;
+      document.title = t.pageTitle;
+      document.getElementById("lang-select").value = selected;
+      localStorage.setItem(LANG_KEY, selected);
+
+      document.getElementById("t-eyebrow").textContent = t.eyebrow;
+      document.getElementById("t-hero-title").textContent = t.heroTitle;
+      document.getElementById("t-hero-lead").innerHTML = t.heroLead;
+      document.getElementById("t-toc-choose").textContent = t.tocChoose;
+      document.getElementById("t-toc-provider").textContent = t.tocProvider;
+      document.getElementById("t-toc-pairing").textContent = t.tocPairing;
+      document.getElementById("t-toc-faq").textContent = t.tocFaq;
+      document.getElementById("t-choose-title").textContent = t.chooseTitle;
+      document.getElementById("t-choose-path").innerHTML = t.choosePath;
+      document.getElementById("t-th-provider").textContent = t.thProvider;
+      document.getElementById("t-th-google").textContent = t.thGoogle;
+      document.getElementById("t-th-best").textContent = t.thBest;
+      document.getElementById("t-th-store").textContent = t.thStore;
+      document.getElementById("t-compare-rows").innerHTML = t.rows
+        .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`)
+        .join("");
+      document.getElementById("t-no-google-callout").innerHTML = t.noGoogleCallout;
+      document.getElementById("t-picker-label").textContent = t.pickerLabel;
+      document.getElementById("opt-webdav").textContent = t.optWebdav;
+      document.getElementById("opt-local").textContent = t.optLocal;
+      document.getElementById("opt-gdrive").textContent = t.optGdrive;
+      document.getElementById("t-footer-privacy").textContent = t.footerPrivacy;
+      document.getElementById("t-footer-terms").textContent = t.footerTerms;
+
+      renderProviderCard("webdav", "☁️", t.webdav);
+      renderProviderCard("local", "📁", t.local);
+      renderProviderCard("gdrive", "🔄", t.gdrive);
+
+      document.getElementById("pairing").innerHTML = `
+        <div class="card-header"><span class="card-icon">📲</span><h2>${t.pairingTitle}</h2></div>
+        <ul>${t.pairingItems.map(i => `<li>${i}</li>`).join("")}</ul>
+      `;
+
+      document.getElementById("troubleshooting").innerHTML = `
+        <div class="card-header"><span class="card-icon">🛠️</span><h2>${t.faqTitle}</h2></div>
+        ${t.faqs.map(([q, a]) => `<div class="faq-item"><h3>${q}</h3><p>${a}</p></div>`).join("")}
+      `;
+
+      updateThemeLabel();
+    }
+
+    function setProvider(provider, updateHash) {
+      const selected = VALID_PROVIDERS.includes(provider) ? provider : "webdav";
+      document.getElementById("provider-select").value = selected;
+      localStorage.setItem(PROVIDER_KEY, selected);
+
+      document.querySelectorAll(".provider-card").forEach(card => {
+        card.style.display = card.getAttribute("data-provider") === selected ? "" : "none";
+      });
+
+      if (updateHash && window.location.hash !== "#" + selected) {
+        history.replaceState(null, "", "#" + selected);
+      }
+    }
+
+    function applyTheme(theme) {
+      const t = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("theme-icon").textContent = t === "dark" ? "☀️" : "🌙";
+      updateThemeLabel();
+    }
+
+    function updateThemeLabel() {
+      const theme = document.documentElement.getAttribute("data-theme");
+      const lang = normalizeLang(document.documentElement.lang);
+      const t = i18n[lang];
+      document.getElementById("theme-label").textContent = theme === "dark" ? t.light : t.dark;
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+
+    function handleHash() {
+      const rawHash = window.location.hash.replace("#", "").toLowerCase();
+      if (VALID_PROVIDERS.includes(rawHash)) {
+        setProvider(rawHash, false);
+        const picker = document.getElementById("provider-guide");
+        if (picker) {
+          setTimeout(() => picker.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+        }
+      }
+    }
+
+    (function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme) {
+        applyTheme(savedTheme);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const queryLang = params.get("lang");
+      const savedLang = localStorage.getItem(LANG_KEY);
+      const initialLang = normalizeLang(queryLang || savedLang || navigator.language || "it");
+      setLanguage(initialLang);
+
+      const rawHash = window.location.hash.replace("#", "").toLowerCase();
+      const savedProvider = localStorage.getItem(PROVIDER_KEY);
+      const initialProvider = VALID_PROVIDERS.includes(rawHash)
+        ? rawHash
+        : (VALID_PROVIDERS.includes(savedProvider) ? savedProvider : "webdav");
+      setProvider(initialProvider, false);
+
+      if (VALID_PROVIDERS.includes(rawHash)) {
+        const picker = document.getElementById("provider-guide");
+        if (picker) {
+          setTimeout(() => picker.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        }
+      }
+
+      window.addEventListener("hashchange", handleHash);
+    })();
+  </script>
+</body>
+</html>

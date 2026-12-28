@@ -436,4 +436,5 @@
     <string name="stock_target_clear">Remove</string>
     <string name="stock_target_helper_short">Optional: auto-add missing units on consume (empty or 0 = off)</string>
     <string name="stock_targets_empty">No target stock rules set for this pantry yet.</string>
+    <string name="sync_open_guide">Sync setup guide</string>
 </resources>

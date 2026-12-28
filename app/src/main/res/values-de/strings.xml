@@ -433,4 +433,5 @@
     <string name="stock_target_clear">Entfernen</string>
     <string name="stock_target_helper_short">Optional: Fehlende Einheiten beim Verbrauch automatisch hinzufügen</string>
     <string name="stock_targets_empty">Noch kein Mindestbestand für diese Vorratskammer festgelegt.</string>
+    <string name="sync_open_guide">Anleitung zur Einrichtung</string>
 </resources>

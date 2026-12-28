@@ -136,4 +136,18 @@ public class SyncOnboardingHelperTest {
         assertEquals(WebDavUrlPolicy.ValidationResult.ALLOWED,
                 SyncOnboardingHelper.validateWebDavUrl("http://192.168.1.50:8080/dav"));
     }
+
+    @Test
+    public void getDocsUrlForProvider_returnsProviderSpecificAnchor() {
+        assertEquals(SyncOnboardingHelper.SYNC_DOCS_WEBDAV_URL,
+                SyncOnboardingHelper.getDocsUrlForProvider(SyncOnboardingHelper.PROVIDER_WEBDAV));
+        assertEquals(SyncOnboardingHelper.SYNC_DOCS_LOCAL_URL,
+                SyncOnboardingHelper.getDocsUrlForProvider(SyncOnboardingHelper.PROVIDER_LOCAL_SAF));
+        assertEquals(SyncOnboardingHelper.SYNC_DOCS_GDRIVE_URL,
+                SyncOnboardingHelper.getDocsUrlForProvider(SyncOnboardingHelper.PROVIDER_GDRIVE));
+        assertEquals(SyncOnboardingHelper.SYNC_DOCS_BASE_URL,
+                SyncOnboardingHelper.getDocsUrlForProvider("unknown"));
+        assertEquals(SyncOnboardingHelper.SYNC_DOCS_BASE_URL,
+                SyncOnboardingHelper.getDocsUrlForProvider(null));
+    }
 }
