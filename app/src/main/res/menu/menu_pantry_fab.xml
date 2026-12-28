@@ -5,7 +5,10 @@
         android:title="@string/add_dispensa" />
     <item
         android:id="@+id/action_import_pantry"
-        android:title="@string/import_pantry" />
+        android:title="@string/import_pantry_json" />
+    <item
+        android:id="@+id/action_import_csv"
+        android:title="@string/import_pantry_csv" />
     <item
         android:id="@+id/action_join_pantry"
         android:title="@string/join_pantry" />

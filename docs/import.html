@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispensa — Import &amp; Export CSV Guide</title>
+  <meta name="description" content="Guide to importing and exporting Dispensa pantries from external CSV files (Excel, Google Sheets, LibreOffice, or other apps) with validation rules and ready-to-use template." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #F8FAF7;
+      --bg-alt: #EEF3EE;
+      --surface: #FFFFFF;
+      --surface-glass: rgba(248, 250, 247, 0.88);
+      --text: #191C1A;
+      --text-muted: #5C6660;
+      --border: #DDE5DF;
+      --primary: #2E6B4E;
+      --primary-hover: #23533C;
+      --primary-soft: #E8F4EC;
+      --accent-warm: #C86D51;
+      --accent-warm-soft: #FCEEE9;
+      --accent-tertiary: #3D6373;
+      --accent-tertiary-soft: #E9F1F4;
+      --code-bg: #F1F5F2;
+      --shadow-sm: 0 4px 12px rgba(25, 28, 26, 0.05);
+      --shadow-md: 0 12px 28px rgba(25, 28, 26, 0.07);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max-w: 960px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111613;
+      --bg-alt: #18201A;
+      --surface: #1A211D;
+      --surface-glass: rgba(26, 33, 29, 0.88);
+      --text: #E1E3DF;
+      --text-muted: #A3AEA7;
+      --border: #2E3832;
+      --primary: #95D5B2;
+      --primary-hover: #B7E4C7;
+      --primary-soft: rgba(149, 213, 178, 0.16);
+      --accent-warm: #F4A261;
+      --accent-warm-soft: rgba(244, 162, 97, 0.16);
+      --accent-tertiary: #A5CCDF;
+      --accent-tertiary-soft: rgba(165, 204, 223, 0.16);
+      --code-bg: #242E28;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: var(--shadow-sm); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-pill, .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero {
+      padding: 48px 0 28px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .card ul, .card ol {
+      padding-left: 22px;
+      color: var(--text);
+    }
+
+    .card li {
+      margin-bottom: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .subcard {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .subcard h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .subcard p {
+      font-size: 0.94rem;
+      margin-bottom: 0;
+    }
+
+    .callout {
+      background: var(--accent-tertiary-soft);
+      border-left: 4px solid var(--accent-tertiary);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .callout-warm {
+      background: var(--accent-warm-soft);
+      border-left: 4px solid var(--accent-warm);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin: 12px 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .btn-primary {
+      color: #111613;
+    }
+    .btn-primary:hover { background: var(--primary-hover); text-decoration: none; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-alt); text-decoration: none; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 24px 0 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/icon.png" alt="Dispensa" />
+        <span>Dispensa</span>
+      </a>
+      <div class="nav-controls">
+        <a href="index.html" class="select-pill" data-i18n="nav_home">Home</a>
+        <a href="sync.html" class="select-pill" data-i18n="nav_sync">Sync</a>
+        <select id="langSelect" class="select-pill" aria-label="Language">
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="el">Ελληνικά</option>
+          <option value="pt-BR">Português (BR)</option>
+          <option value="ru">Русский</option>
+          <option value="cs">Čeština</option>
+          <option value="ca">Català</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge" data-i18n="hero_badge">Documentazione • Import / Export</span>
+      <h1 data-i18n="hero_title">Importare ed esportare da esterno (CSV)</h1>
+      <p data-i18n="hero_subtitle">
+        Porta i tuoi prodotti in Dispensa da Excel, Google Fogli, LibreOffice o da altre app usando un file CSV standard con validazione preventiva.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sec_diff_title">📦 Backup JSON vs Scambio esterno CSV</h2>
+      <div class="grid-2">
+        <div class="subcard">
+          <h3 data-i18n="diff_json_title">Backup completo (JSON)</h3>
+          <p data-i18n="diff_json_desc">
+            Pensato per salvare e ripristinare una dispensa 1:1 in Dispensa: include prodotti, date, posizioni, categorie, target scorte e lista della spesa.
+          </p>
+        </div>
+        <div class="subcard">
+          <h3 data-i18n="diff_csv_title">Scambio esterno (CSV)</h3>
+          <p data-i18n="diff_csv_desc">
+            Pensato per migrare da altre app o modificare grandi elenchi in Excel / Google Fogli. È un file tabellare leggibile da chiunque e validato prima dell'import.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sec_where_title">🧭 Dove trovare Import/Export nell'app</h2>
+      <p data-i18n="sec_where_intro">
+        Tutte le funzioni di importazione ed esportazione si trovano in <strong>Gestione Dispense</strong> (accessibile dal menu <code>⋮</code> della schermata principale → <em>Gestisci dispense</em>):
+      </p>
+      <ol>
+        <li data-i18n="where_step_1">
+          <strong>Importa da esterno (CSV) multi-dispensa:</strong> premi il pulsante <code>+</code> in basso a destra → <em>Importa da esterno (CSV)</em>. Se la colonna <code>pantry</code> contiene nomi nuovi, le dispense vengono create automaticamente.
+        </li>
+        <li data-i18n="where_step_2">
+          <strong>Azioni su una singola dispensa:</strong> premi il menu <code>⋮</code> sulla card della dispensa per scegliere tra <em>Esporta backup (JSON)</em>, <em>Importa backup in questa dispensa (JSON)</em>, <em>Esporta per esterno (CSV)</em> e <em>Importa da esterno in questa dispensa (CSV)</em>.
+        </li>
+      </ol>
+      <div class="callout" data-i18n="where_tip">
+        💡 <strong>Consiglio rapido:</strong> fai prima un <em>Esporta per esterno (CSV)</em> su una dispensa esistente per ottenere un file modello già pronto e formattato correttamente.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sec_format_title">📋 Formato CSV supportato</h2>
+      <p data-i18n="sec_format_desc">
+        Il separatore viene rilevato automaticamente tra punto e virgola (<code>;</code>) e virgola (<code>,</code>). La codifica deve essere <strong>UTF-8</strong> (con o senza BOM). L'unica colonna obbligatoria è <code>name</code>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_col">Colonna</th>
+              <th data-i18n="th_alias">Alias accettati</th>
+              <th data-i18n="th_req">Obbligatoria</th>
+              <th data-i18n="th_notes">Formato / Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>pantry</code></td>
+              <td><code>dispensa</code></td>
+              <td data-i18n="no">No</td>
+              <td data-i18n="col_pantry">Nome della dispensa. Ignorata se importi dentro una dispensa specifica.</td>
+            </tr>
+            <tr>
+              <td><code>name</code></td>
+              <td><code>nome</code>, <code>product</code>, <code>prodotto</code></td>
+              <td data-i18n="yes"><strong>Sì</strong></td>
+              <td data-i18n="col_name">Nome del prodotto (non può essere vuoto).</td>
+            </tr>
+            <tr>
+              <td><code>expiry</code></td>
+              <td><code>scadenza</code>, <code>expiry_date</code>, <code>exp</code></td>
+              <td data-i18n="no">No</td>
+              <td data-i18n="col_expiry"><code>dd/MM/yyyy</code> oppure <code>yyyy-MM-dd</code> (validazione rigorosa calendario).</td>
+            </tr>
+            <tr>
+              <td><code>quantity</code></td>
+              <td><code>quantita</code>, <code>quantità</code>, <code>qty</code></td>
+              <td data-i18n="no">No</td>
+              <td data-i18n="col_qty">Numero intero &gt; 0. Default: <code>1</code>.</td>
+            </tr>
+            <tr>
+              <td><code>location</code></td>
+              <td><code>posizione</code>, <code>storage_location</code></td>
+              <td data-i18n="no">No</td>
+              <td data-i18n="col_location">Se la posizione non esiste, viene creata automaticamente.</td>
+            </tr>
+            <tr>
+              <td><code>barcode</code></td>
+              <td><code>ean</code>, <code>codice_barre</code></td>
+              <td data-i18n="no">No</td>
+              <td data-i18n="col_barcode">Codice a barre opzionale.</td>
+            </tr>
+            <tr>
+              <td><code>notes</code></td>
+              <td><code>note</code></td>
+              <td data-i18n="no">No</td>
+              <td data-i18n="col_notes">Note libere (usa le virgolette se contiene <code>;</code> o <code>,</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sec_template_title">📄 Esempio e template CSV</h2>
+      <p data-i18n="sec_template_desc">
+        Copia questo esempio oppure scarica il file modello pronto da aprire in Excel, Google Fogli o LibreOffice Calc:
+      </p>
+      <pre id="csvSample">pantry;name;expiry;quantity;location;barcode;notes
+Home;Greek Yogurt;14/01/2027;2;Fridge;8000000000012;"Low fat"
+Home;Tomato Sauce;20/08/2027;3;Pantry;8000000000029;
+Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
+      <div class="btn-row">
+        <button id="copyCsvBtn" class="btn btn-primary" type="button" data-i18n="btn_copy_csv">📋 Copia esempio CSV</button>
+        <button id="downloadCsvBtn" class="btn btn-secondary" type="button" data-i18n="btn_download_csv">⬇️ Scarica template_dispensa.csv</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sec_limits_title">🛡️ Limiti e validazione preventiva</h2>
+      <ul>
+        <li data-i18n="limit_size"><strong>Dimensione massima file:</strong> <code>5 MB</code>.</li>
+        <li data-i18n="limit_rows"><strong>Numero massimo righe:</strong> <code>5.000</code> prodotti per file.</li>
+        <li data-i18n="limit_validate"><strong>Controllo prima della scrittura:</strong> l'app valida intestazione e tutte le righe prima di toccare il database.</li>
+      </ul>
+      <div class="callout callout-warm" data-i18n="limit_behavior">
+        ⚠️ <strong>Nessun import lasciato a metà:</strong> se vengono rilevati errori (es. data inesistente come <code>32/02/2026</code> o quantità <code>0</code>), nessun dato viene salvato automaticamente. L'app mostra il numero di riga dell'errore e ti lascia scegliere se annullare per correggere il file oppure importare solo le righe valide.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html" data-i18n="nav_home">Home</a>
+        <a href="sync.html" data-i18n="footer_sync_guide">Guida Sync</a>
+        <a href="privacy.html" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="terms.html" data-i18n="footer_terms">Termini di Servizio</a>
+        <a href="https://github.com/enricofrigo/dispensa" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p>Dispensa — Open Source Pantry Manager</p>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      it: {
+        nav_home: "Home",
+        nav_sync: "Sync",
+        hero_badge: "Documentazione • Import / Export",
+        hero_title: "Importare ed esportare da esterno (CSV)",
+        hero_subtitle: "Porta i tuoi prodotti in Dispensa da Excel, Google Fogli, LibreOffice o da altre app usando un file CSV standard con validazione preventiva.",
+        sec_diff_title: "📦 Backup JSON vs Scambio esterno CSV",
+        diff_json_title: "Backup completo (JSON)",
+        diff_json_desc: "Pensato per salvare e ripristinare una dispensa 1:1 in Dispensa: include prodotti, date, posizioni, categorie, target scorte e lista della spesa.",
+        diff_csv_title: "Scambio esterno (CSV)",
+        diff_csv_desc: "Pensato per migrare da altre app o modificare grandi elenchi in Excel / Google Fogli. È un file tabellare leggibile da chiunque e validato prima dell'import.",
+        sec_where_title: "🧭 Dove trovare Import/Export nell'app",
+        sec_where_intro: "Tutte le funzioni di importazione ed esportazione si trovano in <strong>Gestione Dispense</strong> (accessibile dal menu <code>⋮</code> della schermata principale → <em>Gestisci dispense</em>):",
+        where_step_1: "<strong>Importa da esterno (CSV) multi-dispensa:</strong> premi il pulsante <code>+</code> in basso a destra → <em>Importa da esterno (CSV)</em>. Se la colonna <code>pantry</code> contiene nomi nuovi, le dispense vengono create automaticamente.",
+        where_step_2: "<strong>Azioni su una singola dispensa:</strong> premi il menu <code>⋮</code> sulla card della dispensa per scegliere tra <em>Esporta backup (JSON)</em>, <em>Importa backup in questa dispensa (JSON)</em>, <em>Esporta per esterno (CSV)</em> e <em>Importa da esterno in questa dispensa (CSV)</em>.",
+        where_tip: "💡 <strong>Consiglio rapido:</strong> fai prima un <em>Esporta per esterno (CSV)</em> su una dispensa esistente per ottenere un file modello già pronto e formattato correttamente.",
+        sec_format_title: "📋 Formato CSV supportato",
+        sec_format_desc: "Il separatore viene rilevato automaticamente tra punto e virgola (<code>;</code>) e virgola (<code>,</code>). La codifica deve essere <strong>UTF-8</strong> (con o senza BOM). L'unica colonna obbligatoria è <code>name</code>.",
+        th_col: "Colonna",
+        th_alias: "Alias accettati",
+        th_req: "Obbligatoria",
+        th_notes: "Formato / Note",
+        no: "No",
+        yes: "<strong>Sì</strong>",
+        col_pantry: "Nome della dispensa. Ignorata se importi dentro una dispensa specifica.",
+        col_name: "Nome del prodotto (non può essere vuoto).",
+        col_expiry: "<code>dd/MM/yyyy</code> oppure <code>yyyy-MM-dd</code> (validazione rigorosa calendario).",
+        col_qty: "Numero intero > 0. Default: <code>1</code>.",
+        col_location: "Se la posizione non esiste, viene creata automaticamente.",
+        col_barcode: "Codice a barre opzionale.",
+        col_notes: "Note libere (usa le virgolette se contiene <code>;</code> o <code>,</code>).",
+        sec_template_title: "📄 Esempio e template CSV",
+        sec_template_desc: "Copia questo esempio oppure scarica il file modello pronto da aprire in Excel, Google Fogli o LibreOffice Calc:",
+        btn_copy_csv: "📋 Copia esempio CSV",
+        btn_copied_csv: "✅ Copiato!",
+        btn_download_csv: "⬇️ Scarica template_dispensa.csv",
+        sec_limits_title: "🛡️ Limiti e validazione preventiva",
+        limit_size: "<strong>Dimensione massima file:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Numero massimo righe:</strong> <code>5.000</code> prodotti per file.",
+        limit_validate: "<strong>Controllo prima della scrittura:</strong> l'app valida intestazione e tutte le righe prima di toccare il database.",
+        limit_behavior: "⚠️ <strong>Nessun import lasciato a metà:</strong> se vengono rilevati errori (es. data inesistente come <code>32/02/2026</code> o quantità <code>0</code>), nessun dato viene salvato automaticamente. L'app mostra il numero di riga dell'errore e ti lascia scegliere se annullare per correggere il file oppure importare solo le righe valide.",
+        footer_sync_guide: "Guida Sync",
+        footer_privacy: "Privacy Policy",
+        footer_terms: "Termini di Servizio"
+      },
+      en: {
+        nav_home: "Home",
+        nav_sync: "Sync",
+        hero_badge: "Documentation • Import / Export",
+        hero_title: "Import & export from external files (CSV)",
+        hero_subtitle: "Bring your products into Dispensa from Excel, Google Sheets, LibreOffice, or other apps using a standard CSV file with pre-import validation.",
+        sec_diff_title: "📦 JSON Backup vs External CSV",
+        diff_json_title: "Full backup (JSON)",
+        diff_json_desc: "Designed to save and restore a pantry 1:1 in Dispensa: includes products, dates, locations, categories, stock targets, and shopping list.",
+        diff_csv_title: "External exchange (CSV)",
+        diff_csv_desc: "Designed for migrating from other apps or editing large lists in Excel / Google Sheets. Plain spreadsheet format validated before import.",
+        sec_where_title: "🧭 Where to find Import/Export in the app",
+        sec_where_intro: "All import and export actions live in <strong>Manage Pantries</strong> (open the <code>⋮</code> menu on the main screen → <em>Manage pantries</em>):",
+        where_step_1: "<strong>Multi-pantry CSV import:</strong> tap the <code>+</code> button at the bottom right → <em>Import from external (CSV)</em>. New pantry names in the <code>pantry</code> column are created automatically.",
+        where_step_2: "<strong>Single-pantry actions:</strong> tap the <code>⋮</code> menu on any pantry card to choose <em>Export backup (JSON)</em>, <em>Import backup into this pantry (JSON)</em>, <em>Export for external (CSV)</em>, or <em>Import from external into this pantry (CSV)</em>.",
+        where_tip: "💡 <strong>Quick tip:</strong> run <em>Export for external (CSV)</em> on an existing pantry first to get a ready-to-edit template file.",
+        sec_format_title: "📋 Supported CSV format",
+        sec_format_desc: "The delimiter is auto-detected between semicolon (<code>;</code>) and comma (<code>,</code>). File encoding must be <strong>UTF-8</strong> (with or without BOM). Only the <code>name</code> column is required.",
+        th_col: "Column",
+        th_alias: "Accepted aliases",
+        th_req: "Required",
+        th_notes: "Format / Notes",
+        no: "No",
+        yes: "<strong>Yes</strong>",
+        col_pantry: "Pantry name. Ignored when importing into a specific pantry.",
+        col_name: "Product name (cannot be empty).",
+        col_expiry: "<code>dd/MM/yyyy</code> or <code>yyyy-MM-dd</code> (strict calendar validation).",
+        col_qty: "Integer > 0. Default: <code>1</code>.",
+        col_location: "Missing locations are created automatically.",
+        col_barcode: "Optional barcode.",
+        col_notes: "Free notes (wrap in double quotes if it contains <code>;</code> or <code>,</code>).",
+        sec_template_title: "📄 CSV example & template",
+        sec_template_desc: "Copy this example or download the ready-to-use template file for Excel, Google Sheets, or LibreOffice Calc:",
+        btn_copy_csv: "📋 Copy CSV example",
+        btn_copied_csv: "✅ Copied!",
+        btn_download_csv: "⬇️ Download template_dispensa.csv",
+        sec_limits_title: "🛡️ Limits & pre-import validation",
+        limit_size: "<strong>Max file size:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Max row count:</strong> <code>5,000</code> products per file.",
+        limit_validate: "<strong>Validate before writing:</strong> the app checks the header and every row before touching the database.",
+        limit_behavior: "⚠️ <strong>No half-finished imports:</strong> if errors are found (e.g., an invalid date like <code>32/02/2026</code> or quantity <code>0</code>), nothing is saved automatically. The app lists the failing line numbers so you can cancel and fix the file, or explicitly import only valid rows.",
+        footer_sync_guide: "Sync Guide",
+        footer_privacy: "Privacy Policy",
+        footer_terms: "Terms of Service"
+      },
+      de: {
+        nav_home: "Start",
+        nav_sync: "Sync",
+        hero_badge: "Dokumentation • Import / Export",
+        hero_title: "Aus externen Dateien importieren & exportieren (CSV)",
+        hero_subtitle: "Übertragen Sie Ihre Produkte aus Excel, Google Tabellen, LibreOffice oder anderen Apps per Standard-CSV mit Vorab-Validierung.",
+        sec_diff_title: "📦 JSON-Backup vs. externes CSV",
+        diff_json_title: "Vollständiges Backup (JSON)",
+        diff_json_desc: "Für die 1:1-Sicherung und Wiederherstellung in Dispensa: enthält Produkte, Daten, Lagerorte, Kategorien, Mindestbestände und Einkaufsliste.",
+        diff_csv_title: "Externer Austausch (CSV)",
+        diff_csv_desc: "Ideal für den Umzug aus anderen Apps oder die Bearbeitung großer Listen in Excel / Google Tabellen. Vor dem Import vollständig validiert.",
+        sec_where_title: "🧭 Wo finde ich Import/Export in der App?",
+        sec_where_intro: "Alle Import- und Exportfunktionen befinden sich in <strong>Vorratskammern verwalten</strong> (Menü <code>⋮</code> auf dem Hauptbildschirm → <em>Vorratskammern verwalten</em>):",
+        where_step_1: "<strong>Multi-Kammer-CSV-Import:</strong> Tippen Sie unten rechts auf <code>+</code> → <em>Aus externer Datei importieren (CSV)</em>. Neue Namen in der Spalte <code>pantry</code> werden automatisch erstellt.",
+        where_step_2: "<strong>Aktionen pro Kammer:</strong> Tippen Sie auf <code>⋮</code> auf einer Karte für <em>Backup exportieren (JSON)</em>, <em>Backup in diese Kammer importieren (JSON)</em>, <em>Für extern exportieren (CSV)</em> oder <em>Aus externer Datei in diese Kammer importieren (CSV)</em>.",
+        where_tip: "💡 <strong>Tipp:</strong> Führen Sie zuerst <em>Für extern exportieren (CSV)</em> für eine bestehende Kammer aus, um eine fertige Vorlage zu erhalten.",
+        sec_format_title: "📋 Unterstütztes CSV-Format",
+        sec_format_desc: "Das Trennzeichen wird automatisch zwischen Semikolon (<code>;</code>) und Komma (<code>,</code>) erkannt. Kodierung: <strong>UTF-8</strong> (mit oder ohne BOM). Nur <code>name</code> ist Pflicht.",
+        th_col: "Spalte",
+        th_alias: "Akzeptierte Aliase",
+        th_req: "Pflicht",
+        th_notes: "Format / Hinweise",
+        no: "Nein",
+        yes: "<strong>Ja</strong>",
+        col_pantry: "Name der Vorratskammer. Wird beim Import in eine bestimmte Kammer ignoriert.",
+        col_name: "Produktname (darf nicht leer sein).",
+        col_expiry: "<code>dd/MM/yyyy</code> oder <code>yyyy-MM-dd</code> (strikte Kalenderprüfung).",
+        col_qty: "Ganzzahl > 0. Standard: <code>1</code>.",
+        col_location: "Fehlende Lagerorte werden automatisch angelegt.",
+        col_barcode: "Optionaler Barcode.",
+        col_notes: "Freie Notizen (in Anführungszeichen bei <code>;</code> oder <code>,</code>).",
+        sec_template_title: "📄 CSV-Beispiel & Vorlage",
+        sec_template_desc: "Kopieren Sie dieses Beispiel oder laden Sie die Vorlage für Excel, Google Tabellen oder LibreOffice Calc herunter:",
+        btn_copy_csv: "📋 CSV-Beispiel kopieren",
+        btn_copied_csv: "✅ Kopiert!",
+        btn_download_csv: "⬇️ template_dispensa.csv herunterladen",
+        sec_limits_title: "🛡️ Limits & Vorab-Validierung",
+        limit_size: "<strong>Max. Dateigröße:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Max. Zeilenzahl:</strong> <code>5.000</code> Produkte pro Datei.",
+        limit_validate: "<strong>Prüfung vor dem Speichern:</strong> Kopfzeile und alle Zeilen werden vor dem Schreiben in die Datenbank geprüft.",
+        limit_behavior: "⚠️ <strong>Keine halbfertigen Importe:</strong> Bei Fehlern (z. B. <code>32/02/2026</code> oder Menge <code>0</code>) wird nichts automatisch gespeichert. Die App zeigt die fehlerhaften Zeilennummern an, sodass Sie abbrechen oder nur gültige Zeilen importieren können.",
+        footer_sync_guide: "Sync-Anleitung",
+        footer_privacy: "Datenschutz",
+        footer_terms: "Nutzungsbedingungen"
+      },
+      el: {
+        nav_home: "Αρχική",
+        nav_sync: "Sync",
+        hero_badge: "Τεκμηρίωση • Εισαγωγή / Εξαγωγή",
+        hero_title: "Εισαγωγή & εξαγωγή από εξωτερικά αρχεία (CSV)",
+        hero_subtitle: "Φέρτε τα προϊόντα σας στο Dispensa από Excel, Google Sheets, LibreOffice ή άλλες εφαρμογές μέσω CSV με προέλεγχο εγκυρότητας.",
+        sec_diff_title: "📦 Αντίγραφο JSON vs Εξωτερικό CSV",
+        diff_json_title: "Πλήρες αντίγραφο (JSON)",
+        diff_json_desc: "Για αποθήκευση και επαναφορά 1:1 στο Dispensa: περιλαμβάνει προϊόντα, ημερομηνίες, τοποθεσίες, κατηγορίες, στόχους αποθέματος και λίστα αγορών.",
+        diff_csv_title: "Εξωτερική ανταλλαγή (CSV)",
+        diff_csv_desc: "Ιδανικό για μεταφορά από άλλες εφαρμογές ή επεξεργασία μεγάλων λιστών σε Excel / Google Sheets. Ελέγχεται πριν από την εισαγωγή.",
+        sec_where_title: "🧭 Πού βρίσκεται η Εισαγωγή/Εξαγωγή",
+        sec_where_intro: "Όλες οι ενέργειες βρίσκονται στη <strong>Διαχείριση Αποθηκών</strong> (μενού <code>⋮</code> στην αρχική οθόνη → <em>Διαχείριση αποθηκών</em>):",
+        where_step_1: "<strong>Εισαγωγή CSV για πολλές αποθήκες:</strong> πατήστε <code>+</code> κάτω δεξιά → <em>Εισαγωγή από εξωτερικό αρχείο (CSV)</em>. Νέα ονόματα στη στήλη <code>pantry</code> δημιουργούνται αυτόματα.",
+        where_step_2: "<strong>Ενέργειες ανά αποθήκη:</strong> πατήστε <code>⋮</code> στην κάρτα για <em>Εξαγωγή αντιγράφου (JSON)</em>, <em>Εισαγωγή αντιγράφου (JSON)</em>, <em>Εξαγωγή για εξωτερική χρήση (CSV)</em> ή <em>Εισαγωγή από εξωτερικό αρχείο (CSV)</em>.",
+        where_tip: "💡 <strong>Συμβουλή:</strong> κάντε πρώτα <em>Εξαγωγή για εξωτερική χρήση (CSV)</em> για να πάρετε ένα έτοιμο πρότυπο αρχείο.",
+        sec_format_title: "📋 Υποστηριζόμενη μορφή CSV",
+        sec_format_desc: "Ο διαχωριστής εντοπίζεται αυτόματα ανάμεσα σε ερωτηματικό (<code>;</code>) και κόμμα (<code>,</code>). Κωδικοποίηση: <strong>UTF-8</strong>. Μόνο το <code>name</code> είναι υποχρεωτικό.",
+        th_col: "Στήλη",
+        th_alias: "Εναλλακτικά ονόματα",
+        th_req: "Υποχρεωτική",
+        th_notes: "Μορφή / Σημειώσεις",
+        no: "Όχι",
+        yes: "<strong>Ναι</strong>",
+        col_pantry: "Όνομα αποθήκης. Αγνοείται όταν εισάγετε σε συγκεκριμένη αποθήκη.",
+        col_name: "Όνομα προϊόντος (δεν μπορεί να είναι κενό).",
+        col_expiry: "<code>dd/MM/yyyy</code> ή <code>yyyy-MM-dd</code> (αυστηρός έλεγχος ημερολογίου).",
+        col_qty: "Ακέραιος > 0. Προεπιλογή: <code>1</code>.",
+        col_location: "Αν δεν υπάρχει η τοποθεσία, δημιουργείται αυτόματα.",
+        col_barcode: "Προαιρετικό barcode.",
+        col_notes: "Ελεύθερες σημειώσεις (σε εισαγωγικά αν περιέχουν <code>;</code> ή <code>,</code>).",
+        sec_template_title: "📄 Παράδειγμα & πρότυπο CSV",
+        sec_template_desc: "Αντιγράψτε το παράδειγμα ή κατεβάστε το έτοιμο πρότυπο για Excel, Google Sheets ή LibreOffice Calc:",
+        btn_copy_csv: "📋 Αντιγραφή παραδείγματος CSV",
+        btn_copied_csv: "✅ Αντιγράφηκε!",
+        btn_download_csv: "⬇️ Λήψη template_dispensa.csv",
+        sec_limits_title: "🛡️ Όρια & προέλεγχος",
+        limit_size: "<strong>Μέγιστο μέγεθος αρχείου:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Μέγιστες γραμμές:</strong> <code>5.000</code> προϊόντα ανά αρχείο.",
+        limit_validate: "<strong>Έλεγχος πριν την εγγραφή:</strong> η κεφαλίδα και όλες οι γραμμές ελέγχονται πριν τροποποιηθεί η βάση δεδομένων.",
+        limit_behavior: "⚠️ <strong>Χωρίς ημιτελείς εισαγωγές:</strong> αν βρεθούν σφάλματα (π.χ. <code>32/02/2026</code> ή ποσότητα <code>0</code>), δεν αποθηκεύεται τίποτα αυτόματα. Μπορείτε να ακυρώσετε ή να εισάγετε μόνο τις έγκυρες γραμμές.",
+        footer_sync_guide: "Οδηγός Sync",
+        footer_privacy: "Πολιτική Απορρήτου",
+        footer_terms: "Όροι Χρήσης"
+      },
+      "pt-BR": {
+        nav_home: "Início",
+        nav_sync: "Sync",
+        hero_badge: "Documentação • Importar / Exportar",
+        hero_title: "Importar e exportar de arquivos externos (CSV)",
+        hero_subtitle: "Traga seus produtos para o Dispensa a partir do Excel, Google Planilhas, LibreOffice ou outros apps usando um arquivo CSV padrão com validação prévia.",
+        sec_diff_title: "📦 Backup JSON vs CSV externo",
+        diff_json_title: "Backup completo (JSON)",
+        diff_json_desc: "Feito para salvar e restaurar uma despensa 1:1 no Dispensa: inclui produtos, datas, locais, categorias, metas de estoque e lista de compras.",
+        diff_csv_title: "Troca externa (CSV)",
+        diff_csv_desc: "Ideal para migrar de outros apps ou editar listas grandes no Excel / Google Planilhas. Formato tabular validado antes da importação.",
+        sec_where_title: "🧭 Onde encontrar Importar/Exportar no app",
+        sec_where_intro: "Todas as ações ficam em <strong>Gerenciar Despensas</strong> (menu <code>⋮</code> na tela inicial → <em>Gerenciar despensas</em>):",
+        where_step_1: "<strong>Importação CSV multi-despensa:</strong> toque no botão <code>+</code> no canto inferior direito → <em>Importar de externo (CSV)</em>. Novos nomes na coluna <code>pantry</code> são criados automaticamente.",
+        where_step_2: "<strong>Ações por despensa:</strong> toque no menu <code>⋮</code> do cartão para escolher <em>Exportar backup (JSON)</em>, <em>Importar backup nesta despensa (JSON)</em>, <em>Exportar para externo (CSV)</em> ou <em>Importar de externo nesta despensa (CSV)</em>.",
+        where_tip: "💡 <strong>Dica:</strong> faça primeiro um <em>Exportar para externo (CSV)</em> em uma despensa existente para gerar um modelo pronto.",
+        sec_format_title: "📋 Formato CSV suportado",
+        sec_format_desc: "O delimitador é detectado automaticamente entre ponto e vírgula (<code>;</code>) e vírgula (<code>,</code>). Codificação: <strong>UTF-8</strong>. Apenas a coluna <code>name</code> é obrigatória.",
+        th_col: "Coluna",
+        th_alias: "Aliases aceitos",
+        th_req: "Obrigatória",
+        th_notes: "Formato / Notas",
+        no: "Não",
+        yes: "<strong>Sim</strong>",
+        col_pantry: "Nome da despensa. Ignorada ao importar em uma despensa específica.",
+        col_name: "Nome do produto (não pode ficar vazio).",
+        col_expiry: "<code>dd/MM/yyyy</code> ou <code>yyyy-MM-dd</code> (validação rigorosa de calendário).",
+        col_qty: "Inteiro > 0. Padrão: <code>1</code>.",
+        col_location: "Locais ausentes são criados automaticamente.",
+        col_barcode: "Código de barras opcional.",
+        col_notes: "Notas livres (use aspas se contiver <code>;</code> ou <code>,</code>).",
+        sec_template_title: "📄 Exemplo e modelo CSV",
+        sec_template_desc: "Copie este exemplo ou baixe o modelo pronto para Excel, Google Planilhas ou LibreOffice Calc:",
+        btn_copy_csv: "📋 Copiar exemplo CSV",
+        btn_copied_csv: "✅ Copiado!",
+        btn_download_csv: "⬇️ Baixar template_dispensa.csv",
+        sec_limits_title: "🛡️ Limites e validação prévia",
+        limit_size: "<strong>Tamanho máximo do arquivo:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Limite de linhas:</strong> <code>5.000</code> produtos por arquivo.",
+        limit_validate: "<strong>Validar antes de gravar:</strong> o cabeçalho e todas as linhas são checados antes de alterar o banco de dados.",
+        limit_behavior: "⚠️ <strong>Sem importações pela metade:</strong> se houver erros (ex.: <code>32/02/2026</code> ou quantidade <code>0</code>), nada é salvo automaticamente. Você pode cancelar ou importar apenas as linhas válidas.",
+        footer_sync_guide: "Guia Sync",
+        footer_privacy: "Política de Privacidade",
+        footer_terms: "Termos de Serviço"
+      },
+      ru: {
+        nav_home: "Главная",
+        nav_sync: "Sync",
+        hero_badge: "Документация • Импорт / Экспорт",
+        hero_title: "Импорт и экспорт из внешних файлов (CSV)",
+        hero_subtitle: "Переносите продукты в Dispensa из Excel, Google Таблиц, LibreOffice или других приложений через стандартный CSV с предварительной проверкой.",
+        sec_diff_title: "📦 Резервная копия JSON vs внешний CSV",
+        diff_json_title: "Полная копия (JSON)",
+        diff_json_desc: "Для сохранения и восстановления кладовой 1:1 в Dispensa: продукты, даты, места, категории, целевые остатки и список покупок.",
+        diff_csv_title: "Внешний обмен (CSV)",
+        diff_csv_desc: "Подходит для переноса из других приложений и редактирования больших списков в Excel / Google Таблицах. Проверяется до импорта.",
+        sec_where_title: "🧭 Где найти импорт/экспорт в приложении",
+        sec_where_intro: "Все действия находятся в разделе <strong>Управление кладовыми</strong> (меню <code>⋮</code> на главном экране → <em>Управление кладовыми</em>):",
+        where_step_1: "<strong>Импорт CSV для нескольких кладовых:</strong> нажмите <code>+</code> справа внизу → <em>Импорт из внешнего файла (CSV)</em>. Новые имена в столбце <code>pantry</code> создаются автоматически.",
+        where_step_2: "<strong>Действия для одной кладовой:</strong> откройте меню <code>⋮</code> на карточке: <em>Экспорт копии (JSON)</em>, <em>Импорт копии (JSON)</em>, <em>Экспорт во внешний CSV</em> или <em>Импорт из внешнего CSV</em>.",
+        where_tip: "💡 <strong>Совет:</strong> сначала выполните <em>Экспорт во внешний CSV</em>, чтобы получить готовый шаблон.",
+        sec_format_title: "📋 Поддерживаемый формат CSV",
+        sec_format_desc: "Разделитель определяется автоматически между точкой с запятой (<code>;</code>) и запятой (<code>,</code>). Кодировка: <strong>UTF-8</strong>. Обязателен только столбец <code>name</code>.",
+        th_col: "Столбец",
+        th_alias: "Псевдонимы",
+        th_req: "Обязательный",
+        th_notes: "Формат / Примечания",
+        no: "Нет",
+        yes: "<strong>Да</strong>",
+        col_pantry: "Название кладовой. Игнорируется при импорте в конкретную кладовую.",
+        col_name: "Название продукта (не может быть пустым).",
+        col_expiry: "<code>dd/MM/yyyy</code> или <code>yyyy-MM-dd</code> (строгая проверка даты).",
+        col_qty: "Целое число > 0. По умолчанию: <code>1</code>.",
+        col_location: "Отсутствующие места хранения создаются автоматически.",
+        col_barcode: "Необязательный штрихкод.",
+        col_notes: "Заметки (используйте кавычки, если есть <code>;</code> или <code>,</code>).",
+        sec_template_title: "📄 Пример и шаблон CSV",
+        sec_template_desc: "Скопируйте пример или скачайте готовый шаблон для Excel, Google Таблиц или LibreOffice Calc:",
+        btn_copy_csv: "📋 Копировать пример CSV",
+        btn_copied_csv: "✅ Скопировано!",
+        btn_download_csv: "⬇️ Скачать template_dispensa.csv",
+        sec_limits_title: "🛡️ Лимиты и предварительная проверка",
+        limit_size: "<strong>Макс. размер файла:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Макс. строк:</strong> <code>5 000</code> продуктов в файле.",
+        limit_validate: "<strong>Проверка до записи:</strong> заголовок и все строки проверяются перед изменением базы данных.",
+        limit_behavior: "⚠️ <strong>Без частичного импорта:</strong> при ошибках (например, <code>32/02/2026</code> или количество <code>0</code>) данные не сохраняются автоматически. Можно отменить или импортировать только корректные строки.",
+        footer_sync_guide: "Руководство Sync",
+        footer_privacy: "Политика конфиденциальности",
+        footer_terms: "Условия использования"
+      },
+      cs: {
+        nav_home: "Domů",
+        nav_sync: "Sync",
+        hero_badge: "Dokumentace • Import / Export",
+        hero_title: "Import a export z externích souborů (CSV)",
+        hero_subtitle: "Přeneste produkty do Dispensa z Excelu, Google Tabulek, LibreOffice nebo jiných aplikací pomocí standardního CSV s kontrolou před importem.",
+        sec_diff_title: "📦 Záloha JSON vs externí CSV",
+        diff_json_title: "Plná záloha (JSON)",
+        diff_json_desc: "Pro uložení a obnovení spíže 1:1 v Dispensa: produkty, data, umístění, kategorie, cílové zásoby i nákupní seznam.",
+        diff_csv_title: "Externí výměna (CSV)",
+        diff_csv_desc: "Vhodné pro migraci z jiných aplikací nebo úpravu velkých seznamů v Excelu / Google Tabulkách. Před importem je soubor ověřen.",
+        sec_where_title: "🧭 Kde najít Import/Export v aplikaci",
+        sec_where_intro: "Všechny akce najdete ve <strong>Správě spíží</strong> (menu <code>⋮</code> na hlavní obrazovce → <em>Spravovat spíže</em>):",
+        where_step_1: "<strong>CSV import pro více spíží:</strong> klepněte na <code>+</code> vpravo dole → <em>Importovat z externího souboru (CSV)</em>. Nové názvy ve sloupci <code>pantry</code> se vytvoří automaticky.",
+        where_step_2: "<strong>Akce pro jednu spíž:</strong> otevřete menu <code>⋮</code> na kartě spíže: <em>Exportovat zálohu (JSON)</em>, <em>Importovat zálohu (JSON)</em>, <em>Exportovat pro externí použití (CSV)</em> nebo <em>Importovat z externího souboru (CSV)</em>.",
+        where_tip: "💡 <strong>Tip:</strong> nejprve spusťte <em>Exportovat pro externí použití (CSV)</em> a získejte hotovou šablonu.",
+        sec_format_title: "📋 Podporovaný formát CSV",
+        sec_format_desc: "Oddělovač se rozpozná automaticky mezi středníkem (<code>;</code>) a čárkou (<code>,</code>). Kódování: <strong>UTF-8</strong>. Povinný je pouze sloupec <code>name</code>.",
+        th_col: "Sloupec",
+        th_alias: "Povolené aliasy",
+        th_req: "Povinný",
+        th_notes: "Formát / Poznámky",
+        no: "Ne",
+        yes: "<strong>Ano</strong>",
+        col_pantry: "Název spíže. Ignorováno při importu do konkrétní spíže.",
+        col_name: "Název produktu (nesmí být prázdný).",
+        col_expiry: "<code>dd/MM/yyyy</code> nebo <code>yyyy-MM-dd</code> (přísná kontrola data).",
+        col_qty: "Celé číslo > 0. Výchozí: <code>1</code>.",
+        col_location: "Chybějící umístění se vytvoří automaticky.",
+        col_barcode: "Volitelný čárový kód.",
+        col_notes: "Poznámky (v uvozovkách, pokud obsahují <code>;</code> nebo <code>,</code>).",
+        sec_template_title: "📄 Příklad a šablona CSV",
+        sec_template_desc: "Zkopírujte tento příklad nebo si stáhněte připravenou šablonu pro Excel, Google Tabulky či LibreOffice Calc:",
+        btn_copy_csv: "📋 Kopírovat příklad CSV",
+        btn_copied_csv: "✅ Zkopírováno!",
+        btn_download_csv: "⬇️ Stáhnout template_dispensa.csv",
+        sec_limits_title: "🛡️ Limity a předběžná kontrola",
+        limit_size: "<strong>Max. velikost souboru:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Max. počet řádků:</strong> <code>5 000</code> produktů na soubor.",
+        limit_validate: "<strong>Kontrola před zápisem:</strong> hlavička i všechny řádky se ověří ještě před změnou databáze.",
+        limit_behavior: "⚠️ <strong>Žádné poloviční importy:</strong> při chybách (např. <code>32/02/2026</code> nebo množství <code>0</code>) se nic neuloží automaticky. Můžete zrušit nebo importovat jen platné řádky.",
+        footer_sync_guide: "Průvodce Sync",
+        footer_privacy: "Zásady ochrany osobních údajů",
+        footer_terms: "Podmínky použití"
+      },
+      ca: {
+        nav_home: "Inici",
+        nav_sync: "Sync",
+        hero_badge: "Documentació • Importar / Exportar",
+        hero_title: "Importar i exportar des de fitxers externs (CSV)",
+        hero_subtitle: "Porta els teus productes a Dispensa des d'Excel, Google Sheets, LibreOffice o altres apps amb un CSV estàndard i validació prèvia.",
+        sec_diff_title: "📦 Còpia JSON vs CSV extern",
+        diff_json_title: "Còpia completa (JSON)",
+        diff_json_desc: "Pensada per desar i restaurar un rebost 1:1 a Dispensa: inclou productes, dates, ubicacions, categories, estocs objectiu i llista de la compra.",
+        diff_csv_title: "Intercanvi extern (CSV)",
+        diff_csv_desc: "Ideal per migrar des d'altres apps o editar llistes grans a Excel / Google Sheets. Format tabular validat abans d'importar.",
+        sec_where_title: "🧭 On trobar Importar/Exportar a l'app",
+        sec_where_intro: "Totes les accions són a <strong>Gestiona els rebosts</strong> (menú <code>⋮</code> a la pantalla principal → <em>Gestiona els rebosts</em>):",
+        where_step_1: "<strong>Importació CSV multirebost:</strong> toca <code>+</code> a baix a la dreta → <em>Importa des d'un fitxer extern (CSV)</em>. Els noms nous a la columna <code>pantry</code> es creen automàticament.",
+        where_step_2: "<strong>Accions per rebost:</strong> toca el menú <code>⋮</code> de la targeta per triar <em>Exporta còpia (JSON)</em>, <em>Importa còpia (JSON)</em>, <em>Exporta per a ús extern (CSV)</em> o <em>Importa des d'extern (CSV)</em>.",
+        where_tip: "💡 <strong>Consell:</strong> fes primer un <em>Exporta per a ús extern (CSV)</em> per obtenir una plantilla llesta per editar.",
+        sec_format_title: "📋 Format CSV compatible",
+        sec_format_desc: "El separador es detecta automàticament entre punt i coma (<code>;</code>) i coma (<code>,</code>). Codificació: <strong>UTF-8</strong>. Només la columna <code>name</code> és obligatòria.",
+        th_col: "Columna",
+        th_alias: "Àlies acceptats",
+        th_req: "Obligatòria",
+        th_notes: "Format / Notes",
+        no: "No",
+        yes: "<strong>Sí</strong>",
+        col_pantry: "Nom del rebost. S'ignora quan importes dins d'un rebost concret.",
+        col_name: "Nom del producte (no pot estar buit).",
+        col_expiry: "<code>dd/MM/yyyy</code> o <code>yyyy-MM-dd</code> (validació estricta de calendari).",
+        col_qty: "Enter > 0. Per defecte: <code>1</code>.",
+        col_location: "Les ubicacions que falten es creen automàticament.",
+        col_barcode: "Codi de barres opcional.",
+        col_notes: "Notes lliures (posa-les entre cometes si contenen <code>;</code> o <code>,</code>).",
+        sec_template_title: "📄 Exemple i plantilla CSV",
+        sec_template_desc: "Copia aquest exemple o descarrega la plantilla llesta per a Excel, Google Sheets o LibreOffice Calc:",
+        btn_copy_csv: "📋 Copia l'exemple CSV",
+        btn_copied_csv: "✅ Copiat!",
+        btn_download_csv: "⬇️ Descarrega template_dispensa.csv",
+        sec_limits_title: "🛡️ Límits i validació prèvia",
+        limit_size: "<strong>Mida màxima del fitxer:</strong> <code>5 MB</code>.",
+        limit_rows: "<strong>Màxim de files:</strong> <code>5.000</code> productes per fitxer.",
+        limit_validate: "<strong>Validació abans d'escriure:</strong> la capçalera i totes les files es comproven abans de tocar la base de dades.",
+        limit_behavior: "⚠️ <strong>Sense importacions a mitges:</strong> si hi ha errors (ex. <code>32/02/2026</code> o quantitat <code>0</code>), no es desa res automàticament. Pots cancel·lar o importar només les files vàlides.",
+        footer_sync_guide: "Guia Sync",
+        footer_privacy: "Política de privacitat",
+        footer_terms: "Condicions d'ús"
+      }
+    };
+
+    const langSelect = document.getElementById("langSelect");
+    const themeToggle = document.getElementById("themeToggle");
+    const copyCsvBtn = document.getElementById("copyCsvBtn");
+    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+    const csvSample = document.getElementById("csvSample").textContent;
+
+    function applyLang(lang) {
+      const dict = I18N[lang] || I18N.it;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      localStorage.setItem("dispensa_docs_lang", lang);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("dispensa_docs_theme", theme);
+    }
+
+    const browserLang = (navigator.language || "it");
+    const detectedLang = I18N[browserLang] ? browserLang : (I18N[browserLang.slice(0, 2)] ? browserLang.slice(0, 2) : (browserLang.toLowerCase().startsWith("pt") ? "pt-BR" : "en"));
+    const savedLang = localStorage.getItem("dispensa_docs_lang") || detectedLang;
+    langSelect.value = I18N[savedLang] ? savedLang : "en";
+    applyLang(langSelect.value);
+
+    const savedTheme = localStorage.getItem("dispensa_docs_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(savedTheme);
+
+    langSelect.addEventListener("change", () => applyLang(langSelect.value));
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    copyCsvBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(csvSample);
+        const dict = I18N[langSelect.value] || I18N.it;
+        copyCsvBtn.textContent = dict.btn_copied_csv;
+        setTimeout(() => { copyCsvBtn.textContent = dict.btn_copy_csv; }, 1800);
+      } catch (e) {}
+    });
+
+    downloadCsvBtn.addEventListener("click", () => {
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + csvSample + "\n"], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template_dispensa.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

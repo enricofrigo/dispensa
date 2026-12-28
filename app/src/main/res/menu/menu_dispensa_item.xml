@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_dispensa_export_json"
+        android:title="@string/dispensa_menu_export_json" />
+    <item
+        android:id="@+id/action_dispensa_import_json"
+        android:title="@string/dispensa_menu_import_json" />
+    <item
+        android:id="@+id/action_dispensa_export_csv"
+        android:title="@string/dispensa_menu_export_csv" />
+    <item
+        android:id="@+id/action_dispensa_import_csv"
+        android:title="@string/dispensa_menu_import_csv" />
+</menu>

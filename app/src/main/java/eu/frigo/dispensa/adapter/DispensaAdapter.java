@@ -32,6 +32,10 @@ public class DispensaAdapter extends ListAdapter<Dispensa, DispensaAdapter.Dispe
         void onShareClick(Dispensa dispensa);
         void onDeleteClick(Dispensa dispensa);
         void onSetDefaultClick(Dispensa dispensa);
+        void onExportJsonClick(Dispensa dispensa);
+        void onImportJsonClick(Dispensa dispensa);
+        void onExportCsvClick(Dispensa dispensa);
+        void onImportCsvClick(Dispensa dispensa);
     }
 
     public DispensaAdapter(OnDispensaClickListener listener) {
@@ -77,6 +81,7 @@ public class DispensaAdapter extends ListAdapter<Dispensa, DispensaAdapter.Dispe
         private final ImageButton buttonDevices;
         private final ImageButton buttonEdit;
         private final ImageButton buttonDelete;
+        private final ImageButton buttonMore;
 
         public DispensaViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -88,6 +93,7 @@ public class DispensaAdapter extends ListAdapter<Dispensa, DispensaAdapter.Dispe
             buttonEdit = itemView.findViewById(R.id.buttonEdit);
             buttonDelete = itemView.findViewById(R.id.buttonDelete);
             buttonDevices = itemView.findViewById(R.id.buttonDevices);
+            buttonMore = itemView.findViewById(R.id.buttonMore);
         }
 
         public void bind(Dispensa dispensa, JoinedPantryConfig config, OnDispensaClickListener listener, int currentDispensaId) {
@@ -153,6 +159,36 @@ public class DispensaAdapter extends ListAdapter<Dispensa, DispensaAdapter.Dispe
             buttonEdit.setOnClickListener(v -> listener.onEditClick(dispensa));
             buttonDelete.setOnClickListener(v -> listener.onDeleteClick(dispensa));
             buttonDevices.setOnClickListener(v -> listener.onDevicesClick(dispensa));
+            buttonMore.setOnClickListener(v -> {
+                android.widget.PopupMenu popup = new android.widget.PopupMenu(v.getContext(), v);
+                popup.getMenuInflater().inflate(R.menu.menu_dispensa_item, popup.getMenu());
+                android.view.MenuItem importJsonItem = popup.getMenu().findItem(R.id.action_dispensa_import_json);
+                if (importJsonItem != null) {
+                    importJsonItem.setVisible(isOwner);
+                }
+                android.view.MenuItem importCsvItem = popup.getMenu().findItem(R.id.action_dispensa_import_csv);
+                if (importCsvItem != null) {
+                    importCsvItem.setVisible(isOwner);
+                }
+                popup.setOnMenuItemClickListener(item -> {
+                    int id = item.getItemId();
+                    if (id == R.id.action_dispensa_export_json) {
+                        listener.onExportJsonClick(dispensa);
+                        return true;
+                    } else if (id == R.id.action_dispensa_import_json) {
+                        listener.onImportJsonClick(dispensa);
+                        return true;
+                    } else if (id == R.id.action_dispensa_export_csv) {
+                        listener.onExportCsvClick(dispensa);
+                        return true;
+                    } else if (id == R.id.action_dispensa_import_csv) {
+                        listener.onImportCsvClick(dispensa);
+                        return true;
+                    }
+                    return false;
+                });
+                popup.show();
+            });
         }
     }
 

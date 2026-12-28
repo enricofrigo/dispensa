@@ -52,6 +52,7 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
 
     private DispensaViewModel dispensaViewModel;
     private DispensaAdapter adapter;
+    private Dispensa pendingActionDispensa;
 
     private final ActivityResultLauncher<Intent> joinLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -68,6 +69,90 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
             uri -> {
                 if (uri != null) {
                     performImportFromFile(uri);
+                }
+            }
+    );
+
+    private final ActivityResultLauncher<String[]> importCsvNewLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri != null) {
+                    runCsvImport(uri, null);
+                }
+            }
+    );
+
+    private final ActivityResultLauncher<String[]> importCsvIntoLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                Dispensa target = pendingActionDispensa;
+                pendingActionDispensa = null;
+                if (uri != null && target != null) {
+                    runCsvImport(uri, target);
+                }
+            }
+    );
+
+    private final ActivityResultLauncher<String> exportCsvLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("text/csv"),
+            uri -> {
+                Dispensa target = pendingActionDispensa;
+                pendingActionDispensa = null;
+                if (uri != null && target != null) {
+                    eu.frigo.dispensa.util.CsvPantryHelper.exportDispensaToCsv(
+                            this,
+                            target,
+                            uri,
+                            () -> Toast.makeText(this, R.string.csv_export_success, Toast.LENGTH_SHORT).show(),
+                            new eu.frigo.dispensa.util.CsvPantryHelper.ImportCallback() {
+                                @Override
+                                public void onComplete(int importedCount, int createdPantriesCount) {
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    Toast.makeText(DispensaManagerActivity.this,
+                                            getString(R.string.export_error, message), Toast.LENGTH_LONG).show();
+                                }
+                            }
+                    );
+                }
+            }
+    );
+
+    private final ActivityResultLauncher<String> exportJsonLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/octet-stream"),
+            uri -> {
+                Dispensa target = pendingActionDispensa;
+                pendingActionDispensa = null;
+                if (uri != null && target != null) {
+                    AppDatabase.databaseWriteExecutor.execute(() -> {
+                        try (java.io.OutputStream os = getContentResolver().openOutputStream(uri)) {
+                            BackupManager backupManager = new BackupManager(this);
+                            backupManager.exportData(os, eu.frigo.dispensa.BuildConfig.VERSION_CODE, target.id);
+                            runOnUiThread(() -> Toast.makeText(this, R.string.export_success, Toast.LENGTH_SHORT).show());
+                        } catch (Exception e) {
+                            Log.e("DispensaManager", "Export JSON failed", e);
+                            runOnUiThread(() -> Toast.makeText(this,
+                                    getString(R.string.export_error, e.getMessage()), Toast.LENGTH_LONG).show());
+                        }
+                    });
+                }
+            }
+    );
+
+    private final ActivityResultLauncher<String[]> importJsonIntoLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                Dispensa target = pendingActionDispensa;
+                pendingActionDispensa = null;
+                if (uri != null && target != null) {
+                    new AlertDialog.Builder(this)
+                            .setTitle(R.string.import_confirm_title)
+                            .setMessage(R.string.import_confirm_message)
+                            .setPositiveButton(R.string.ok, (dialog, which) -> performImportIntoExisting(uri, target))
+                            .setNegativeButton(R.string.cancel, null)
+                            .show();
                 }
             }
     );
@@ -122,6 +207,9 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
                 return true;
             } else if (id == R.id.action_import_pantry) {
                 importFileLauncher.launch(new String[]{"*/*"});
+                return true;
+            } else if (id == R.id.action_import_csv) {
+                importCsvNewLauncher.launch(new String[]{"text/csv", "text/comma-separated-values", "text/plain", "*/*"});
                 return true;
             } else if (id == R.id.action_join_pantry) {
                 Intent intent = new Intent(this, SyncOnboardingActivity.class);
@@ -423,6 +511,74 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
     @Override
     public void onSetDefaultClick(Dispensa dispensa) {
         dispensaViewModel.setAsDefault(dispensa.id);
+    }
+
+    @Override
+    public void onExportJsonClick(Dispensa dispensa) {
+        pendingActionDispensa = dispensa;
+        String safeName = sanitizeFilename(dispensa.getName());
+        exportJsonLauncher.launch("dispensa_" + safeName + "_backup.json");
+    }
+
+    @Override
+    public void onImportJsonClick(Dispensa dispensa) {
+        pendingActionDispensa = dispensa;
+        importJsonIntoLauncher.launch(new String[]{"*/*"});
+    }
+
+    @Override
+    public void onExportCsvClick(Dispensa dispensa) {
+        pendingActionDispensa = dispensa;
+        String safeName = sanitizeFilename(dispensa.getName());
+        exportCsvLauncher.launch("dispensa_" + safeName + ".csv");
+    }
+
+    @Override
+    public void onImportCsvClick(Dispensa dispensa) {
+        pendingActionDispensa = dispensa;
+        importCsvIntoLauncher.launch(new String[]{"text/csv", "text/comma-separated-values", "text/plain", "*/*"});
+    }
+
+    private void runCsvImport(android.net.Uri uri, @androidx.annotation.Nullable Dispensa targetDispensa) {
+        eu.frigo.dispensa.util.CsvPantryHelper.validateAndImportCsv(
+                this,
+                uri,
+                targetDispensa,
+                new eu.frigo.dispensa.util.CsvPantryHelper.ImportCallback() {
+                    @Override
+                    public void onComplete(int importedCount, int createdPantriesCount) {
+                        String msg = createdPantriesCount > 0
+                                ? getString(R.string.csv_import_success_with_pantries, importedCount, createdPantriesCount)
+                                : getString(R.string.csv_import_success, importedCount);
+                        Toast.makeText(DispensaManagerActivity.this, msg, Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        Toast.makeText(DispensaManagerActivity.this,
+                                getString(R.string.import_error, message), Toast.LENGTH_LONG).show();
+                    }
+                }
+        );
+    }
+
+    private void performImportIntoExisting(android.net.Uri uri, Dispensa targetDispensa) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                BackupManager backupManager = new BackupManager(this);
+                backupManager.importData(is, targetDispensa.id);
+                runOnUiThread(() -> Toast.makeText(this, R.string.import_success, Toast.LENGTH_SHORT).show());
+            } catch (Exception e) {
+                Log.e("DispensaManager", "Import JSON failed", e);
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.import_error, e.getMessage()), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private static String sanitizeFilename(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return "pantry";
+        return raw.trim().replaceAll("[^a-zA-Z0-9_-]", "_");
     }
 
     @Override

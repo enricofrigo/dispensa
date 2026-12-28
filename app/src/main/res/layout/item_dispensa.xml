@@ -158,6 +158,17 @@
                 app:tint="?attr/colorError"
                 android:contentDescription="@string/delete" />
 
+            <ImageButton
+                android:id="@+id/buttonMore"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_more_vert_24"
+                app:tint="?attr/colorOnSurfaceVariant"
+                android:contentDescription="@string/action_more_options" />
+
         </LinearLayout>
 
     </LinearLayout>

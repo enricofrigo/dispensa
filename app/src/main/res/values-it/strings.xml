@@ -514,4 +514,27 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="pref_sync_log_age_90">90 giorni</string>
     <string name="pref_sync_log_age_180">180 giorni</string>
     <string name="pref_sync_log_age_365">365 giorni</string>
+    <string name="action_more_options">Altre opzioni</string>
+    <string name="import_pantry_json">Importa backup (JSON)</string>
+    <string name="import_pantry_csv">Importa da esterno (CSV)</string>
+    <string name="dispensa_menu_export_json">Esporta backup (JSON)</string>
+    <string name="dispensa_menu_import_json">Importa backup in questa dispensa (JSON)</string>
+    <string name="dispensa_menu_export_csv">Esporta per esterno (CSV)</string>
+    <string name="dispensa_menu_import_csv">Importa da esterno in questa dispensa (CSV)</string>
+    <string name="csv_export_success">CSV esportato con successo</string>
+    <string name="csv_import_success">Importati %d prodotti da CSV</string>
+    <string name="csv_import_success_with_pantries">Importati %1$d prodotti (%2$d nuove dispense create)</string>
+    <string name="csv_default_pantry_name">Dispensa importata</string>
+    <string name="csv_validation_failed_title">Validazione CSV non superata</string>
+    <string name="csv_validation_errors_summary">Trovate %1$d righe non valide (%2$d valide). Nessun dato è stato ancora salvato.</string>
+    <string name="csv_import_valid_only">Importa solo valide (%d)</string>
+    <string name="csv_error_open_file">Impossibile aprire il file selezionato</string>
+    <string name="csv_error_empty">Il file CSV è vuoto</string>
+    <string name="csv_error_file_too_large">Il file CSV supera il limite massimo di 5 MB</string>
+    <string name="csv_error_too_many_rows">Il file CSV supera il limite massimo di %d righe</string>
+    <string name="csv_error_missing_name_column">Colonna obbligatoria mancante nell\'intestazione: name</string>
+    <string name="csv_row_err_line">Riga %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">nome prodotto mancante</string>
+    <string name="csv_row_err_invalid_expiry">data di scadenza non valida \'%s\'</string>
+    <string name="csv_row_err_invalid_quantity">quantità non valida \'%s\'</string>
 </resources>

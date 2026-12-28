@@ -513,4 +513,27 @@
     <string name="pref_sync_log_age_90">90 days</string>
     <string name="pref_sync_log_age_180">180 days</string>
     <string name="pref_sync_log_age_365">365 days</string>
+    <string name="action_more_options">More options</string>
+    <string name="import_pantry_json">Import backup (JSON)</string>
+    <string name="import_pantry_csv">Import from external (CSV)</string>
+    <string name="dispensa_menu_export_json">Export backup (JSON)</string>
+    <string name="dispensa_menu_import_json">Import backup into this pantry (JSON)</string>
+    <string name="dispensa_menu_export_csv">Export for external (CSV)</string>
+    <string name="dispensa_menu_import_csv">Import from external into this pantry (CSV)</string>
+    <string name="csv_export_success">CSV exported successfully</string>
+    <string name="csv_import_success">Imported %d products from CSV</string>
+    <string name="csv_import_success_with_pantries">Imported %1$d products (%2$d new pantries created)</string>
+    <string name="csv_default_pantry_name">Imported Pantry</string>
+    <string name="csv_validation_failed_title">CSV validation failed</string>
+    <string name="csv_validation_errors_summary">Found %1$d invalid rows (%2$d valid). No changes were written yet.</string>
+    <string name="csv_import_valid_only">Import valid only (%d)</string>
+    <string name="csv_error_open_file">Unable to open the selected file</string>
+    <string name="csv_error_empty">The CSV file is empty</string>
+    <string name="csv_error_file_too_large">The CSV file exceeds the 5 MB limit</string>
+    <string name="csv_error_too_many_rows">The CSV file exceeds the maximum of %d rows</string>
+    <string name="csv_error_missing_name_column">Missing required header column: name</string>
+    <string name="csv_row_err_line">Line %1$d: %2$s</string>
+    <string name="csv_row_err_missing_name">missing product name</string>
+    <string name="csv_row_err_invalid_expiry">invalid expiry date \'%s\'</string>
+    <string name="csv_row_err_invalid_quantity">invalid quantity \'%s\'</string>
 </resources>

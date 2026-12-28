@@ -746,11 +746,6 @@ public class MainActivity extends AppCompatActivity
             syncLogItem.setVisible(syncEnabled && isCurrentDispensaShared && currentDispensa != null);
         }
 
-        MenuItem importItem = menu.findItem(R.id.action_import);
-        if (importItem != null) {
-            importItem.setVisible(isOwner);
-        }
-
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -1298,29 +1293,6 @@ public class MainActivity extends AppCompatActivity
         } else if (id == R.id.action_settings) {
             Intent intent = new Intent(this, SettingsActivity.class);
             startActivity(intent);
-            return true;
-        } else if (id == R.id.action_export) {
-            if (currentDispensa != null) {
-                launchExportForDispensa(currentDispensa);
-                return true;
-            }
-            dispensaViewModel.getCurrentDispensaSingle()
-                    .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
-                    .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
-                    .subscribe(disp -> {
-                        if (disp != null) {
-                            currentDispensa = disp;
-                            launchExportForDispensa(disp);
-                        } else {
-                            Toast.makeText(this, "Errore: dati dispensa non pronti", Toast.LENGTH_SHORT).show();
-                        }
-                    }, err -> {
-                        Log.e("MainActivity", "Errore recupero dispensa per export", err);
-                        Toast.makeText(this, "Errore: dati dispensa non pronti", Toast.LENGTH_SHORT).show();
-                    });
-            return true;
-        } else if (id == R.id.action_import) {
-            importLauncher.launch(new String[] { "*/*" });
             return true;
         }
         return super.onOptionsItemSelected(item);
