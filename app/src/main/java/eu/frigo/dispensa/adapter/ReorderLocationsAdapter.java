@@ -55,9 +55,13 @@ public class ReorderLocationsAdapter extends RecyclerView.Adapter<ReorderLocatio
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         StorageLocation location = locations.get(position);
+        if (location == null) {
+            return;
+        }
         Log.d("ReorderLocationsAdapter", position + "onBindViewHolder: " + location);
         String locationDisplayName = eu.frigo.dispensa.util.LocationFormatter.getLocalizedName(holder.itemView.getContext(), location);
-        if (eu.frigo.dispensa.util.LocationFormatter.getIcon(location) != null) {
+        Integer locationIconRes = eu.frigo.dispensa.util.LocationFormatter.getIcon(location);
+        if (locationIconRes != null) {
             holder.locationName.setText(String.format("(%s)", locationDisplayName));
         } else {
             holder.locationName.setText(locationDisplayName);
@@ -66,8 +70,8 @@ public class ReorderLocationsAdapter extends RecyclerView.Adapter<ReorderLocatio
         if (location.getId() == eu.frigo.dispensa.viewmodel.LocationViewModel.ALL_PRODUCTS_TAB_ID) {
             holder.dragHandle.setVisibility(View.INVISIBLE);
             holder.locationIcon.setVisibility(View.VISIBLE);
-            if (eu.frigo.dispensa.util.LocationFormatter.getIcon(location) != null) {
-                holder.locationIcon.setImageResource(eu.frigo.dispensa.util.LocationFormatter.getIcon(location));
+            if (locationIconRes != null) {
+                holder.locationIcon.setImageResource(locationIconRes);
             } else {
                 holder.locationIcon.setImageResource(R.drawable.ic_view_list); // Fallback icon
             }
@@ -96,10 +100,9 @@ public class ReorderLocationsAdapter extends RecyclerView.Adapter<ReorderLocatio
                 });
             }
 
-            Integer customOrPredefinedIcon = eu.frigo.dispensa.util.LocationFormatter.getIcon(location);
-            if (customOrPredefinedIcon != null) {
+            if (locationIconRes != null) {
                 holder.locationIcon.setVisibility(View.VISIBLE);
-                holder.locationIcon.setImageResource(customOrPredefinedIcon);
+                holder.locationIcon.setImageResource(locationIconRes);
             } else {
                 holder.locationIcon.setVisibility(View.GONE);
             }

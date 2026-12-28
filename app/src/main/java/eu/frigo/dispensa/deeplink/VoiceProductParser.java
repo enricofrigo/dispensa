@@ -88,8 +88,11 @@ public final class VoiceProductParser {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
+    private static final String EXPIRY_KEYWORD_REQUIRED =
+            "(?:(?:con\\s+)?(?:data\\s+(?:di\\s+)?)?(?:scadenza|scad\\.?)|(?:con\\s+|che\\s+)?scade|entro|expires?|expiring|expiry(?:\\s+date)?|best\\s+before)";
+
     private static final String EXPIRY_PREFIX =
-            "(?:(?:(?:con\\s+)?(?:data\\s+(?:di\\s+)?)?(?:scade|scadenza|scad\\.?)|(?:che\\s+)?scade|entro|expires?|expiring|expiry(?:\\s+date)?|best\\s+before)\\s*(?:il|al|a|di|in|on|by)?\\s*)?";
+            "(?:" + EXPIRY_KEYWORD_REQUIRED + "(?:\\s++(?:il|al|a|di|in|on|by))?\\s++)?";
 
     private static final Pattern ISO_DATE_PATTERN = Pattern.compile(
             "(?iu)(?:^|\\s)" + EXPIRY_PREFIX + "(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?=\\s|$)"
@@ -106,9 +109,6 @@ public final class VoiceProductParser {
     private static final Pattern MONTH_YEAR_NUMERIC_PATTERN = Pattern.compile(
             "(?iu)(?:^|\\s)" + EXPIRY_PREFIX + "(?:(?:il|al|a|in|on)\\s+)?(\\d{1,2})[/.\\-](\\d{4})(?=\\s|$)"
     );
-
-    private static final String EXPIRY_KEYWORD_REQUIRED =
-            "(?:(?:con\\s+)?(?:data\\s+(?:di\\s+)?)?(?:scade|scadenza|scad\\.?)|(?:che\\s+)?scade|entro|expires?|expiring|expiry(?:\\s+date)?|best\\s+before)";
 
     private static final String NUMBER_WORD_GROUP =
             "\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|trenta|a|an|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty";
@@ -148,7 +148,7 @@ public final class VoiceProductParser {
     );
 
     private static final Pattern LEADING_QTY_PATTERN = Pattern.compile(
-            "(?iu)^(\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|one|two|three|four|five|six|seven|eight|nine|ten)\\s+(.+)$"
+            "(?iu)^(\\d+|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|one|two|three|four|five|six|seven|eight|nine|ten)\\s++(\\S.*)$"
     );
 
     private static final Pattern EXPLICIT_QTY_PATTERN = Pattern.compile(
