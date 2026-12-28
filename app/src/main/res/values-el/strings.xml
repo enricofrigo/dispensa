@@ -439,4 +439,10 @@
     <string name="stock_target_helper_short">Προαιρετικό: αυτόματη προσθήκη κατά την κατανάλωση</string>
     <string name="stock_targets_empty">Δεν έχει οριστεί ελάχιστο απόθεμα για αυτή την αποθήκη.</string>
     <string name="sync_open_guide">Οδηγός ρύθμισης συγχρονισμού</string>
+    <string name="action_sort">Ταξινόμηση</string>
+    <string name="sort_dialog_title">Ταξινόμηση προϊόντων ανά</string>
+    <string name="sort_expiry_asc">Ημερομηνία λήξης (συντομότερη πρώτα)</string>
+    <string name="sort_name_asc">Όνομα (Α–Ω)</string>
+    <string name="sort_remaining_asc">Υπόλοιπο ποσοστό (χαμηλότερο πρώτα)</string>
+    <string name="sort_quantity_asc">Ποσότητα (χαμηλότερη πρώτα)</string>
 </resources>

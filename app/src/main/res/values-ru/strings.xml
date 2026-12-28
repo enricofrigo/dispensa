@@ -443,4 +443,10 @@
     <string name="stock_targets_empty">Для этой кладовой пока не задан минимальный запас.</string>
     <string name="sync_open_guide">Руководство по настройке</string>
 
+    <string name="action_sort">Сортировка</string>
+    <string name="sort_dialog_title">Сортировать продукты по</string>
+    <string name="sort_expiry_asc">Сроку годности (сначала ближайшие)</string>
+    <string name="sort_name_asc">Названию (А–Я)</string>
+    <string name="sort_remaining_asc">Остатку в % (сначала меньше)</string>
+    <string name="sort_quantity_asc">Количеству (сначала меньше)</string>
 </resources>

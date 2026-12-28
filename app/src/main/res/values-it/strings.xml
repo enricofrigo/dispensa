@@ -438,4 +438,10 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="stock_target_helper_short">Opzionale: aggiunge i mancanti al consumo (vuoto o 0 = disattivo)</string>
     <string name="stock_targets_empty">Nessuna scorta minima impostata per questa dispensa.</string>
     <string name="sync_open_guide">Guida alla configurazione</string>
+    <string name="action_sort">Ordina</string>
+    <string name="sort_dialog_title">Ordina prodotti per</string>
+    <string name="sort_expiry_asc">Data di scadenza (prima in scadenza)</string>
+    <string name="sort_name_asc">Nome (A–Z)</string>
+    <string name="sort_remaining_asc">Percentuale residua (più bassa prima)</string>
+    <string name="sort_quantity_asc">Quantità (più bassa prima)</string>
 </resources>

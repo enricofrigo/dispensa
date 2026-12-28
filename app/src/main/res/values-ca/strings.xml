@@ -442,4 +442,10 @@
     <string name="stock_target_helper_short">Opcional: afegeix automàticament les unitats que falten en consumir-ne (buit o 0 = desactivat)</string>
     <string name="stock_targets_empty">Encara no s\'ha definit cap regla d\'estoc objectiu per a aquest rebost.</string>
     <string name="sync_open_guide">Guia de configuració</string>
+    <string name="action_sort">Ordena</string>
+    <string name="sort_dialog_title">Ordena els productes per</string>
+    <string name="sort_expiry_asc">Data de caducitat (més propera primer)</string>
+    <string name="sort_name_asc">Nom (A–Z)</string>
+    <string name="sort_remaining_asc">Percentatge restant (més baix primer)</string>
+    <string name="sort_quantity_asc">Quantitat (més baixa primer)</string>
 </resources>

@@ -1,7 +1,8 @@
 name: "🐛 Bug Report"
 description: "Report an issue, crash, or unexpected behavior in Dispensa / Segnala un errore nell'app."
-title: "[BUG]: "
+type: "Bug"
 labels: ["bug"]
+projects: ["enricofrigo/1"]
 body:
   - type: markdown
     attributes:

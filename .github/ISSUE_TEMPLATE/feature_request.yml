@@ -1,7 +1,8 @@
 name: "💡 Feature Request / Proposta Funzionalità"
 description: "Suggest an idea or improvement for Dispensa / Suggerisci un'idea o miglioramento."
-title: "[FEATURE]: "
+type: "Feature"
 labels: ["enhancement"]
+projects: ["enricofrigo/1"]
 body:
   - type: textarea
     id: feature-description

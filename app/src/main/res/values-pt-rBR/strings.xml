@@ -442,4 +442,10 @@
     <string name="stock_target_helper_short">Opcional: adiciona faltantes ao consumir (vazio ou 0 = desativado)</string>
     <string name="stock_targets_empty">Nenhum estoque mínimo definido para esta despensa.</string>
     <string name="sync_open_guide">Guia de configuração</string>
+    <string name="action_sort">Ordenar</string>
+    <string name="sort_dialog_title">Ordenar produtos por</string>
+    <string name="sort_expiry_asc">Data de validade (mais próxima primeiro)</string>
+    <string name="sort_name_asc">Nome (A–Z)</string>
+    <string name="sort_remaining_asc">Porcentagem restante (menor primeiro)</string>
+    <string name="sort_quantity_asc">Quantidade (menor primeiro)</string>
 </resources>

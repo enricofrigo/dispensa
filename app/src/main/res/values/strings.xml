@@ -437,4 +437,10 @@
     <string name="stock_target_helper_short">Optional: auto-add missing units on consume (empty or 0 = off)</string>
     <string name="stock_targets_empty">No target stock rules set for this pantry yet.</string>
     <string name="sync_open_guide">Sync setup guide</string>
+    <string name="action_sort">Sort</string>
+    <string name="sort_dialog_title">Sort products by</string>
+    <string name="sort_expiry_asc">Expiry date (soonest first)</string>
+    <string name="sort_name_asc">Name (A–Z)</string>
+    <string name="sort_remaining_asc">Remaining percentage (lowest first)</string>
+    <string name="sort_quantity_asc">Quantity (lowest first)</string>
 </resources>

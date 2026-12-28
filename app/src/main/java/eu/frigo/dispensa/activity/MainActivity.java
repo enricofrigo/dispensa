@@ -1182,6 +1182,9 @@ public class MainActivity extends AppCompatActivity
             intent.putExtra("OPEN_MANAGE_LOCATIONS", true);
             startActivity(intent);
             return true;
+        } else if (id == R.id.action_sort) {
+            showSortOrderDialog();
+            return true;
         } else if (id == R.id.action_toggle_layout) {
             ProductListFragment currentFragment = getCurrentProductListFragment();
             if (currentFragment != null) {
@@ -1275,6 +1278,31 @@ public class MainActivity extends AppCompatActivity
             invalidateOptionsMenu();
         }
     };
+
+    private void showSortOrderDialog() {
+        final eu.frigo.dispensa.ui.ProductSortOrder[] options = eu.frigo.dispensa.ui.ProductSortOrder.values();
+        final CharSequence[] labels = new CharSequence[] {
+                getString(R.string.sort_expiry_asc),
+                getString(R.string.sort_name_asc),
+                getString(R.string.sort_remaining_asc),
+                getString(R.string.sort_quantity_asc)
+        };
+        eu.frigo.dispensa.ui.ProductSortOrder current = productViewModel != null && productViewModel.getSortOrder().getValue() != null
+                ? productViewModel.getSortOrder().getValue()
+                : eu.frigo.dispensa.ui.ProductSortOrder.EXPIRY_ASC;
+        int checkedIndex = current.ordinal();
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.sort_dialog_title)
+                .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
+                    if (productViewModel != null && which >= 0 && which < options.length) {
+                        productViewModel.setSortOrder(options[which]);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
 
     @Override
     protected void onStop() {

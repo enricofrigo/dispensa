@@ -1,28 +1,35 @@
 package eu.frigo.dispensa.viewmodel;
 
 import android.app.Application;
+import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.preference.PreferenceManager;
 import android.util.Log;
 
 import java.util.List;
 import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.Repository;
 import eu.frigo.dispensa.data.category.ProductWithCategoryDefinitions;
+import eu.frigo.dispensa.ui.ProductSortOrder;
 
 public class ProductViewModel extends AndroidViewModel {
 
     private Repository repository;
     private LiveData<List<ProductWithCategoryDefinitions>> allProducts;
     private final MutableLiveData<String> searchQuery = new MutableLiveData<>(""); // Inizializza con stringa vuota
+    private final MutableLiveData<ProductSortOrder> sortOrder;
 
 
     public ProductViewModel(@NonNull Application application) {
         super(application);
         repository = Repository.getInstance(application); // Usa il tuo Repository
         allProducts = repository.getAllProducts();
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(application);
+        sortOrder = new MutableLiveData<>(ProductSortOrder.fromPrefValue(
+                prefs.getString(ProductSortOrder.PREF_KEY, ProductSortOrder.EXPIRY_ASC.getPrefValue())));
     }
 
     public LiveData<List<ProductWithCategoryDefinitions>> getAllProducts() {
@@ -51,6 +58,18 @@ public class ProductViewModel extends AndroidViewModel {
     }
     public void setSearchQuery(String query) {searchQuery.setValue(query);}
     public LiveData<String> getSearchQuery() {return searchQuery;}
+
+    public LiveData<ProductSortOrder> getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(@NonNull ProductSortOrder newOrder) {
+        PreferenceManager.getDefaultSharedPreferences(getApplication())
+                .edit()
+                .putString(ProductSortOrder.PREF_KEY, newOrder.getPrefValue())
+                .apply();
+        sortOrder.setValue(newOrder);
+    }
     public LiveData<List<ProductWithCategoryDefinitions>> getAllProductsWithCategories() {
         return repository.getAllProducts();
     }

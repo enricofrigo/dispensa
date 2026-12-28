@@ -57,6 +57,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     private List<ProductWithCategoryDefinitions> originalProductList = new ArrayList<>();
     private LiveData<List<ProductWithCategoryDefinitions>> productsLiveData = new MutableLiveData<>();
     private String currentSearchQuery = "";
+    private ProductSortOrder currentSortOrder = ProductSortOrder.EXPIRY_ASC;
     private boolean isAllProductsMode = true;
     private long specificLocationId = -1L;
     public enum ExpiryFilter {
@@ -154,9 +155,12 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         // Prendi il valore iniziale della query, se disponibile
         String initialQuery = productViewModel.getSearchQuery().getValue();
         currentSearchQuery = (initialQuery == null) ? "" : initialQuery.toLowerCase(Locale.getDefault());
+        ProductSortOrder initialSort = productViewModel.getSortOrder().getValue();
+        currentSortOrder = initialSort != null ? initialSort : ProductSortOrder.EXPIRY_ASC;
         Log.d("ProductListFragment", "Fragment (" + getUniqueKeyPart() + "): Query iniziale impostata a: '" + currentSearchQuery + "' in onViewCreated");
         observeProducts();
         observeSearchQuery();
+        observeSortOrder();
         observeShoppingList();
     }
 
@@ -260,6 +264,16 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
             }
         });
     }
+    private void observeSortOrder() {
+        productViewModel.getSortOrder().observe(getViewLifecycleOwner(), order -> {
+            ProductSortOrder resolved = order != null ? order : ProductSortOrder.EXPIRY_ASC;
+            if (currentSortOrder != resolved) {
+                currentSortOrder = resolved;
+                filterAndSubmitList();
+            }
+        });
+    }
+
     private void filterAndSubmitList() {
         List<ProductWithCategoryDefinitions> queryMatchingList = new ArrayList<>();
         if (currentSearchQuery.isEmpty()) {
@@ -351,6 +365,8 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         }
 
         Log.d("ProductListFragment", "Fragment (" + getUniqueKeyPart() + "): Lista finale filtrata (" + currentExpiryFilter + ", query='" + currentSearchQuery + "'): " + finalFilteredList.size() + " elementi.");
+
+        currentSortOrder.sort(finalFilteredList, Locale.getDefault());
 
         if (productListAdapter != null) {
             productListAdapter.submitList(finalFilteredList);

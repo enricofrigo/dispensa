@@ -442,4 +442,10 @@
     <string name="stock_target_helper_short">Volitelné: přidá chybějící kusy při spotřebě (prázdné nebo 0 = vypnuto)</string>
     <string name="stock_targets_empty">Pro tuto spíž zatím není nastavena žádná minimální zásoba.</string>
     <string name="sync_open_guide">Průvodce nastavením</string>
+    <string name="action_sort">Řadit</string>
+    <string name="sort_dialog_title">Seřadit produkty podle</string>
+    <string name="sort_expiry_asc">Data spotřeby (nejdříve končící)</string>
+    <string name="sort_name_asc">Názvu (A–Z)</string>
+    <string name="sort_remaining_asc">Zbývajícího % (nejméně nejprve)</string>
+    <string name="sort_quantity_asc">Množství (nejméně nejprve)</string>
 </resources>

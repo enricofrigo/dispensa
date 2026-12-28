@@ -434,4 +434,10 @@
     <string name="stock_target_helper_short">Optional: Fehlende Einheiten beim Verbrauch automatisch hinzufügen</string>
     <string name="stock_targets_empty">Noch kein Mindestbestand für diese Vorratskammer festgelegt.</string>
     <string name="sync_open_guide">Anleitung zur Einrichtung</string>
+    <string name="action_sort">Sortieren</string>
+    <string name="sort_dialog_title">Produkte sortieren nach</string>
+    <string name="sort_expiry_asc">MHD (zuerst ablaufend)</string>
+    <string name="sort_name_asc">Name (A–Z)</string>
+    <string name="sort_remaining_asc">Restmenge % (niedrigste zuerst)</string>
+    <string name="sort_quantity_asc">Menge (niedrigste zuerst)</string>
 </resources>
