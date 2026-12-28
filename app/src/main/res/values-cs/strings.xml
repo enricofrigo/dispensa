@@ -164,6 +164,7 @@
     <string name="language_portuguese_br">Portugalština (Brazílie)</string>
     <string name="language_russian">Ruština</string>
     <string name="language_czech">Čeština</string>
+    <string name="language_catalan">Katalánština</string>
 
     <string name="pref_cat_data_title">Data a pokročilé</string>
     <string name="pref_off_title">Povolit API Open Food Facts</string>

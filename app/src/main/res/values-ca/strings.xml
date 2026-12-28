@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dispensa</string>
+
+    <!-- Barra d'eines -->
+    <string name="tab_title_all_products">Tots</string>
+    <string name="product_image_description">imatge</string>
+    <string name="add_new_product">Afegeix un producte</string>
+    <string name="action_search">Cerca</string>
+    <string name="action_search_hint">Cerca un producte…</string>
+    <string name="action_toggle_layout">Canvia la disposició</string>
+    <string name="drag_handle_description">Mou</string>
+    <string name="action_settings">Configuració</string>
+    <string name="layout_grid_title">Graella</string>
+    <string name="layout_list_title">Llista</string>
+
+    <!-- Permisos -->
+    <string name="notify_permission_title">Cal el permís per a les notificacions</string>
+    <string name="notify_permission_description">L\'aplicació necessita permís per enviar-te notificacions sobre els productes que caduquen.</string>
+    <string name="notify_permission_accpeted">Permís de notificacions concedit</string>
+    <string name="notify_permission_denied">Permís de notificacions denegat. No es poden enviar notificacions.</string>
+    <string name="camera_permission_accepted">Permís de càmera concedit</string>
+    <string name="camera_permission_denied">Permís de càmera denegat. No es pot escanejar.</string>
+
+    <!-- Productes -->
+    <string name="add_product">Afegeix un producte</string>
+    <string name="edit_product">Edita el producte</string>
+    <string name="update_product">Actualitza el producte</string>
+    <string name="barcode_hint">Codi de barres</string>
+    <string name="scan_barcode_description">Escaneja el codi de barres</string>
+    <string name="scan_barcode_error">No s\'ha pogut escanejar el codi de barres o s\'ha cancel·lat</string>
+    <string name="no_barcode_in_image">No s\'ha trobat cap codi de barres.</string>
+    <string name="err_load_image">Error en carregar la imatge.</string>
+    <string name="quantity_hint">Quantitat</string>
+    <string name="quantity_mandatory">La quantitat és obligatòria</string>
+    <string name="err_quantity_zero">La quantitat ha de ser superior a zero</string>
+    <string name="err_quantity_valid">Introdueix una quantitat vàlida</string>
+    <string name="expiry_date_hint">Data de caducitat</string>
+    <string name="save_product_button">Desa el producte</string>
+    <string name="btn_save_and_add_another_expiry">+ Una altra caducitat</string>
+    <string name="batch_saved_snackbar">Lot de %1$d desat per a %2$s! Introdueix la data de caducitat següent.</string>
+    <string name="filter_all_count">Tots (%d)</string>
+    <string name="filter_expiring_soon_count">Caduquen aviat (%d)</string>
+    <string name="filter_expired_count">Caducats (%d)</string>
+    <string name="filter_opened_count">Oberts (%d)</string>
+    <string name="action_consume">Consumeix 1 unitat</string>
+    <string name="no_products_matching_filter">Cap producte coincideix amb el filtre seleccionat</string>
+    <string name="quantity_label">Quantitat: %d</string>
+    <string name="expiry_date_label">Caducitat: %s</string>
+    <string name="expiry_date_mandatory">La data de caducitat és obligatòria</string>
+    <string name="add_product_title">Afegeix un producte</string>
+    <string name="exp_date">Caducitat: %s</string>
+    <string name="not_defined">N/D</string>
+    <string name="notify_load_product">S\'estan carregant les dades del producte…</string>
+    <string name="err_load_product">Error en carregar el producte per editar-lo.</string>
+    <string name="err_camera">Error en iniciar la càmera</string>
+    <string name="err_barcode">Codi de barres no vàlid</string>
+    <string name="notify_loaded_product">Dades carregades</string>
+    <string name="notify_update_product">Producte actualitzat: %s</string>
+    <string name="notify_add_product">Producte afegit: %s</string>
+    <string name="notify_add_new_product">Producte nou afegit</string>
+    <string name="delete_product_title">Confirma la supressió</string>
+    <string name="delete_product_descritpion">Vols suprimir el producte %s?</string>
+    <string name="notify_delete_product">Producte suprimit: %s</string>
+    <string name="notify_used">"S\'ha suprimit «%s»."</string>
+
+    <!-- Obrir i tancar -->
+    <string name="open">Obre</string>
+    <string name="open_date_nd">Obert el: N/D</string>
+    <string name="open_date">Obert el: %s</string>
+    <string name="product_opened_icon_description">obert</string>
+    <string name="days_opened">Dies de validesa un cop obert</string>
+    <string name="close">Tanca</string>
+    <string name="err_days">Introdueix un nombre vàlid</string>
+
+    <!-- Botons -->
+    <string name="add">Afegeix</string>
+    <string name="delete">Suprimeix</string>
+    <string name="reomve">Treu</string>
+    <string name="edit">Edita</string>
+    <string name="use">Utilitza</string>
+    <string name="save">Desa</string>
+    <string name="cancel">Cancel·la</string>
+    <string name="ok">D\'acord</string>
+    <string name="move">Mou</string>
+
+    <!-- Missatges -->
+    <string name="notify_saved">S\'ha desat correctament</string>
+    <string name="not_find">No s\'ha trobat</string>
+    <string name="err_network">Error de xarxa</string>
+    <string name="canceled">Cancel·lat</string>
+
+    <!-- Etiquetes -->
+    <string name="button_add_tag">Afegeix</string>
+    <string name="hint_product_name">Nom del producte</string>
+    <string name="product_name_mandatory">El nom del producte és obligatori si no hi ha codi de barres</string>
+    <string name="hint_product_image">Imatge del producte</string>
+    <string name="hint_product_notes">Notes</string>
+    <string name="hint_category_tags">Etiquetes</string>
+    <string name="hint_category_new">etiqueta nova (p. ex., en:dairy)</string>
+
+    <!-- Ubicació -->
+    <string name="hint_store_location">Ubicació</string>
+    <string name="edit_location">Edita la ubicació</string>
+    <string name="delete_location">Suprimeix la ubicació</string>
+    <string name="add_new_location">Afegeix una ubicació</string>
+    <string name="title_manage_locations">Gestiona les ubicacions</string>
+    <string name="location_management_description">Reordena les ubicacions o selecciona la predeterminada en obrir l\'aplicació</string>
+    <string name="error_empty_location">El nom no pot estar buit</string>
+    <string name="error_empty_item_name">El nom de l\'element no pot estar buit</string>
+    <string name="notify_add_location">S\'ha afegit la ubicació «%s»</string>
+    <string name="notify_update_location">S\'ha actualitzat la ubicació</string>
+    <string name="error_delete_default_location">No es poden suprimir les ubicacions predeterminades.</string>
+    <string name="delete_location_confirmation_title">Confirma la supressió</string>
+    <string name="error_delete_location_confirmation">Vols suprimir la ubicació «%s»?\nPotser caldrà moure els productes d\'aquesta ubicació.</string>
+    <string name="notify_delete_location">S\'ha suprimit la ubicació «%s»</string>
+    <string name="err_location_select">Selecciona una ubicació</string>
+    <string name="add_product_camera_preview_hint">Escaneja el codi de barres o la data de caducitat per afegir un producte</string>
+
+    <!-- Versió -->
+    <string name="version_format_detailed">Versió: %1$s (compilació: %2$s)</string>
+    <string name="version_not_available">Versió: N/D</string>
+    <string name="loading_version">Versió: s\'està carregant…</string>
+
+    <!-- Notificacions -->
+    <string name="expiry_notification_channel_name">Notificacions de caducitat de Dispensa</string>
+    <string name="expiring_products_notification_title">Productes que caduquen: %d</string>
+
+    <!-- Preferències -->
+    <string name="pref_cat_general_title">Aparença i general</string>
+    <string name="pref_cat_expiry_title">Caducitat i notificacions</string>
+    <string name="pref_cat_device_title">Dispositiu</string>
+    <string name="pref_device_name_title">Nom del dispositiu</string>
+    <string name="pref_device_name_summary">Nom d\'aquest dispositiu per compartir-lo</string>
+    <string name="pref_exp_days_title">Dies abans de la caducitat</string>
+    <string name="pref_exp_days_summary">Dies abans de la caducitat per rebre la notificació.</string>
+    <string name="pref_key_exp_days">pref_expiry_days_before</string>
+    <string name="pref_key_exp_time">pref_notification_time</string>
+    <string name="pref_key_exp_time_title">Hora de la notificació</string>
+    <string name="pref_key_exp_summary">Selecciona l\'hora de la notificació.</string>
+    <string name="pref_default_shelf_life_title">Dies de conservació predeterminats un cop obert</string>
+    <string name="pref_default_shelf_life_summary">Dies predeterminats que s\'omplen en afegir un producte</string>
+    <string name="pref_default_expiry_days_title">Dies de caducitat predeterminats</string>
+    <string name="pref_default_expiry_days_summary">Omple la data de caducitat amb la data d\'avui més aquests dies</string>
+    <string name="pref_exp_days_error">Introdueix un nombre de dies vàlid entre 0 i 365.</string>
+
+    <string name="pref_key_location">manage_locations</string>
+    <string name="pref_predefined_tab_style_icon">Mostra les pestanyes predefinides com a icones</string>
+
+    <string name="pref_key_theme">theme_preference</string>
+    <string name="pref_theme_title">Tema de l\'aplicació</string>
+    <string name="pref_theme_dark_entry">Fosc</string>
+    <string name="pref_theme_light_entry">Clar</string>
+    <string name="pref_theme_system_entry">Predeterminat del sistema</string>
+    <string name="pref_theme_dark">dark</string>
+    <string name="pref_theme_light">light</string>
+    <string name="pref_theme_system">system</string>
+
+    <string name="pref_cat_title_language">Idioma</string>
+    <string name="language_english">Anglès</string>
+    <string name="language_italian">Italià</string>
+    <string name="language_czech">Txec</string>
+    <string name="language_german">Alemany</string>
+    <string name="language_greek">Grec</string>
+    <string name="language_portuguese_br">Portuguès (Brasil)</string>
+    <string name="language_russian">Rus</string>
+    <string name="language_catalan">Català</string>
+
+    <string name="pref_cat_data_title">Dades i opcions avançades</string>
+    <string name="pref_off_title">Activa l\'API d\'Open Food Facts</string>
+    <string name="pref_off_summary">Permet que l\'aplicació baixi dades d\'Open Food Facts</string>
+    <string name="notify_clean_images_done">S\'han netejat %d imatges òrfenes</string>
+    <string name="err_api">No es poden carregar les dades de l\'API; activa Open Food Facts.</string>
+
+    <!-- Configuració de la memòria cau -->
+    <string name="pref_off_cache_limit_title">Límit de la memòria cau fora de línia</string>
+    <string name="pref_off_cache_limit_summary">Nombre màxim de productes a la memòria cau (100 per defecte)</string>
+    <string name="pref_off_cache_ttl_title">Durada de la memòria cau (dies)</string>
+    <string name="pref_off_cache_ttl_summary">Temps de vida de les entrades de la memòria cau (30 dies per defecte)</string>
+    <string name="pref_off_cache_clear_title">Buida la memòria cau</string>
+    <string name="pref_off_cache_clear_summary">Suprimeix totes les dades i imatges fora de línia</string>
+    <string name="pref_off_reload_images_title">Torna a carregar les imatges de producte que falten</string>
+    <string name="pref_off_reload_images_summary">Baixa en segon pla les imatges que falten d\'OpenFoodFacts</string>
+    <string name="pref_off_reload_images_disabled_summary">Activa l\'API d\'OpenFoodFacts per baixar imatges</string>
+    <string name="off_reload_images_none_missing">Totes les imatges de producte disponibles ja estan carregades</string>
+    <string name="off_reload_images_confirm_title">Torna a carregar les imatges dels productes</string>
+    <string name="off_reload_images_confirm_message">S\'han trobat %1$d productes sense imatge. Vols baixar-les d\'OpenFoodFacts en segon pla?</string>
+    <string name="off_reload_images_after_restore_message">S\'ha restaurat la còpia de seguretat. %1$d productes no tenen imatge. Vols baixar-les d\'OpenFoodFacts en segon pla?</string>
+    <string name="off_reload_images_action_download">Baixa les imatges</string>
+    <string name="off_reload_images_action_later">Ara no</string>
+    <string name="off_reload_images_started">S\'estan baixant les imatges dels productes en segon pla…</string>
+    <string name="off_reload_images_queued">S\'espera la connexió a Internet per baixar les imatges…</string>
+    <string name="off_reload_images_progress">S\'estan baixant les imatges: %1$d / %2$d…</string>
+    <string name="off_reload_images_completed">S\'ha completat la recàrrega d\'imatges: %1$d actualitzades, %2$d no trobades</string>
+    <string name="notify_cache_cleared">S\'ha buidat la memòria cau</string>
+    <string name="pref_installation_id_title">Identificador de la instal·lació</string>
+    <string name="installation_id_copied">S\'ha copiat l\'identificador de la instal·lació al porta-retalls</string>
+    <string name="notify_loaded_from_cache">Carregat de la memòria cau fora de línia</string>
+
+    <string name="default_location_pantry_entry">Rebost</string>
+    <string name="default_location_freezer_entry">Congelador</string>
+    <string name="default_location_fridge_entry">Nevera</string>
+
+    <string name="move_product_to_title">Mou a %s</string>
+    <string name="product_moved_toast">%1$s s\'ha mogut a %2$s</string>
+    <string name="product_count_footer_simple">Productes: %d</string>
+    <string name="product_count_footer">Productes: %1$d    Caducats: %2$d     A punt de caducar: %3$d</string>
+
+    <string name="off_banner_text">Open Food Facts està desactivat.</string>
+    <string name="off_banner_button">Preferències</string>
+    <string name="exp_date_del_rescan">Suprimeix i torna a escanejar la data de caducitat</string>
+    <string name="add_product_scan">Escaneja</string>
+    <string name="add_product_image">Selecciona una imatge</string>
+    <string name="pick_product_image_gallery">Tria de la galeria</string>
+    <string name="take_product_photo">Fes una foto</string>
+    <string name="err_create_photo_file">No s\'ha pogut crear el fitxer de la foto</string>
+    <string name="image_changed">S\'ha actualitzat la imatge</string>
+
+    <string name="action_export">Exporta les dades</string>
+    <string name="action_import">Importa les dades</string>
+    <string name="export_success">S\'han exportat les dades</string>
+    <string name="export_error">Error en exportar les dades: %s</string>
+    <string name="import_success">S\'han importat les dades correctament. S\'està reiniciant…</string>
+    <string name="import_error">Error en importar les dades: %s</string>
+    <string name="import_confirm_title">Confirma la importació</string>
+    <string name="import_confirm_message">Aquesta operació substituirà totes les dades actuals per les del fitxer seleccionat. Vols continuar?</string>
+    <string name="set_as_default">Estableix com a predeterminat</string>
+
+    <!-- Indicacions -->
+    <string name="hint_add_product">Afegeix un producte escanejant-ne el codi de barres o introduint-lo manualment</string>
+    <string name="hint_consume_product">Escaneja un producte per consumir-lo o treure\'l ràpidament</string>
+    <string name="hint_manage_locations">Personalitza les ubicacions d\'emmagatzematge (rebost, nevera, congelador…)</string>
+    <string name="hint_manage_pantries">Toca el títol per gestionar diversos rebosts i compartir-los entre dispositius</string>
+    <string name="hint_manage_settings">Toca aquí per importar/exportar els productes o gestionar la configuració</string>
+    <string name="onboarding_step_counter">%1$d/%2$d</string>
+    <string name="onboarding_skip">Omet</string>
+    <string name="onboarding_next">Següent</string>
+    <string name="onboarding_done">Fet</string>
+    <string name="pref_replay_onboarding_title">Torna a fer la visita guiada</string>
+    <string name="pref_replay_onboarding_summary">Torna a mostrar la visita guiada inicial a la pantalla principal</string>
+
+    <!-- Escàner de consum -->
+    <string name="consume_product_not_found">No s\'ha trobat cap producte amb aquest codi de barres</string>
+    <string name="consume_product_confirm">Vols consumir 1 unitat de %1$s (caducitat: %2$s)?</string>
+    <string name="consume_duplicate_title">S\'han trobat diversos productes. Tria quin vols consumir:</string>
+    <string name="consume_success">S\'ha consumit el producte correctament</string>
+    <string name="consume_scan_description">Escaneja un producte per consumir-lo</string>
+
+    <!-- Llista de la compra -->
+    <string name="shopping_list_title">Llista de la compra</string>
+    <string name="shopping_list_empty">La llista de la compra és buida</string>
+    <string name="shopping_list_add">Afegeix a la llista de la compra</string>
+    <string name="shopping_list_remove">Treu de la llista de la compra</string>
+    <string name="shopping_list_clear_checked">Esborra els elements comprats</string>
+    <string name="shopping_list_clear_confirm">Vols treure de la llista tots els elements comprats?</string>
+    <string name="shopping_list_quantity">x%d</string>
+    <string name="action_share">Comparteix</string>
+    <string name="share_shopping_list_title">La meva llista de la compra</string>
+
+    <!-- Sincronització -->
+    <string name="pref_cat_sync_title">Sincronització i compartició</string>
+    <string name="pref_sync_enabled_title">Activa la sincronització al núvol</string>
+    <string name="pref_sync_enabled_summary">Sincronitza el rebost entre dispositius</string>
+    <string name="pref_sync_provider_title">Proveïdor de sincronització</string>
+    <string name="pref_sync_now_title">Sincronitza ara</string>
+    <string name="pref_sync_status_title">Estat de la sincronització</string>
+    <string name="sync_status_connected">Connectat com a %s</string>
+    <string name="sync_status_disconnected">Desconnectat</string>
+    <string name="sync_last_time">Darrera sincronització: %s</string>
+    <string name="share_pantry">Comparteix el rebost</string>
+    <string name="share_pantry_dialog_title">Comparteix el rebost</string>
+    <string name="provider_webdav">WebDAV</string>
+    <string name="provider_local_saf">Carpeta compartida local (SAF)</string>
+    <string name="provider_gdrive">Google Drive</string>
+    <string name="sync_gdrive_config_title">Configuració de Google Drive</string>
+    <string name="sync_gdrive_sign_in">Inicia la sessió amb Google</string>
+    <string name="sync_gdrive_sign_out">Tanca la sessió de Google Drive</string>
+    <string name="sync_gdrive_connected_as">Connectat com a: %s</string>
+    <string name="sync_gdrive_not_connected">No està connectat a Google Drive</string>
+    <string name="sync_gdrive_share_with_title">Comparteix amb un compte de Google</string>
+    <string name="sync_gdrive_share_with_desc">Introdueix l\'adreça electrònica de Google del destinatari o selecciona\'l dels contactes per compartir aquest rebost.</string>
+    <string name="sync_gdrive_email_hint">Correu electrònic del compte de Google</string>
+    <string name="sync_gdrive_pick_contact">Tria dels contactes</string>
+    <string name="sync_gdrive_share_action">Comparteix i mostra el codi QR</string>
+    <string name="sync_gdrive_sharing_in_progress">S\'està compartint la carpeta a Google Drive…</string>
+    <string name="sync_gdrive_shared_with">Compartit amb: %s</string>
+    <string name="sync_gdrive_share_another">Comparteix amb un altre compte</string>
+    <string name="sync_gdrive_invalid_email">Introdueix una adreça electrònica de Google vàlida</string>
+    <string name="sync_gdrive_no_email_in_contact">No s\'ha trobat cap adreça electrònica al contacte seleccionat</string>
+    <string name="sync_gdrive_contacts_not_available">L\'aplicació de contactes no està disponible</string>
+    <string name="preparing_sync_server">S\'està preparant la sincronització remota…</string>
+    <string name="sync_setup_error">No s\'ha pogut configurar la compartició: %s</string>
+    <string name="sync_remote_delete_error">Error en suprimir remotament: %s. Se suprimirà localment.</string>
+    <string name="join_pantry">Uneix-te a un rebost</string>
+    <string name="pairing_code_hint">Introdueix el codi (p. ex., AB-CDEF)</string>
+    <string name="sync_setup_title">Configuració de la sincronització</string>
+    <string name="sync_webdav_url">URL de WebDAV</string>
+    <string name="sync_webdav_invalid_url">URL de WebDAV no vàlid. Utilitza https:// (o http:// per a adreces de la xarxa local).</string>
+    <string name="sync_webdav_http_local_only">HTTP només es permet per a adreces de la xarxa local. Utilitza HTTPS per als servidors públics.</string>
+    <string name="sync_webdav_user">Nom d\'usuari</string>
+    <string name="sync_webdav_pass">Contrasenya / testimoni d\'aplicació</string>
+    <string name="sync_webdav_path">Camí de la carpeta remota</string>
+    <string name="sync_webdav_shared_mode">Carpeta compartida (només contrasenya)</string>
+    <string name="sync_pairing_success">T\'has unit al rebost correctament!</string>
+    <string name="sync_pairing_error">Codi d\'enllaç o dades del codi QR no vàlids</string>
+    <string name="action_manage_devices">Gestiona els dispositius</string>
+    <string name="title_manage_devices">Dispositius registrats</string>
+    <string name="no_devices_found">No s\'ha trobat cap dispositiu</string>
+    <string name="warn_mandatory_fields">Omple tots els camps obligatoris</string>
+    <string name="sync_setup_saved">La configuració s\'ha desat correctament</string>
+    <string name="sync_device_delete_confirm">Vols treure el dispositiu «%s»? Ja no podrà sincronitzar-se fins que no el tornis a afegir.</string>
+    <string name="sync_device_delete_success">S\'ha tret el dispositiu correctament</string>
+    <string name="sync_delete_device_err">Error en treure el dispositiu: %s</string>
+    <string name="sync_not_configured">La sincronització no està configurada</string>
+    <string name="sync_not_active_for_pantry">La sincronització no està activa per a aquest rebost</string>
+    <string name="sync_preparing_server">S\'està preparant el servidor…</string>
+    <string name="sync_pairing_expired">El codi QR ha caducat (validesa de 10 minuts). Genera\'n un de nou.</string>
+    <string name="sync_join_device_already_registered">Aquest dispositiu ja està registrat en aquest rebost.</string>
+    <string name="sync_join_folder_inaccessible">No es pot accedir a la carpeta compartida. Comprova que el compte correcte estigui connectat o demana al propietari que la torni a compartir.</string>
+    <string name="sync_join_manifest_not_found">No s\'ha trobat la configuració del rebost remot. Demana al propietari que generi un enllaç per compartir nou.</string>
+    <string name="sync_join_version_mismatch">La versió no coincideix: el rebost remot no és compatible amb aquesta versió de l\'aplicació.</string>
+    <string name="sync_gdrive_signin_cancelled">S\'ha cancel·lat l\'inici de sessió de Google.</string>
+    <string name="sync_gdrive_wrong_account_title">Un altre compte de Google</string>
+    <string name="sync_gdrive_wrong_account_message">Aquest rebost s\'ha compartit amb %1$s, però has iniciat la sessió com a %2$s. Vols canviar de compte de Google?</string>
+    <string name="sync_gdrive_switch_account">Canvia de compte</string>
+    <string name="sync_gdrive_same_account_title">Sincronitza amb un altre dispositiu (Google Drive)</string>
+    <string name="sync_gdrive_same_account_desc">Amb Google Drive pots enllaçar diversos dispositius amb el mateix compte de Google (%1$s). Per compartir entre comptes diferents, utilitza WebDAV.</string>
+    <string name="sync_gdrive_same_account_action">Genera un codi QR</string>
+    <string name="sync_gdrive_signin_select_account">Inicia la sessió amb %1$s</string>
+    <string name="sync_gdrive_same_account_account_label">Compte de Google compartit: %1$s</string>
+    <string name="sync_gdrive_same_account_webdav_note">Per compartir entre comptes de Google diferents, actualment cal utilitzar WebDAV.</string>
+    <string name="sync_owner_delete_warning">Estàs suprimint el propietari d\'aquesta compartició. Això SUPRIMIRÀ PERMANENTMENT tota la carpeta de sincronització remota i desconnectarà tots els altres dispositius. Vols continuar?</string>
+    <string name="sync_pantry_deleted_success">S\'ha suprimit correctament la carpeta compartida remota</string>
+
+    <!-- Gestió de rebosts -->
+    <string name="manage_dispense_title">Gestiona els rebosts</string>
+    <string name="add_dispensa">Afegeix un rebost</string>
+    <string name="import_pantry">Importa d\'un fitxer</string>
+    <string name="edit_dispensa">Edita el rebost</string>
+    <string name="delete_dispensa_title">Suprimeix el rebost</string>
+    <string name="delete_dispensa_message">Vols suprimir aquest rebost? Es perdran tots els productes i les ubicacions associats.</string>
+    <string name="name_required">El nom és obligatori</string>
+    <string name="cannot_delete_default_dispensa">No es pot suprimir el rebost predeterminat</string>
+    <string name="dispensa_name">Nom del rebost</string>
+    <string name="pantry_owner_format">Propietari: %s</string>
+
+    <!-- Rebosts compartits i configuració del proveïdor -->
+    <string name="title_shared_dispense">Rebosts compartits</string>
+    <string name="subtitle_shared_dispense">Gestiona els rebosts sincronitzats amb diversos proveïdors</string>
+    <string name="no_shared_dispense">No hi ha rebosts compartits</string>
+    <string name="no_shared_dispense_desc">Encara no has compartit ni connectat cap rebost.</string>
+    <string name="sync_local_saf_config_title">Configuració de la carpeta local (SAF)</string>
+    <string name="sync_local_saf_desc">Tria un directori al dispositiu, a la targeta SD o a una carpeta de xarxa per emmagatzemar i sincronitzar els rebosts.</string>
+    <string name="sync_local_saf_select_folder">Selecciona una carpeta</string>
+    <string name="sync_local_saf_selected_folder">Carpeta seleccionada: %s</string>
+    <string name="sync_local_saf_no_folder">No s\'ha seleccionat cap carpeta</string>
+    <string name="sync_local_saf_test_permissions">Prova els permisos</string>
+    <string name="sync_local_saf_clear_folder">Buida la carpeta</string>
+    <string name="sync_local_saf_permission_ok">S\'han verificat correctament els permisos de lectura i escriptura</string>
+    <string name="sync_local_saf_permission_err">Error de permisos: %s</string>
+    <string name="sync_local_saf_share_hint">Sincronitza aquesta carpeta local amb l\'altre dispositiu (p. ex., amb Syncthing o una carpeta compartida) i, en unir-t\'hi des de l\'altre dispositiu, selecciona-hi la mateixa carpeta.</string>
+    <string name="sync_local_saf_join_select_title">Selecciona una carpeta local compartida</string>
+    <string name="sync_local_saf_join_select_message">Aquest rebost utilitza una carpeta compartida local (SAF). Selecciona en aquest dispositiu la carpeta sincronitzada que conté el rebost compartit.</string>
+    <string name="sync_local_saf_join_not_found_title">No s\'ha trobat el rebost a la carpeta</string>
+    <string name="sync_local_saf_join_not_found_message">No s\'ha trobat el rebost compartit a la carpeta local seleccionada. Comprova que s\'hagi completat la sincronització externa o tria una altra carpeta.</string>
+    <string name="sync_local_saf_select_other_folder">Selecciona una altra carpeta</string>
+    <string name="action_configure_provider">Configura els proveïdors</string>
+    <string name="action_stop_sharing">Deixa de compartir</string>
+    <string name="stop_sharing_confirm_title">Vols deixar de compartir?</string>
+    <string name="stop_sharing_confirm_message">Vols deixar de sincronitzar «%1$s» amb %2$s?</string>
+    <string name="provider_not_configured_prompt">El proveïdor «%s» encara no està configurat. Vols configurar-lo ara?</string>
+    <string name="pref_shared_pantries_title">Rebosts compartits</string>
+    <string name="pref_shared_pantries_summary">Gestiona els rebosts sincronitzats</string>
+    <string name="pref_providers_title">Proveïdors de sincronització</string>
+    <string name="pref_providers_summary">Configura els proveïdors</string>
+    <string name="action_change_provider">Canvia de proveïdor</string>
+    <string name="show_pairing_qr">Mostra el codi d\'enllaç / codi QR</string>
+    <string name="pantry_status_owner">Propietari: tu</string>
+    <string name="pantry_status_guest">Compartit per: %s</string>
+    <string name="not_configured_badge">(No configurat)</string>
+
+    <!-- Consum parcial i automatitzacions -->
+    <string name="consume_dialog_title">Consumeix un producte</string>
+    <string name="consume_whole_unit">Consumeix 1 unitat sencera (en queden %d)</string>
+    <string name="consume_percentage_label">Percentatge del paquet restant</string>
+    <string name="consume_remaining_format">En queda un %d%%</string>
+    <string name="consume_split_info">S\'obrirà 1 unitat al %1$d%%. Les altres %2$d quedaran tancades (100%%).</string>
+    <string name="consume_confirm_button">Confirma el consum</string>
+    <string name="product_almost_finished_snackbar">Queda poc de %s! Vols afegir-lo a la llista de la compra?</string>
+    <string name="action_add_to_cart">Afegeix</string>
+    <string name="opened_and_split_success">S\'ha obert 1 unitat al %1$d%%. En queden %2$d de tancades.</string>
+    <string name="quantity_label_with_percentage">Quantitat: %1$d (%2$d%%)</string>
+    <string name="consume_chip_finished">0% (acabat)</string>
+    <string name="consume_lot_selector_header">Selecciona un paquet (se n\'han trobat %d)</string>
+    <string name="consume_lot_status_opened">Obert al %d%%</string>
+    <string name="consume_lot_status_closed">Tancat al 100%</string>
+    <string name="consume_lot_expiry_short">Cad. %s</string>
+    <string name="consume_lot_quantity_short">%d unitats</string>
+
+    <!-- Enllaços profunds i dreceres -->
+    <string name="shortcut_scan_in_short">Afegeix</string>
+    <string name="shortcut_scan_in_long">Afegeix un producte</string>
+    <string name="shortcut_scan_out_short">Treu</string>
+    <string name="shortcut_scan_out_long">Treu un producte</string>
+    <string name="shortcut_voice_add_short">Afegeix per veu</string>
+    <string name="shortcut_voice_add_long">Afegeix un producte per veu</string>
+    <string name="shortcut_shopping_short">Llista de la compra</string>
+    <string name="shortcut_shopping_long">Mostra la llista de la compra</string>
+    <string name="deeplink_shopping_added">S\'ha afegit «%s» a la llista de la compra</string>
+    <string name="deeplink_consume_not_found">No s\'ha trobat cap producte que coincideixi amb «%s»</string>
+    <string name="deeplink_manual_added">S\'ha afegit «%1$s» a %2$s</string>
+    <string name="deeplink_manual_added_invalid_expiry">S\'ha afegit «%1$s» a %2$s (s\'ha ignorat la data de caducitat no vàlida)</string>
+    <string name="deeplink_invalid_parameters">Paràmetres de l\'enllaç profund no vàlids</string>
+    <string name="voice_add_title">Afegeix per veu</string>
+    <string name="voice_add_prompt">Digues el producte, la caducitat i la ubicació (p. ex., llet d\'aquí a 3 dies a la nevera)</string>
+    <string name="voice_add_retry">Torna-ho a dir</string>
+    <string name="voice_add_transcript_preview">«%s»</string>
+    <string name="voice_add_clear_date">Esborra la data</string>
+    <string name="voice_add_unavailable">El reconeixement de veu no està disponible; introdueix les dades manualment</string>
+
+    <!-- Productes de mostra del primer inici -->
+    <string name="sample_product_pasta_name">Barilla Spaghetti No.5</string>
+    <string name="sample_product_pasta_note">Producte de mostra: toca per editar-lo, utilitza el botó de consum per actualitzar-ne la quantitat o suprimeix-lo quan vulguis.</string>
+    <string name="sample_product_cookies_name">Oreo Original</string>
+    <string name="sample_product_cookies_note">Producte de mostra: està obert (en queda un 60%) i caduca aviat perquè puguis veure els avisos de caducitat.</string>
+    <string name="sample_product_milk_name">Parmalat Milk</string>
+    <string name="sample_product_milk_note">Producte de mostra desat a la pestanya Nevera per mostrar com funcionen les ubicacions d\'emmagatzematge.</string>
+    <string name="pref_cat_support_title">Suport i comentaris</string>
+    <string name="pref_report_issue_telegram_title">Informa d\'un problema a Telegram</string>
+    <string name="pref_report_issue_telegram_summary">Informa d\'errors o proposa idees a @dispensaissuesbot (no cal tenir un compte de GitHub)</string>
+    <string name="pref_report_issue_github_title">Informa a GitHub</string>
+    <string name="pref_report_issue_github_summary">Obre o consulta els problemes a GitHub</string>
+    <string name="error_no_app_for_link">No hi ha cap aplicació disponible per obrir aquest enllaç.</string>
+    <string name="stock_target_label">Estoc objectiu</string>
+    <string name="stock_target_set_action">Defineix l\'estoc objectiu</string>
+    <string name="stock_target_current_badge">Objectiu: %1$d</string>
+    <string name="stock_target_dialog_message">Afegeix automàticament les unitats que falten a la llista de la compra quan consumeixis aquest producte. Deixa-ho buit o posa-hi 0 per desactivar-ho.</string>
+    <string name="stock_target_dialog_hint">Unitats mínimes que cal tenir</string>
+    <string name="stock_target_saved">S\'ha establert l\'estoc objectiu en %1$d</string>
+    <string name="stock_target_cleared">S\'ha tret l\'estoc objectiu</string>
+    <string name="stock_target_clear">Treu</string>
+    <string name="stock_target_helper_short">Opcional: afegeix automàticament les unitats que falten en consumir-ne (buit o 0 = desactivat)</string>
+    <string name="stock_targets_empty">Encara no s\'ha definit cap regla d\'estoc objectiu per a aquest rebost.</string>
+</resources>
