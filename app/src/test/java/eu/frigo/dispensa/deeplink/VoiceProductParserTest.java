@@ -178,5 +178,6 @@ public class VoiceProductParserTest {
         assertEquals("pt-BR", eu.frigo.dispensa.util.LocaleHelper.toSpeechLanguageTag(java.util.Locale.forLanguageTag("pt-BR")));
         assertEquals("ru-RU", eu.frigo.dispensa.util.LocaleHelper.toSpeechLanguageTag(java.util.Locale.forLanguageTag("ru")));
         assertEquals("cs-CZ", eu.frigo.dispensa.util.LocaleHelper.toSpeechLanguageTag(java.util.Locale.forLanguageTag("cs")));
+        assertEquals("ca-ES", eu.frigo.dispensa.util.LocaleHelper.toSpeechLanguageTag(java.util.Locale.forLanguageTag("ca")));
     }
 }

@@ -62,7 +62,7 @@
     <string name="delete_product_title">Confirma la supressió</string>
     <string name="delete_product_descritpion">Vols suprimir el producte %s?</string>
     <string name="notify_delete_product">Producte suprimit: %s</string>
-    <string name="notify_used">"S\'ha suprimit «%s»."</string>
+    <string name="notify_used">S\'ha suprimit «%s».</string>
 
     <!-- Obrir i tancar -->
     <string name="open">Obre</string>
@@ -423,7 +423,7 @@
     <string name="sample_product_pasta_note">Producte de mostra: toca per editar-lo, utilitza el botó de consum per actualitzar-ne la quantitat o suprimeix-lo quan vulguis.</string>
     <string name="sample_product_cookies_name">Oreo Original</string>
     <string name="sample_product_cookies_note">Producte de mostra: està obert (en queda un 60%) i caduca aviat perquè puguis veure els avisos de caducitat.</string>
-    <string name="sample_product_milk_name">Parmalat Milk</string>
+    <string name="sample_product_milk_name">Llet Parmalat</string>
     <string name="sample_product_milk_note">Producte de mostra desat a la pestanya Nevera per mostrar com funcionen les ubicacions d\'emmagatzematge.</string>
     <string name="pref_cat_support_title">Suport i comentaris</string>
     <string name="pref_report_issue_telegram_title">Informa d\'un problema a Telegram</string>
