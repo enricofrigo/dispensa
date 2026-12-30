@@ -1,0 +1,6 @@
+• Sub-ubicacions amb pestanyes secundàries i icones personalitzades
+• Gestor de categories amb caducitat després d'obrir per tipus d'emmagatzematge
+• Cerca per categories i ordenació configurable de productes
+• Importació/exportació CSV validada i còpies .dsp a Gestió de rebosts
+• Registre de sincronització i certificats WebDAV autosignats (SHA-256)
+• Afegit idioma català i correccions (obertura amb quantitat > 1, avís de caducitat)

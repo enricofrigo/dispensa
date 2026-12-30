@@ -1,0 +1,6 @@
+• Unter-Lagerorte mit sekundären Tabs und eigenen Symbolen
+• Kategorieverwaltung mit Standard-Haltbarkeit nach dem Öffnen je Lagertyp
+• Suche nach Kategorien und einstellbare Produktsortierung
+• Validierter CSV-Import/-Export und .dsp-Backups in der Vorratsverwaltung
+• Sync-Verlauf und Unterstützung für selbstsignierte WebDAV-Zertifikate (SHA-256)
+• Katalanisch hinzugefügt sowie Fixes (Öffnen bei Menge > 1, Ablaufhinweis)

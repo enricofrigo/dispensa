@@ -1,0 +1,6 @@
+• Sub-locations with secondary tabs and custom location icons
+• Category manager with per-storage-type shelf-life defaults after opening
+• Category tag search and configurable product sorting
+• Validated CSV import/export and .dsp backups moved to Pantry Manager
+• Remote sync change log and WebDAV self-signed HTTPS certificate pinning (SHA-256)
+• Added Catalan language and fixes (opening quantity > 1, opened expiry warning)

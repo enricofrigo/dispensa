@@ -1,0 +1,6 @@
+• Pod-umístění s vedlejšími záložkami a vlastními ikonami
+• Správa kategorií s výchozí trvanlivostí po otevření podle typu uložení
+• Vyhledávání podle kategorií a nastavitelné řazení produktů
+• Ověřený CSV import/export a .dsp zálohy ve správě spíží
+• Historie synchronizace a podpora self-signed WebDAV certifikátů (SHA-256)
+• Přidána katalánština a opravy (otevření s množstvím > 1, upozornění na datum)
