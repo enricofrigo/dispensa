@@ -1,0 +1,6 @@
+• Sotto-depositi con tab secondari e icone personalizzate
+• Gestione categorie con durata predefinita dopo l'apertura per tipo di deposito
+• Ricerca anche per categoria e ordinamento prodotti personalizzabile
+• Import/export CSV validato e backup .dsp in Gestione dispense
+• Registro modifiche di sincronizzazione e supporto certificati self-signed WebDAV (SHA-256)
+• Aggiunta la lingua catalana e vari fix (apertura con quantità > 1, avviso scadenza dopo l'apertura)

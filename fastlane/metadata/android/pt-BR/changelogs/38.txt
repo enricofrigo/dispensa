@@ -1,0 +1,6 @@
+• Sublocais com abas secundárias e ícones personalizados
+• Gerenciador de categorias com validade padrão após abertura por tipo de local
+• Busca por categorias e ordenação configurável de produtos
+• Importação/exportação CSV validada e backups .dsp no Gerenciador de despensas
+• Histórico de sincronização e suporte a certificados WebDAV autoassinados (SHA-256)
+• Idioma catalão adicionado e correções (abertura com qtd > 1, aviso de validade)
