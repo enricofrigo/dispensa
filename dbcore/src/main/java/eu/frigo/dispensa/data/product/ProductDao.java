@@ -101,6 +101,10 @@ public interface ProductDao {
     @Query("SELECT * FROM products WHERE storage_location = :locationInternalKeyFilter AND dispensa_id = :dispensaId ORDER BY expiry_date ASC")
     LiveData<List<ProductWithCategoryDefinitions>> getProductWithFullCategoriesByLocationInternalKey(String locationInternalKeyFilter, int dispensaId);
 
+    @Transaction
+    @Query("SELECT * FROM products WHERE storage_location IN (:locationInternalKeys) AND dispensa_id = :dispensaId ORDER BY expiry_date ASC")
+    LiveData<List<ProductWithCategoryDefinitions>> getProductWithFullCategoriesByLocationInternalKeys(List<String> locationInternalKeys, int dispensaId);
+
     @Query("UPDATE products SET image_url = :imageUrl WHERE id = :productId AND (image_url IS NULL OR TRIM(image_url) = '')")
     int updateImageUrlIfMissing(int productId, String imageUrl);
 

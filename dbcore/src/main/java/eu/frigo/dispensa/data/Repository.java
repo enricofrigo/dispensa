@@ -624,6 +624,23 @@ public class Repository {
                 location.lastModified = now;
                 StorageLocation defaultLoc = storageLocationDao.getDefaultLocationSync(currentId);
                 String fallbackKey = defaultLoc != null ? defaultLoc.internalKey : eu.frigo.dispensa.data.storage.PredefinedData.LOCATION_ALL;
+                if (location.isSubLocation()) {
+                    StorageLocation parent = storageLocationDao.getLocationByInternalKeySync(location.parentKey, currentId);
+                    if (parent != null && parent.internalKey != null) {
+                        fallbackKey = parent.internalKey;
+                    }
+                }
+
+                // Se stiamo eliminando una location padre, promuoviamo eventuali figli a top-level
+                List<StorageLocation> children = storageLocationDao.getChildLocationsSync(location.internalKey, currentId);
+                if (children != null && !children.isEmpty()) {
+                    storageLocationDao.clearParentKey(location.internalKey, currentId, now);
+                    for (StorageLocation child : children) {
+                        child.parentKey = null;
+                        child.lastModified = now;
+                        recordSyncEvent("UPSERT_LOCATION", child);
+                    }
+                }
 
                 List<Product> affectedProducts = productDao.getProductsByLocationSync(location.internalKey, currentId);
                 productDao.updateProductLocation(location.internalKey, fallbackKey, currentId);
@@ -670,6 +687,11 @@ public class Repository {
     public LiveData<List<ProductWithCategoryDefinitions>> getProductsByLocationInternalKey(String locationInternalKeyFilter) {
         return Transformations.switchMap(currentDispensaId, id -> 
                 productDao.getProductWithFullCategoriesByLocationInternalKey(locationInternalKeyFilter, id));
+    }
+
+    public LiveData<List<ProductWithCategoryDefinitions>> getProductsByLocationInternalKeys(List<String> locationInternalKeys) {
+        return Transformations.switchMap(currentDispensaId, id ->
+                productDao.getProductWithFullCategoriesByLocationInternalKeys(locationInternalKeys, id));
     }
     public LiveData<List<StorageLocation>> getAllSelectableLocations() {
         return Transformations.switchMap(currentDispensaId, id -> 

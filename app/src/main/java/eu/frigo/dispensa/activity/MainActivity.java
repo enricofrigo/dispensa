@@ -465,6 +465,9 @@ public class MainActivity extends AppCompatActivity
             int currentItemPosition = viewPager.getCurrentItem();
             String currentLocationInternalKey = locationViewPagerAdapter
                     .getLocationInternalKeyAt(currentItemPosition);
+            if (locationViewModel != null) {
+                currentLocationInternalKey = locationViewModel.getEffectiveLocationKeyForCreation(currentLocationInternalKey);
+            }
             intent.putExtra(AddProductActivity.PRESELECTED_LOCATION_INTERNAL_KEY, currentLocationInternalKey);
         }
         addProductActivityLauncher.launch(intent);
@@ -715,8 +718,30 @@ public class MainActivity extends AppCompatActivity
                 if (!isInitialTabSet) {
                     isInitialTabSet = true;
                     int defaultIndex = 0; // Default to 'All' tab
+                    List<StorageLocation> allLocations = locationViewModel.getAllLocationsSorted().getValue();
+                    StorageLocation defaultLoc = null;
+                    if (allLocations != null) {
+                        for (StorageLocation loc : allLocations) {
+                            if (loc != null && loc.isDefault()) {
+                                defaultLoc = loc;
+                                break;
+                            }
+                        }
+                    }
+                    String targetTopKey = null;
+                    if (defaultLoc != null) {
+                        String effectiveParent = eu.frigo.dispensa.util.LocationFormatter.getEffectiveParentKey(defaultLoc, allLocations);
+                        if (effectiveParent != null) {
+                            targetTopKey = effectiveParent;
+                            locationViewModel.setActiveSubLocation(effectiveParent, defaultLoc.getInternalKey());
+                        } else {
+                            targetTopKey = defaultLoc.getInternalKey();
+                        }
+                    }
                     for (int i = 0; i < locations.size(); i++) {
-                        if (locations.get(i).isDefault()) {
+                        StorageLocation tabLoc = locations.get(i);
+                        if ((targetTopKey != null && targetTopKey.equals(tabLoc.getInternalKey()))
+                                || (targetTopKey == null && tabLoc.isDefault())) {
                             defaultIndex = i;
                             break;
                         }
@@ -881,9 +906,10 @@ public class MainActivity extends AppCompatActivity
                 return;
             }
 
-            // Filtra la locazione corrente
+            // Ordina gerarchicamente e filtra la locazione corrente
+            List<StorageLocation> orderedLocations = eu.frigo.dispensa.util.LocationFormatter.getOrderedHierarchically(locations);
             List<StorageLocation> otherLocations = new ArrayList<>();
-            for (StorageLocation loc : locations) {
+            for (StorageLocation loc : orderedLocations) {
                 if (!loc.getInternalKey().equals(productToMove.getStorageLocation())) {
                     otherLocations.add(loc);
                 }
@@ -897,8 +923,7 @@ public class MainActivity extends AppCompatActivity
 
             CharSequence[] locationNames = new CharSequence[otherLocations.size()];
             for (int i = 0; i < otherLocations.size(); i++) {
-                locationNames[i] = eu.frigo.dispensa.util.LocationFormatter.getLocalizedName(this, otherLocations.get(i)); // O un nome più
-                                                                                                    // user-friendly
+                locationNames[i] = eu.frigo.dispensa.util.LocationFormatter.getHierarchicalName(this, otherLocations.get(i), locations);
             }
 
             AlertDialog.Builder builder = new AlertDialog.Builder(this);

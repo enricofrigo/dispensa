@@ -88,4 +88,34 @@ public class LocationFormatterRegressionTest {
         Assert.assertEquals("Cantina Vini", localizedCustom);
         Assert.assertNull(LocationFormatter.getIcon(custom));
     }
+
+    @Test
+    public void testHierarchyHelpers_SubLocationsAndOrphans() {
+        StorageLocation freezer = new StorageLocation("Freezer", PredefinedData.LOCATION_FREEZER, 0, false, true);
+        StorageLocation drawer1 = new StorageLocation("Cassetto 1", "CUSTOM_D1", 1, false, false);
+        drawer1.setParentKey(PredefinedData.LOCATION_FREEZER);
+        StorageLocation drawer2 = new StorageLocation("Cassetto 2", "CUSTOM_D2", 2, false, false);
+        drawer2.setParentKey(PredefinedData.LOCATION_FREEZER);
+        StorageLocation fridge = new StorageLocation("Fridge", PredefinedData.LOCATION_FRIDGE, 3, false, true);
+        StorageLocation orphan = new StorageLocation("Orfano", "CUSTOM_ORPHAN", 4, false, false);
+        orphan.setParentKey("DELETED_PARENT");
+
+        java.util.List<StorageLocation> all = java.util.Arrays.asList(freezer, fridge, drawer2, drawer1, orphan);
+
+        java.util.List<StorageLocation> topLevel = LocationFormatter.getTopLevelLocations(all);
+        Assert.assertEquals(3, topLevel.size()); // freezer, fridge, orphan (promoted)
+        Assert.assertTrue(LocationFormatter.hasChildren(PredefinedData.LOCATION_FREEZER, all));
+        Assert.assertFalse(LocationFormatter.hasChildren(PredefinedData.LOCATION_FRIDGE, all));
+
+        java.util.List<StorageLocation> ordered = LocationFormatter.getOrderedHierarchically(all);
+        Assert.assertEquals(PredefinedData.LOCATION_FREEZER, ordered.get(0).getInternalKey());
+        Assert.assertEquals("CUSTOM_D2", ordered.get(1).getInternalKey());
+        Assert.assertEquals("CUSTOM_D1", ordered.get(2).getInternalKey());
+        Assert.assertEquals(PredefinedData.LOCATION_FRIDGE, ordered.get(3).getInternalKey());
+        Assert.assertEquals("CUSTOM_ORPHAN", ordered.get(4).getInternalKey());
+
+        Assert.assertEquals("Freezer > Cassetto 1", LocationFormatter.getHierarchicalName(context, drawer1, all));
+        Assert.assertEquals("Orfano", LocationFormatter.getHierarchicalName(context, orphan, all));
+        Assert.assertEquals("Fridge", LocationFormatter.getHierarchicalName(context, fridge, all));
+    }
 }

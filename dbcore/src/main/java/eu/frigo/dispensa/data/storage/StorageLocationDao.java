@@ -44,6 +44,12 @@ public interface StorageLocationDao {
     @Query("SELECT * FROM storage_locations WHERE dispensa_id = :dispensaId ORDER BY order_index ASC")
     List<StorageLocation> getAllLocationsSortedSync(int dispensaId); // Versione sincrona
 
+    @Query("SELECT * FROM storage_locations WHERE parent_key = :parentKey AND dispensa_id = :dispensaId ORDER BY order_index ASC")
+    List<StorageLocation> getChildLocationsSync(String parentKey, int dispensaId);
+
+    @Query("UPDATE storage_locations SET parent_key = NULL, last_modified = :lastModified WHERE parent_key = :parentKey AND dispensa_id = :dispensaId")
+    void clearParentKey(String parentKey, int dispensaId, long lastModified);
+
     @Query("SELECT * FROM storage_locations WHERE is_default = 1 AND dispensa_id = :dispensaId LIMIT 1")
     LiveData<StorageLocation> getDefaultLocation(int dispensaId);
 

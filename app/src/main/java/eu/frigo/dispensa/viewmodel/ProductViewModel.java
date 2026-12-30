@@ -81,6 +81,10 @@ public class ProductViewModel extends AndroidViewModel {
         return repository.getProductsByLocationInternalKey(locationInternalKeyFilter);
     }
 
+    public LiveData<List<ProductWithCategoryDefinitions>> getProductsByLocationInternalKeys(List<String> locationInternalKeys) {
+        return repository.getProductsByLocationInternalKeys(locationInternalKeys);
+    }
+
     public void getProductsByBarcodeAsync(String barcode, java.util.function.Consumer<List<Product>> callback) {
         eu.frigo.dispensa.data.AppDatabase.databaseWriteExecutor.execute(() -> {
             List<Product> products = repository.getProductsByBarcodeSync(barcode);

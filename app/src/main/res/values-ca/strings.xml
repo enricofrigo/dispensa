@@ -492,6 +492,8 @@
     <string name="category_no_presets_for_type">Encara no hi ha categories amb durada per defecte per a aquest tipus.</string>
     <string name="location_storage_type_label">Tipus per a durades per defecte</string>
     <string name="location_storage_type_none">Cap</string>
+    <string name="location_parent_label">Ubicació principal</string>
+    <string name="location_parent_none">Cap (nivell principal)</string>
     <string name="location_icon_label">Icona</string>
     <string name="location_icon_none">Cap</string>
 

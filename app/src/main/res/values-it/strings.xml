@@ -488,6 +488,8 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="category_no_presets_for_type">Nessuna categoria ha ancora una durata predefinita per questo tipo di posizione.</string>
     <string name="location_storage_type_label">Tipo per durate predefinite</string>
     <string name="location_storage_type_none">Nessuno</string>
+    <string name="location_parent_label">Posizione padre</string>
+    <string name="location_parent_none">Nessuna (livello principale)</string>
     <string name="location_icon_label">Icona</string>
     <string name="location_icon_none">Nessuna</string>
     <string name="title_sync_log">Storico modifiche</string>

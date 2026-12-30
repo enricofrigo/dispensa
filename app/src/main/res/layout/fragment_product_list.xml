@@ -5,6 +5,22 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutSubLocations"
+        android:layout_width="0dp"
+        android:layout_height="38dp"
+        android:background="@android:color/transparent"
+        android:visibility="gone"
+        app:tabMode="scrollable"
+        app:tabMinWidth="0dp"
+        app:tabPaddingStart="14dp"
+        app:tabPaddingEnd="14dp"
+        app:tabIndicatorFullWidth="false"
+        app:tabTextAppearance="@style/CustomTabTextStyle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <HorizontalScrollView
         android:id="@+id/chipFilterScrollView"
         android:layout_width="0dp"
@@ -16,7 +32,7 @@
         android:clipToPadding="false"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutSubLocations">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFilters"

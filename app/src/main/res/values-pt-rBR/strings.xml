@@ -492,6 +492,8 @@
     <string name="category_no_presets_for_type">Nenhuma categoria tem validade padrão para este tipo de local.</string>
     <string name="location_storage_type_label">Tipo para validades padrão</string>
     <string name="location_storage_type_none">Nenhum</string>
+    <string name="location_parent_label">Local principal</string>
+    <string name="location_parent_none">Nenhum (nível principal)</string>
     <string name="location_icon_label">Ícone</string>
     <string name="location_icon_none">Nenhum</string>
 

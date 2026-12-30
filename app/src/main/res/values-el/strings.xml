@@ -489,6 +489,8 @@
     <string name="category_no_presets_for_type">Δεν υπάρχουν κατηγορίες με προτεινόμενη διάρκεια για αυτόν τον τύπο.</string>
     <string name="location_storage_type_label">Τύπος προεπιλεγμένης διάρκειας</string>
     <string name="location_storage_type_none">Κανένας</string>
+    <string name="location_parent_label">Γονική τοποθεσία</string>
+    <string name="location_parent_none">Καμία (κύριο επίπεδο)</string>
     <string name="location_icon_label">Εικονίδιο</string>
     <string name="location_icon_none">Κανένα</string>
 

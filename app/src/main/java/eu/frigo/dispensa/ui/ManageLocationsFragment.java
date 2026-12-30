@@ -132,7 +132,7 @@ public class ManageLocationsFragment extends Fragment implements
                 allTab.setName(getString(R.string.tab_title_all_products));
                 listWithAll.add(allTab);
                 
-                listWithAll.addAll(locations);
+                listWithAll.addAll(eu.frigo.dispensa.util.LocationFormatter.getOrderedHierarchically(locations));
                 adapter.submitList(listWithAll);
             }
         });
@@ -254,6 +254,48 @@ public class ManageLocationsFragment extends Fragment implements
         }
         container.addView(typeSpinner);
 
+        // Parent location selector (max 1 level nesting, only for custom locations without children)
+        final List<StorageLocation> allCurrentLocations = locationViewModel.getAllLocationsSorted().getValue();
+        final List<String> parentKeys = new ArrayList<>();
+        final List<String> parentLabels = new ArrayList<>();
+        parentKeys.add(null);
+        parentLabels.add(getString(R.string.location_parent_none));
+        boolean existingHasChildren = existingLocation != null
+                && eu.frigo.dispensa.util.LocationFormatter.hasChildren(existingLocation.getInternalKey(), allCurrentLocations);
+        boolean allowParentSelection = (existingLocation == null || !existingLocation.isPredefined()) && !existingHasChildren;
+
+        final android.widget.Spinner parentSpinner = new android.widget.Spinner(requireContext());
+        if (allowParentSelection) {
+            if (allCurrentLocations != null) {
+                for (StorageLocation loc : eu.frigo.dispensa.util.LocationFormatter.getTopLevelLocations(allCurrentLocations)) {
+                    if (loc == null || loc.getInternalKey() == null) continue;
+                    if (existingLocation != null && loc.getInternalKey().equals(existingLocation.getInternalKey())) continue;
+                    parentKeys.add(loc.getInternalKey());
+                    parentLabels.add(eu.frigo.dispensa.util.LocationFormatter.getLocalizedName(requireContext(), loc));
+                }
+            }
+            final android.widget.TextView parentLabel = new android.widget.TextView(requireContext());
+            parentLabel.setText(R.string.location_parent_label);
+            parentLabel.setPadding(0, padPx / 2, 0, padPx / 4);
+            container.addView(parentLabel);
+
+            android.widget.ArrayAdapter<String> parentAdapter = new android.widget.ArrayAdapter<>(
+                    requireContext(), android.R.layout.simple_spinner_item, parentLabels);
+            parentAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            parentSpinner.setAdapter(parentAdapter);
+
+            if (existingLocation != null) {
+                String currentParent = eu.frigo.dispensa.util.LocationFormatter.getEffectiveParentKey(existingLocation, allCurrentLocations);
+                if (currentParent != null) {
+                    int idx = parentKeys.indexOf(currentParent);
+                    if (idx >= 0) {
+                        parentSpinner.setSelection(idx);
+                    }
+                }
+            }
+            container.addView(parentSpinner);
+        }
+
         // Icon picker (only for custom locations)
         final String[] selectedIconKey = { existingLocation != null ? existingLocation.getIconKey() : null };
         if (existingLocation == null || !existingLocation.isPredefined()) {
@@ -358,6 +400,10 @@ public class ManageLocationsFragment extends Fragment implements
                         return;
                     }
                     String selectedType = typeValues[typeSpinner.getSelectedItemPosition()];
+                    String selectedParentKey = (allowParentSelection && parentSpinner.getSelectedItemPosition() >= 0
+                            && parentSpinner.getSelectedItemPosition() < parentKeys.size())
+                            ? parentKeys.get(parentSpinner.getSelectedItemPosition())
+                            : (existingLocation != null ? existingLocation.getParentKey() : null);
 
                     if (existingLocation == null) { // Aggiungi Nuova
                         StorageLocation newLocation = new StorageLocation(
@@ -369,6 +415,7 @@ public class ManageLocationsFragment extends Fragment implements
                         );
                         newLocation.setStorageType(selectedType);
                         newLocation.setIconKey(selectedIconKey[0]);
+                        newLocation.setParentKey(selectedParentKey);
                         locationViewModel.insert(newLocation);
 
                         Toast.makeText(getContext(),
@@ -379,6 +426,7 @@ public class ManageLocationsFragment extends Fragment implements
                             existingLocation.setName(locationName);
                             existingLocation.setStorageType(selectedType);
                             existingLocation.setIconKey(selectedIconKey[0]);
+                            existingLocation.setParentKey(selectedParentKey);
                         }
                         locationViewModel.update(existingLocation);
                         Toast.makeText(getContext(), getString(R.string.notify_update_location), Toast.LENGTH_SHORT)

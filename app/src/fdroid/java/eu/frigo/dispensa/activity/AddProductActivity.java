@@ -766,13 +766,14 @@ public class AddProductActivity extends AppCompatActivity {
 
         addProductViewModel.getAllSelectableLocations().observe(this, locations -> {
             if (locations != null && !locations.isEmpty()) {
+                List<StorageLocation> orderedLocations = eu.frigo.dispensa.util.LocationFormatter.getOrderedHierarchically(locations);
                 availableLocations.clear();
-                availableLocations.addAll(locations);
+                availableLocations.addAll(orderedLocations);
 
                 locationDisplayNames.clear();
-                for (StorageLocation loc : locations) {
+                for (StorageLocation loc : orderedLocations) {
                     locationDisplayNames.add(
-                            eu.frigo.dispensa.util.LocationFormatter.getLocalizedName(this, loc));
+                            eu.frigo.dispensa.util.LocationFormatter.getHierarchicalName(this, loc, locations));
                 }
                 locationSpinnerAdapter.notifyDataSetChanged();
 

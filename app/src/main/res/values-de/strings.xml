@@ -484,6 +484,8 @@
     <string name="category_no_presets_for_type">Für diesen Lagerort-Typ sind noch keine Haltbarkeiten hinterlegt.</string>
     <string name="location_storage_type_label">Typ für Standard-Haltbarkeit</string>
     <string name="location_storage_type_none">Keiner</string>
+    <string name="location_parent_label">Übergeordneter Lagerort</string>
+    <string name="location_parent_none">Keiner (Hauptebene)</string>
     <string name="location_icon_label">Symbol</string>
     <string name="location_icon_none">Keines</string>
 

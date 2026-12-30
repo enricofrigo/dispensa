@@ -11,7 +11,8 @@ import androidx.room.PrimaryKey;
 
 @Entity(tableName = "storage_locations", indices = { @Index(value = { "internal_key", "dispensa_id" }, unique = true),
         @Index(value = { "order_index" }),
-        @Index(value = { "dispensa_id" }) })
+        @Index(value = { "dispensa_id" }),
+        @Index(value = { "parent_key" }) })
 public class StorageLocation {
 
     @SerializedName("id")
@@ -57,6 +58,10 @@ public class StorageLocation {
     @SerializedName("icon_key")
     @ColumnInfo(name = "icon_key")
     public String iconKey; // Opzionale: chiave icona personalizzata (es. "pharmacy", "car", "tools")
+
+    @SerializedName("parent_key")
+    @ColumnInfo(name = "parent_key")
+    public String parentKey; // Opzionale: internal_key della location padre (max 1 livello di annidamento)
 
     @Ignore
     public StorageLocation() {
@@ -125,6 +130,18 @@ public class StorageLocation {
 
     public void setIconKey(String iconKey) {
         this.iconKey = iconKey;
+    }
+
+    public String getParentKey() {
+        return parentKey;
+    }
+
+    public void setParentKey(String parentKey) {
+        this.parentKey = parentKey;
+    }
+
+    public boolean isSubLocation() {
+        return parentKey != null && !parentKey.trim().isEmpty();
     }
 
     public StorageLocation(String name, String internalKey, int orderIndex, boolean isDefault, boolean isPredefined) {

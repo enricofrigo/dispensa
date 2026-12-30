@@ -25,6 +25,7 @@ import android.widget.TextView;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -35,7 +36,9 @@ import eu.frigo.dispensa.activity.MainActivity;
 import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.adapter.ProductListAdapter;
 import eu.frigo.dispensa.data.category.ProductWithCategoryDefinitions;
+import eu.frigo.dispensa.data.storage.StorageLocation;
 import eu.frigo.dispensa.util.DateConverter;
+import eu.frigo.dispensa.util.LocationFormatter;
 import eu.frigo.dispensa.viewmodel.LocationViewModel;
 import eu.frigo.dispensa.viewmodel.ProductViewModel;
 import eu.frigo.dispensa.viewmodel.ShoppingListViewModel;
@@ -46,6 +49,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     private static final String ARG_IS_ALL_PRODUCTS_MODE = "is_all_products_mode";
     public String storageLocationFilter;
     private ProductViewModel productViewModel;
+    private LocationViewModel locationViewModel;
     private ShoppingListViewModel shoppingListViewModel;
     public ProductListAdapter productListAdapter;
     private RecyclerView recyclerView;
@@ -68,6 +72,12 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     }
 
     private String locationInternalKeyFilter;
+    private TabLayout tabLayoutSubLocations;
+    private List<StorageLocation> currentChildLocations = new ArrayList<>();
+    private List<String> lastObservedLocationKeys = new ArrayList<>();
+    @Nullable
+    private String selectedSubLocationKey = null;
+    private boolean isUpdatingSubTabs = false;
     private ChipGroup chipGroupFilters;
     private Chip chipFilterAll;
     private Chip chipFilterExpiringSoon;
@@ -101,6 +111,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
             Log.w("ProductListFragment", "onCreate: getArguments() is null.");
         }        currentLayoutPreferenceKey = PREF_LAYOUT_MANAGER_KEY;
         productViewModel = new ViewModelProvider(requireActivity()).get(ProductViewModel.class);
+        locationViewModel = new ViewModelProvider(requireActivity()).get(LocationViewModel.class);
         shoppingListViewModel = new ViewModelProvider(requireActivity()).get(ShoppingListViewModel.class);
         PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .registerOnSharedPreferenceChangeListener(this);
@@ -112,7 +123,29 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_product_list, container, false); // Crea questo layout
         recyclerView = view.findViewById(R.id.recyclerViewProductsFragment);
+        tabLayoutSubLocations = view.findViewById(R.id.tabLayoutSubLocations);
         chipGroupFilters = view.findViewById(R.id.chipGroupFilters);
+
+        if (tabLayoutSubLocations != null) {
+            tabLayoutSubLocations.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(TabLayout.Tab tab) {
+                    if (isUpdatingSubTabs) return;
+                    Object tag = tab.getTag();
+                    selectedSubLocationKey = (tag instanceof String) ? (String) tag : null;
+                    locationViewModel.setActiveSubLocation(locationInternalKeyFilter, selectedSubLocationKey);
+                    filterAndSubmitList();
+                }
+
+                @Override
+                public void onTabUnselected(TabLayout.Tab tab) {
+                }
+
+                @Override
+                public void onTabReselected(TabLayout.Tab tab) {
+                }
+            });
+        }
         chipFilterAll = view.findViewById(R.id.chipFilterAll);
         chipFilterExpiringSoon = view.findViewById(R.id.chipFilterExpiringSoon);
         chipFilterExpired = view.findViewById(R.id.chipFilterExpired);
@@ -159,6 +192,7 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         currentSortOrder = initialSort != null ? initialSort : ProductSortOrder.EXPIRY_ASC;
         Log.d("ProductListFragment", "Fragment (" + getUniqueKeyPart() + "): Query iniziale impostata a: '" + currentSearchQuery + "' in onViewCreated");
         observeProducts();
+        observeSubLocations();
         observeSearchQuery();
         observeSortOrder();
         observeShoppingList();
@@ -219,6 +253,121 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
         PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .unregisterOnSharedPreferenceChangeListener(this);
     }
+    private void observeSubLocations() {
+        if (locationInternalKeyFilter == null
+                || locationInternalKeyFilter.equals(LocationViewModel.ALL_PRODUCTS_INTERNAL_KEY)) {
+            if (tabLayoutSubLocations != null) {
+                tabLayoutSubLocations.setVisibility(View.GONE);
+            }
+            return;
+        }
+        locationViewModel.getAllLocationsSorted().observe(getViewLifecycleOwner(), allLocations -> {
+            List<StorageLocation> children = LocationFormatter.getChildLocations(locationInternalKeyFilter, allLocations);
+            currentChildLocations = children;
+
+            if (children.isEmpty()) {
+                selectedSubLocationKey = null;
+                locationViewModel.setActiveSubLocation(locationInternalKeyFilter, null);
+                if (tabLayoutSubLocations != null) {
+                    tabLayoutSubLocations.setVisibility(View.GONE);
+                }
+                List<String> singleKey = new ArrayList<>();
+                singleKey.add(locationInternalKeyFilter);
+                if (!singleKey.equals(lastObservedLocationKeys)) {
+                    lastObservedLocationKeys = singleKey;
+                    observeProductsForKeys(singleKey);
+                }
+                filterAndSubmitList();
+                return;
+            }
+
+            // Validate current selection still exists
+            String desiredSelection = selectedSubLocationKey != null
+                    ? selectedSubLocationKey
+                    : locationViewModel.getActiveSubLocation(locationInternalKeyFilter);
+            boolean selectionExists = false;
+            if (desiredSelection != null) {
+                for (StorageLocation child : children) {
+                    if (desiredSelection.equals(child.getInternalKey())) {
+                        selectionExists = true;
+                        break;
+                    }
+                }
+            }
+            if (!selectionExists) {
+                desiredSelection = null;
+            }
+            selectedSubLocationKey = desiredSelection;
+            locationViewModel.setActiveSubLocation(locationInternalKeyFilter, selectedSubLocationKey);
+
+            // Rebuild sub-tabs
+            if (tabLayoutSubLocations != null) {
+                isUpdatingSubTabs = true;
+                try {
+                    tabLayoutSubLocations.removeAllTabs();
+                    TabLayout.Tab allTab = tabLayoutSubLocations.newTab();
+                    allTab.setText(getString(R.string.tab_title_all_products));
+                    allTab.setTag(null);
+                    tabLayoutSubLocations.addTab(allTab, selectedSubLocationKey == null);
+
+                    for (StorageLocation child : children) {
+                        TabLayout.Tab childTab = tabLayoutSubLocations.newTab();
+                        childTab.setText(LocationFormatter.getLocalizedName(requireContext(), child));
+                        Integer iconRes = LocationFormatter.getIcon(child);
+                        if (iconRes != null) {
+                            childTab.setIcon(iconRes);
+                        }
+                        childTab.setTag(child.getInternalKey());
+                        boolean isSelected = child.getInternalKey() != null
+                                && child.getInternalKey().equals(selectedSubLocationKey);
+                        tabLayoutSubLocations.addTab(childTab, isSelected);
+                    }
+                    tabLayoutSubLocations.setVisibility(View.VISIBLE);
+                } finally {
+                    isUpdatingSubTabs = false;
+                }
+            }
+
+            List<String> keys = new ArrayList<>();
+            keys.add(locationInternalKeyFilter);
+            for (StorageLocation child : children) {
+                if (child.getInternalKey() != null) {
+                    keys.add(child.getInternalKey());
+                }
+            }
+            if (!keys.equals(lastObservedLocationKeys)) {
+                lastObservedLocationKeys = keys;
+                observeProductsForKeys(keys);
+            } else {
+                filterAndSubmitList();
+            }
+        });
+    }
+
+    private void observeProductsForKeys(List<String> keys) {
+        if (productsLiveData != null) {
+            productsLiveData.removeObservers(getViewLifecycleOwner());
+        }
+        if (keys.size() == 1) {
+            productsLiveData = productViewModel.getProductsByLocationInternalKey(keys.get(0));
+        } else {
+            productsLiveData = productViewModel.getProductsByLocationInternalKeys(keys);
+        }
+        if (productsLiveData == null) {
+            originalProductList = new ArrayList<>();
+            filterAndSubmitList();
+            return;
+        }
+        productsLiveData.observe(getViewLifecycleOwner(), products -> {
+            if (products != null) {
+                originalProductList = new ArrayList<>(products);
+            } else {
+                originalProductList = new ArrayList<>();
+            }
+            filterAndSubmitList();
+        });
+    }
+
     private void observeProducts() {
 
         if (locationInternalKeyFilter == null || locationInternalKeyFilter.equals(LocationViewModel.ALL_PRODUCTS_INTERNAL_KEY)) {
@@ -226,7 +375,9 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
             productsLiveData = productViewModel.getAllProductsWithCategories();
         } else {
             Log.d("ProductListFragment", "Observing products for location internalKey: " + locationInternalKeyFilter + " for " + getUniqueKeyPart());
-            productsLiveData = productViewModel.getProductsByLocationInternalKey(locationInternalKeyFilter); //  <<<< DEVI CREARE QUESTO METODO NEL VIEWMODEL
+            lastObservedLocationKeys = new ArrayList<>();
+            lastObservedLocationKeys.add(locationInternalKeyFilter);
+            productsLiveData = productViewModel.getProductsByLocationInternalKey(locationInternalKeyFilter);
         }
         if (productsLiveData == null) {
             Log.e("ProductListFragment", "productsLiveData is NULL for " + getUniqueKeyPart() + ". Mode: All=" + isAllProductsMode + ", LocID=" + specificLocationId);
@@ -275,11 +426,23 @@ public class ProductListFragment extends Fragment implements SharedPreferences.O
     }
 
     private void filterAndSubmitList() {
-        List<ProductWithCategoryDefinitions> queryMatchingList = new ArrayList<>();
-        if (currentSearchQuery.isEmpty()) {
-            queryMatchingList.addAll(originalProductList);
+        List<ProductWithCategoryDefinitions> locationFilteredList = new ArrayList<>();
+        if (selectedSubLocationKey == null) {
+            locationFilteredList.addAll(originalProductList);
         } else {
             for (ProductWithCategoryDefinitions productWithDefs : originalProductList) {
+                if (productWithDefs.product != null
+                        && selectedSubLocationKey.equals(productWithDefs.product.getStorageLocation())) {
+                    locationFilteredList.add(productWithDefs);
+                }
+            }
+        }
+
+        List<ProductWithCategoryDefinitions> queryMatchingList = new ArrayList<>();
+        if (currentSearchQuery.isEmpty()) {
+            queryMatchingList.addAll(locationFilteredList);
+        } else {
+            for (ProductWithCategoryDefinitions productWithDefs : locationFilteredList) {
                 if (ProductSearchMatcher.matches(productWithDefs, currentSearchQuery)) {
                     queryMatchingList.add(productWithDefs);
                 }

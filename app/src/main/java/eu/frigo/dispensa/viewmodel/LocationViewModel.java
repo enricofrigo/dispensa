@@ -2,6 +2,7 @@ package eu.frigo.dispensa.viewmodel;
 
 import android.app.Application;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
@@ -10,9 +11,12 @@ import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.data.AppDatabase;
 import eu.frigo.dispensa.data.Repository;
 import eu.frigo.dispensa.data.storage.StorageLocation;
+import eu.frigo.dispensa.util.LocationFormatter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -22,6 +26,7 @@ public class LocationViewModel extends AndroidViewModel {
     private MediatorLiveData<List<StorageLocation>> locationsForTabs;
     private LiveData<List<StorageLocation>> dbRealLocationsSorted;
     private LiveData<StorageLocation> defaultLocation;
+    private final Map<String, String> activeSubLocationByParent = new HashMap<>();
     public static final String ALL_PRODUCTS_INTERNAL_KEY = "all_products_key";
     public static final int ALL_PRODUCTS_TAB_ID = -1;
 
@@ -44,11 +49,33 @@ public class LocationViewModel extends AndroidViewModel {
             }
             displayList.add(allTab);
             if (realLocations != null) {
-                displayList.addAll(realLocations);
+                displayList.addAll(LocationFormatter.getTopLevelLocations(realLocations));
             }
 
             locationsForTabs.setValue(displayList);
         });
+    }
+
+    public void setActiveSubLocation(@Nullable String parentKey, @Nullable String subLocationKey) {
+        if (parentKey == null) return;
+        if (subLocationKey == null) {
+            activeSubLocationByParent.remove(parentKey);
+        } else {
+            activeSubLocationByParent.put(parentKey, subLocationKey);
+        }
+    }
+
+    @Nullable
+    public String getActiveSubLocation(@Nullable String parentKey) {
+        if (parentKey == null) return null;
+        return activeSubLocationByParent.get(parentKey);
+    }
+
+    @NonNull
+    public String getEffectiveLocationKeyForCreation(@Nullable String topLevelTabKey) {
+        if (topLevelTabKey == null) return ALL_PRODUCTS_INTERNAL_KEY;
+        String activeSub = activeSubLocationByParent.get(topLevelTabKey);
+        return activeSub != null ? activeSub : topLevelTabKey;
     }
     public LiveData<List<StorageLocation>> getLocationsForTabs() {
         return locationsForTabs;

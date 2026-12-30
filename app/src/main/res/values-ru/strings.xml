@@ -493,6 +493,8 @@
     <string name="category_no_presets_for_type">Нет категорий со сроком хранения для этого типа.</string>
     <string name="location_storage_type_label">Тип для сроков по умолчанию</string>
     <string name="location_storage_type_none">Нет</string>
+    <string name="location_parent_label">Родительское место</string>
+    <string name="location_parent_none">Нет (верхний уровень)</string>
     <string name="location_icon_label">Значок</string>
     <string name="location_icon_none">Нет</string>
 

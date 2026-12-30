@@ -59,12 +59,21 @@ public class ReorderLocationsAdapter extends RecyclerView.Adapter<ReorderLocatio
             return;
         }
         Log.d("ReorderLocationsAdapter", position + "onBindViewHolder: " + location);
+        boolean isSub = eu.frigo.dispensa.util.LocationFormatter.getEffectiveParentKey(location, locations) != null;
+        float density = holder.itemView.getResources().getDisplayMetrics().density;
+        int startPad = isSub ? (int) (32 * density) : (int) (8 * density);
+        holder.itemView.setPaddingRelative(
+                startPad,
+                holder.itemView.getPaddingTop(),
+                holder.itemView.getPaddingEnd(),
+                holder.itemView.getPaddingBottom());
+
         String locationDisplayName = eu.frigo.dispensa.util.LocationFormatter.getLocalizedName(holder.itemView.getContext(), location);
         Integer locationIconRes = eu.frigo.dispensa.util.LocationFormatter.getIcon(location);
         if (locationIconRes != null) {
             holder.locationName.setText(String.format("(%s)", locationDisplayName));
         } else {
-            holder.locationName.setText(locationDisplayName);
+            holder.locationName.setText(isSub ? ("↳ " + locationDisplayName) : locationDisplayName);
         }
 
         if (location.getId() == eu.frigo.dispensa.viewmodel.LocationViewModel.ALL_PRODUCTS_TAB_ID) {

@@ -492,6 +492,8 @@
     <string name="category_no_presets_for_type">Pro tento typ místa zatím nejsou žádné výchozí trvanlivosti.</string>
     <string name="location_storage_type_label">Typ pro výchozí trvanlivost</string>
     <string name="location_storage_type_none">Žádný</string>
+    <string name="location_parent_label">Nadřazené místo</string>
+    <string name="location_parent_none">Žádné (hlavní úroveň)</string>
     <string name="location_icon_label">Ikona</string>
     <string name="location_icon_none">Žádná</string>
 
