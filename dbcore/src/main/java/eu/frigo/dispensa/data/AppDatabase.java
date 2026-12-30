@@ -49,7 +49,7 @@ import eu.frigo.dispensa.sync.core.engine.InstallationIdProvider;
         version = AppDatabase.DB_VERSION)
 public abstract class AppDatabase extends RoomDatabase {
 
-    public static final int DB_VERSION = 26;
+    public static final int DB_VERSION = 25;
 
     public abstract ProductDao productDao();
     public abstract CategoryDefinitionDao categoryDefinitionDao();
@@ -232,12 +232,6 @@ public abstract class AppDatabase extends RoomDatabase {
             database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'FRIDGE' WHERE `internal_key` = 'FRIDGE'");
             database.execSQL("UPDATE `storage_locations` SET `storage_type` = 'PANTRY' WHERE `internal_key` = 'PANTRY'");
             database.execSQL("ALTER TABLE `storage_locations` ADD COLUMN `icon_key` TEXT");
-        }
-    };
-
-    public static final Migration MIGRATION_25_26 = new Migration(25, 26) {
-        @Override
-        public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE `storage_locations` ADD COLUMN `parent_key` TEXT");
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_storage_locations_parent_key` ON `storage_locations` (`parent_key`)");
         }
@@ -341,7 +335,6 @@ public abstract class AppDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_22_23)
                             .addMigrations(MIGRATION_23_24)
                             .addMigrations(MIGRATION_24_25)
-                            .addMigrations(MIGRATION_25_26)
                             .addCallback(sRoomDatabaseCallback)
                             //.fallbackToDestructiveMigration()
                             .build();

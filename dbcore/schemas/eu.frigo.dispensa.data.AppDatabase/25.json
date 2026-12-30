@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 25,
-    "identityHash": "321db5e54f850a821819666df998a85d",
+    "identityHash": "a68df29ceb55717f3ff42ff77db5e082",
     "entities": [
       {
         "tableName": "products",
@@ -270,7 +270,7 @@
       },
       {
         "tableName": "storage_locations",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `dispensa_id` INTEGER NOT NULL DEFAULT 1, `name` TEXT, `internal_key` TEXT, `order_index` INTEGER NOT NULL, `is_default` INTEGER NOT NULL DEFAULT 0, `is_predefined` INTEGER NOT NULL DEFAULT 0, `last_modified` INTEGER NOT NULL DEFAULT 0, `storage_type` TEXT, `icon_key` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `dispensa_id` INTEGER NOT NULL DEFAULT 1, `name` TEXT, `internal_key` TEXT, `order_index` INTEGER NOT NULL, `is_default` INTEGER NOT NULL DEFAULT 0, `is_predefined` INTEGER NOT NULL DEFAULT 0, `last_modified` INTEGER NOT NULL DEFAULT 0, `storage_type` TEXT, `icon_key` TEXT, `parent_key` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -331,6 +331,11 @@
             "fieldPath": "iconKey",
             "columnName": "icon_key",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "parentKey",
+            "columnName": "parent_key",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -367,6 +372,15 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_storage_locations_dispensa_id` ON `${TABLE_NAME}` (`dispensa_id`)"
+          },
+          {
+            "name": "index_storage_locations_parent_key",
+            "unique": false,
+            "columnNames": [
+              "parent_key"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_storage_locations_parent_key` ON `${TABLE_NAME}` (`parent_key`)"
           }
         ]
       },
@@ -754,7 +768,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '321db5e54f850a821819666df998a85d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a68df29ceb55717f3ff42ff77db5e082')"
     ]
   }
 }
