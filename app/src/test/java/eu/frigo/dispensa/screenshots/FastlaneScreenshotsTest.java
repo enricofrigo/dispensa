@@ -138,6 +138,8 @@ public class FastlaneScreenshotsTest {
         final String officePantry;
         final String customFridge;
         final String customWine;
+        final String subPantryPasta;
+        final String subPantrySpices;
         final String p1Name;
         final String p1Note;
         final String p2Name;
@@ -162,6 +164,7 @@ public class FastlaneScreenshotsTest {
         SampleCopy(
                 String homePantry, String sharedPantry, String officePantry,
                 String customFridge, String customWine,
+                String subPantryPasta, String subPantrySpices,
                 String p1Name, String p1Note,
                 String p2Name, String p2Note,
                 String p3Name, String p3Note,
@@ -176,6 +179,8 @@ public class FastlaneScreenshotsTest {
             this.officePantry = officePantry;
             this.customFridge = customFridge;
             this.customWine = customWine;
+            this.subPantryPasta = subPantryPasta;
+            this.subPantrySpices = subPantrySpices;
             this.p1Name = p1Name;
             this.p1Note = p1Note;
             this.p2Name = p2Name;
@@ -204,6 +209,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Dispensa Casa", "Casa al Mare (Condivisa)", "Snack Ufficio",
                             "Frigo Taverna", "Cantina Vini",
+                            "Pasta e Cereali", "Conserve",
                             "Latte Fresco Intero", "Biologico, consumare entro 3gg dall'apertura",
                             "Rigatoni Trafilati al Bronzo", "Cottura 12 minuti",
                             "Passata di Pomodoro Rustica", "Pomodori 100% italiani",
@@ -218,6 +224,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Vorratskammer Zuhause", "Ferienhaus (Geteilt)", "Büro-Snacks",
                             "Kellerkühlschrank", "Weinkeller",
+                            "Nudeln & Getreide", "Konserven",
                             "Frische Vollmilch", "Bio, nach dem Öffnen innerhalb von 3 Tagen verbrauchen",
                             "Rigatoni-Pasta", "Kochzeit 12 Minuten",
                             "Passierte Tomaten Rustikal", "100 % sonnengereifte Tomaten",
@@ -232,6 +239,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Ντουλάπι Σπιτιού", "Εξοχικό (Κοινόχρηστο)", "Σνακ Γραφείου",
                             "Ψυγείο Υπογείου", "Κάβα Κρασιών",
+                            "Ζυμαρικά", "Κονσέρβες",
                             "Φρέσκο Πλήρες Γάλα", "Βιολογικό, κατανάλωση εντός 3 ημερών από το άνοιγμα",
                             "Ζυμαρικά Ριγκατόνι", "Χρόνος βρασμού 12 λεπτά",
                             "Πασάτα Ντομάτας", "100% ώριμες ντομάτες",
@@ -246,6 +254,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Despensa de Casa", "Casa de Praia (Compartilhada)", "Lanches do Escritório",
                             "Geladeira da Adega", "Adega de Vinhos",
+                            "Massas e Grãos", "Conservas",
                             "Leite Integral Fresco", "Orgânico, consumir em até 3 dias após abrir",
                             "Macarrão Rigatoni", "Tempo de cozimento 12 min",
                             "Passata de Tomate Rústica", "Tomates 100% selecionados",
@@ -260,6 +269,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Домашняя кладовая", "Дача (Общая)", "Перекусы в офисе",
                             "Холодильник в подвале", "Винный погреб",
+                            "Паста и крупы", "Консервы",
                             "Свежее цельное молоко", "Органическое, употребить за 3 дня после вскрытия",
                             "Паста Ригатони", "Варить 12 минут",
                             "Томатная пассата", "100% спелые томаты",
@@ -274,6 +284,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Domácí spíž", "Chata (Sdílená)", "Kancelářské svačiny",
                             "Lednice ve sklepě", "Vinný sklep",
+                            "Těstoviny", "Konzervy",
                             "Čerstvé plnotučné mléko", "Bio, spotřebovat do 3 dnů od otevření",
                             "Těstoviny Rigatoni", "Doba vaření 12 minut",
                             "Rajčatová passata", "100% zralá rajčata",
@@ -288,6 +299,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Rebost de casa", "Casa de la platja (Compartit)", "Aperitius oficina",
                             "Nevera del celler", "Celler",
+                            "Pasta i cereals", "Conserves",
                             "Llet fresca sencera", "Ecològica, consumir en 3 dies un cop oberta",
                             "Rigatoni artesans", "Temps de cocció 12 min",
                             "Salsa de tomàquet rústica", "100% tomàquets madurs",
@@ -302,6 +314,7 @@ public class FastlaneScreenshotsTest {
                     return new SampleCopy(
                             "Home Pantry", "Beach House (Shared)", "Office Snacks",
                             "Cellar Fridge", "Wine Cellar",
+                            "Pasta & Grains", "Canned Goods",
                             "Fresh Whole Milk", "Organic, consume within 3d of opening",
                             "Bronze-Die Rigatoni Pasta", "Cooking time 12 mins",
                             "Rustic Tomato Passata", "100% Italian tomatoes",
@@ -410,8 +423,27 @@ public class FastlaneScreenshotsTest {
                 "CUSTOM_CANTINA_VINI", 4, false, false
         );
         customWine.dispensaId = 1;
+        // Nested sub-locations under the default Pantry tab so secondary tabs are visible in screenshots
+        StorageLocation subPasta = new StorageLocation(
+                copy.subPantryPasta,
+                "CUSTOM_SUB_PASTA", 5, false, false
+        );
+        subPasta.dispensaId = 1;
+        subPasta.parentKey = PredefinedData.LOCATION_PANTRY;
+        subPasta.storageType = StorageLocation.TYPE_PANTRY;
+
+        StorageLocation subCanned = new StorageLocation(
+                copy.subPantrySpices,
+                "CUSTOM_SUB_CANNED", 6, false, false
+        );
+        subCanned.dispensaId = 1;
+        subCanned.parentKey = PredefinedData.LOCATION_PANTRY;
+        subCanned.storageType = StorageLocation.TYPE_PANTRY;
+
         locations.add(customFridge);
         locations.add(customWine);
+        locations.add(subPasta);
+        locations.add(subCanned);
         db.storageLocationDao().insertAll(locations);
 
         // 4. Products + Categories
@@ -435,7 +467,7 @@ public class FastlaneScreenshotsTest {
         Product p2 = new Product(
                 "8001120005678", 4, now + (120 * dayMs),
                 copy.p2Name,
-                rigatoniImage, PredefinedData.LOCATION_PANTRY, 0L, -1,
+                rigatoniImage, "CUSTOM_SUB_PASTA", 0L, -1,
                 copy.p2Note
         );
         p2.id = 2;
@@ -444,7 +476,7 @@ public class FastlaneScreenshotsTest {
         Product p3 = new Product(
                 "8001120009012", 3, now + (240 * dayMs),
                 copy.p3Name,
-                passataImage, PredefinedData.LOCATION_PANTRY, 0L, 5,
+                passataImage, "CUSTOM_SUB_CANNED", 0L, 5,
                 copy.p3Note
         );
         p3.id = 3;

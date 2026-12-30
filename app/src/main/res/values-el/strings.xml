@@ -524,11 +524,11 @@
 
     <!-- Backup & CSV Import/Export -->
     <string name="action_more_options">Περισσότερες επιλογές</string>
-    <string name="dispensa_menu_export_json">Εξαγωγή αντιγράφου ασφαλείας (JSON)</string>
+    <string name="dispensa_menu_export_json">Εξαγωγή αντιγράφου ασφαλείας (DSP)</string>
     <string name="dispensa_menu_export_csv">Εξαγωγή για εξωτερική χρήση (CSV)</string>
-    <string name="dispensa_menu_import_json">Εισαγωγή αντιγράφου ασφαλείας σε αυτή την τροφοθήκη (JSON)</string>
+    <string name="dispensa_menu_import_json">Εισαγωγή αντιγράφου ασφαλείας σε αυτή την τροφοθήκη (DSP)</string>
     <string name="dispensa_menu_import_csv">Εισαγωγή από εξωτερικό αρχείο σε αυτή την τροφοθήκη (CSV)</string>
-    <string name="import_pantry_json">Εισαγωγή αντιγράφου ασφαλείας (JSON)</string>
+    <string name="import_pantry_json">Εισαγωγή αντιγράφου ασφαλείας (DSP)</string>
     <string name="import_pantry_csv">Εισαγωγή από εξωτερικό αρχείο (CSV)</string>
     <string name="csv_export_success">Το CSV εξήχθη με επιτυχία</string>
     <string name="csv_import_success">Εισήχθησαν %d προϊόντα από CSV</string>

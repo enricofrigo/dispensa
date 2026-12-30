@@ -33,6 +33,10 @@ import eu.frigo.dispensa.data.sync.RoomPantryDataBridge;
 import eu.frigo.dispensa.sync.QrCodeGenerator;
 import eu.frigo.dispensa.sync.SyncOnboardingFlavorDelegate;
 import eu.frigo.dispensa.sync.SyncOnboardingHelper;
+import eu.frigo.dispensa.sync.WebDavCertTrustDialog;
+import eu.frigo.dispensa.sync.webdav.client.UntrustedCertificateException;
+import eu.frigo.dispensa.sync.webdav.client.WebDavCertInfo;
+import eu.frigo.dispensa.sync.webdav.client.WebDavCertificatePinStore;
 import eu.frigo.dispensa.sync.core.crypto.CredentialCipher;
 import eu.frigo.dispensa.sync.core.engine.FolderSyncEngine;
 import eu.frigo.dispensa.sync.core.engine.InstallationIdProvider;
@@ -361,6 +365,7 @@ public class SyncOnboardingActivity extends AppCompatActivity {
             }
 
             String plainPass = CredentialCipher.decryptIfNeeded(params.password);
+            String certFingerprint = WebDavCertificatePinStore.getPin(this, params.url);
             WebDavConfig webDavConfig = new WebDavConfig(
                     params.url,
                     params.username,
@@ -370,7 +375,8 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                     disp.getName(),
                     ownerDeviceId,
                     remoteId,
-                    params.isShared
+                    params.isShared,
+                    certFingerprint
             );
             PairingPayload payload = WebDavPairingHandler.createPayload(deviceName, webDavConfig);
             payload.version = SyncManager.CURRENT_SYNC_VERSION;
@@ -626,6 +632,35 @@ public class SyncOnboardingActivity extends AppCompatActivity {
                 if (flavorDelegate.handleJoinError(throwable, () -> processScannedData(pairingPin))) {
                     return;
                 }
+                UntrustedCertificateException certErr = UntrustedCertificateException.findInCauseChain(throwable);
+                if (certErr != null && certErr.getCertInfo() != null) {
+                    WebDavCertInfo info = certErr.getCertInfo();
+                    String qrFingerprint = null;
+                    String qrUrl = null;
+                    try {
+                        PairingPayload decoded = new PairingPayloadCodecImpl(pairingPin).decode(scannedQrData);
+                        if (decoded != null && decoded.data != null) {
+                            qrFingerprint = decoded.data.get("certFingerprint");
+                            qrUrl = decoded.data.get("url");
+                        }
+                    } catch (Exception ignored) {}
+                    String targetUrl = qrUrl != null ? qrUrl : ("https://" + info.origin + "/");
+                    WebDavCertTrustDialog.show(
+                            this,
+                            info,
+                            certErr.isPinMismatch(),
+                            qrFingerprint,
+                            () -> {
+                                WebDavCertificatePinStore.setPin(this, targetUrl, info.sha256Fingerprint);
+                                WebDavClientFactory.getInstance().reset();
+                                processScannedData(pairingPin);
+                            },
+                            () -> {
+                                if (btnConfirm != null) btnConfirm.setEnabled(true);
+                            }
+                    );
+                    return;
+                }
                 if (LOCAL_SAF_FOLDER_REQUIRED.equals(throwable.getMessage())) {
                     showLocalSafFolderSelectionDialog(pairingPin, false);
                     return;
@@ -759,7 +794,7 @@ public class SyncOnboardingActivity extends AppCompatActivity {
         String url = payload.data.get("url");
         String user = payload.data.get("user");
         String pass = payload.data.get("pass");
-        WebDavClient client = WebDavClientFactory.getInstance().getClient(url, user, pass);
+        WebDavClient client = WebDavClientFactory.getInstance().getClient(this, url, user, pass);
         return new WebDavFolderStore(client);
     }
 

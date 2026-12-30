@@ -517,7 +517,7 @@ public class DispensaManagerActivity extends AppCompatActivity implements Dispen
     public void onExportJsonClick(Dispensa dispensa) {
         pendingActionDispensa = dispensa;
         String safeName = sanitizeFilename(dispensa.getName());
-        exportJsonLauncher.launch("dispensa_" + safeName + "_backup.json");
+        exportJsonLauncher.launch("dispensa_" + safeName + "_backup.dsp");
     }
 
     @Override

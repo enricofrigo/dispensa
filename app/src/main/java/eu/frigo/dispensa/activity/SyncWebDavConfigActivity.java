@@ -10,6 +10,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,8 +25,12 @@ import java.util.Objects;
 
 import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.sync.SyncOnboardingHelper;
+import eu.frigo.dispensa.sync.WebDavCertTrustDialog;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
+import eu.frigo.dispensa.sync.webdav.client.UntrustedCertificateException;
+import eu.frigo.dispensa.sync.webdav.client.WebDavCertInfo;
+import eu.frigo.dispensa.sync.webdav.client.WebDavCertificatePinStore;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClient;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClientFactory;
 import eu.frigo.dispensa.sync.webdav.client.WebDavUrlPolicy;
@@ -41,6 +46,9 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
     private MaterialSwitch sharedModeSwitch;
     private Button saveBtn;
     private ProgressBar progressBar;
+    private View pinnedCertLayout;
+    private TextView pinnedCertText;
+    private Button removePinBtn;
     private String savedPassword;
 
     @Override
@@ -65,6 +73,9 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
         pathEdit = findViewById(R.id.edit_webdav_path);
         saveBtn = findViewById(R.id.btn_save_sync_config);
         progressBar = findViewById(R.id.progress_sync_config);
+        pinnedCertLayout = findViewById(R.id.layout_webdav_pinned_cert);
+        pinnedCertText = findViewById(R.id.tv_webdav_pinned_cert);
+        removePinBtn = findViewById(R.id.btn_webdav_remove_pin);
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         urlEdit.setText(prefs.getString(SyncManager.KEY_WEBDAV_URL, ""));
@@ -97,11 +108,47 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
+        updatePinnedCertUi();
+        urlEdit.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                updatePinnedCertUi();
+            }
+        });
+        if (removePinBtn != null) {
+            removePinBtn.setOnClickListener(v -> {
+                String currentUrl = urlEdit.getText() != null ? urlEdit.getText().toString().trim() : "";
+                WebDavCertificatePinStore.removePin(this, currentUrl);
+                WebDavClientFactory.getInstance().reset();
+                updatePinnedCertUi();
+                Toast.makeText(this, R.string.sync_webdav_cert_pin_removed, Toast.LENGTH_SHORT).show();
+            });
+        }
+
         saveBtn.setOnClickListener(v -> startSetupFlow());
 
         View openGuideBtn = findViewById(R.id.btn_webdav_open_guide);
         if (openGuideBtn != null) {
             openGuideBtn.setOnClickListener(v -> SyncOnboardingHelper.openSyncDocs(this, SyncOnboardingHelper.PROVIDER_WEBDAV));
+        }
+    }
+
+    private void updatePinnedCertUi() {
+        if (pinnedCertLayout == null || pinnedCertText == null) return;
+        String currentUrl = urlEdit.getText() != null ? urlEdit.getText().toString().trim() : "";
+        String pin = WebDavCertificatePinStore.getPin(this, currentUrl);
+        if (pin != null && !pin.isEmpty()) {
+            String shortPin = pin.length() > 17 ? pin.substring(0, 17) + "…" : pin;
+            pinnedCertText.setText(getString(R.string.sync_webdav_cert_pinned_status, shortPin));
+            pinnedCertLayout.setVisibility(View.VISIBLE);
+        } else {
+            pinnedCertLayout.setVisibility(View.GONE);
         }
     }
 
@@ -148,7 +195,7 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
 
         setUILocked(true);
 
-        WebDavClient client = WebDavClientFactory.getInstance().getClient(url, user, pass);
+        WebDavClient client = WebDavClientFactory.getInstance().getClient(this, url, user, pass);
 
         // Validazione credenziali (semplice propfind sulla root o path base)
         Single.fromCallable(() -> {
@@ -164,21 +211,41 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
                 SyncManager.getInstance().getOrInitProvider(this)
                         .subscribe(provider -> {
                             SyncCoordinatorImpl.getInstance(this).triggerManualSync();
-                            Toast.makeText(this, "Sincronizzazione WebDAV configurata correttamente", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, R.string.sync_webdav_config_saved, Toast.LENGTH_SHORT).show();
                             finish();
                         }, throwable -> {
                             Log.e("SyncConfig", "Failed to init provider", throwable);
-                            Toast.makeText(this, "Configurazione salvata con successo", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, R.string.sync_setup_saved, Toast.LENGTH_SHORT).show();
                             finish();
                         });
             } else {
                 setUILocked(false);
-                Toast.makeText(this, "Credenziali non valide o server WebDAV non raggiungibile", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.sync_webdav_invalid_credentials, Toast.LENGTH_LONG).show();
             }
         }, throwable -> {
+            UntrustedCertificateException certErr = UntrustedCertificateException.findInCauseChain(throwable);
+            if (certErr != null && certErr.getCertInfo() != null) {
+                setUILocked(false);
+                WebDavCertInfo info = certErr.getCertInfo();
+                WebDavCertTrustDialog.show(
+                        this,
+                        info,
+                        certErr.isPinMismatch(),
+                        null,
+                        () -> {
+                            WebDavCertificatePinStore.setPin(this, url, info.sha256Fingerprint);
+                            WebDavClientFactory.getInstance().reset();
+                            updatePinnedCertUi();
+                            startSetupFlow();
+                        },
+                        () -> {}
+                );
+                return;
+            }
             setUILocked(false);
             Log.e("SyncConfig", "Setup failed", throwable);
-            Toast.makeText(this, "Errore di connessione: " + throwable.getMessage(), Toast.LENGTH_LONG).show();
+            String msg = throwable.getMessage() != null ? throwable.getMessage() : "";
+            Toast.makeText(this, getString(R.string.sync_webdav_connection_error, msg), Toast.LENGTH_LONG).show();
         });
     }
 

@@ -17,6 +17,7 @@ public class WebDavClientFactory {
     private String lastUrl;
     private String lastUser;
     private String lastPass;
+    private String lastCertPin;
 
     private WebDavClientFactory() {}
 
@@ -41,12 +42,18 @@ public class WebDavClientFactory {
             prefs.edit().putString(SyncManager.KEY_WEBDAV_PASS, encrypted).apply();
         }
         String pass = CredentialCipher.decryptIfNeeded(rawPass);
+        String certPin = WebDavCertificatePinStore.getPin(context, url);
 
-        if (client == null || !Objects.equals(url, lastUrl) || !Objects.equals(user, lastUser) || !Objects.equals(pass, lastPass)) {
+        if (client == null
+                || !Objects.equals(url, lastUrl)
+                || !Objects.equals(user, lastUser)
+                || !Objects.equals(pass, lastPass)
+                || !Objects.equals(certPin, lastCertPin)) {
             lastUrl = url;
             lastUser = user;
             lastPass = pass;
-            client = new WebDavClient(url, user, pass);
+            lastCertPin = certPin;
+            client = new WebDavClient(url, user, pass, certPin);
         }
         return client;
     }
@@ -56,12 +63,30 @@ public class WebDavClientFactory {
      * Useful during onboarding or when settings change.
      */
     public synchronized WebDavClient getClient(String url, String user, String pass) {
+        return getClient(url, user, pass, null);
+    }
+
+    /**
+     * Explicitly initializes or updates the client with specific credentials and an optional
+     * pinned SHA-256 certificate fingerprint.
+     */
+    public synchronized WebDavClient getClient(String url, String user, String pass, String trustedCertSha256) {
         String plainPass = CredentialCipher.decryptIfNeeded(pass);
+        String normalizedPin = WebDavCertInfo.normalizeFingerprint(trustedCertSha256);
         lastUrl = url;
         lastUser = user;
         lastPass = plainPass;
-        client = new WebDavClient(url, user, plainPass);
+        lastCertPin = normalizedPin;
+        client = new WebDavClient(url, user, plainPass, normalizedPin);
         return client;
+    }
+
+    /**
+     * Explicitly initializes or updates the client using the stored certificate pin for {@code url}.
+     */
+    public synchronized WebDavClient getClient(Context context, String url, String user, String pass) {
+        String certPin = WebDavCertificatePinStore.getPin(context, url);
+        return getClient(url, user, pass, certPin);
     }
 
     /**
@@ -72,5 +97,6 @@ public class WebDavClientFactory {
         lastUrl = null;
         lastUser = null;
         lastPass = null;
+        lastCertPin = null;
     }
 }

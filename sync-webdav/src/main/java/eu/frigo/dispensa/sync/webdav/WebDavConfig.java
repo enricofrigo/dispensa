@@ -10,8 +10,13 @@ public class WebDavConfig {
     public final String ownerDeviceId;
     public final String remoteId;
     public final boolean isShared;
+    public final String certFingerprint;
 
     public WebDavConfig(String url, String username, String password, String path, String pantryKey, String pantryName, String ownerDeviceId, String remoteId, boolean isShared) {
+        this(url, username, password, path, pantryKey, pantryName, ownerDeviceId, remoteId, isShared, null);
+    }
+
+    public WebDavConfig(String url, String username, String password, String path, String pantryKey, String pantryName, String ownerDeviceId, String remoteId, boolean isShared, String certFingerprint) {
         this.url = url;
         this.username = username;
         this.password = password;
@@ -21,5 +26,6 @@ public class WebDavConfig {
         this.ownerDeviceId = ownerDeviceId;
         this.remoteId = remoteId;
         this.isShared = isShared;
+        this.certFingerprint = certFingerprint;
     }
 }

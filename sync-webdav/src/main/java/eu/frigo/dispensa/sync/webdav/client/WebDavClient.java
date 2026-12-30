@@ -23,10 +23,18 @@ public class WebDavClient {
     private final String authHeader;
 
     public WebDavClient(String baseUrl, String username, String password) {
-        this(baseUrl, username, password, Dns.SYSTEM);
+        this(baseUrl, username, password, (String) null, Dns.SYSTEM);
+    }
+
+    public WebDavClient(String baseUrl, String username, String password, String trustedCertSha256) {
+        this(baseUrl, username, password, trustedCertSha256, Dns.SYSTEM);
     }
 
     WebDavClient(String baseUrl, String username, String password, Dns dns) {
+        this(baseUrl, username, password, null, dns);
+    }
+
+    WebDavClient(String baseUrl, String username, String password, String trustedCertSha256, Dns dns) {
         String safeBase = baseUrl != null ? baseUrl : "";
         this.baseUrl = safeBase.endsWith("/") ? safeBase : safeBase + "/";
         String plainPass = eu.frigo.dispensa.sync.core.crypto.CredentialCipher.decryptIfNeeded(password);
@@ -79,6 +87,18 @@ public class WebDavClient {
             });
         } else {
             clientBuilder.dns(effectiveDns);
+        }
+
+        if (parsedBase != null && parsedBase.isHttps()) {
+            javax.net.ssl.X509TrustManager systemTm = WebDavTrustManager.createSystemDefaultTrustManager();
+            WebDavTrustManager trustManager = new WebDavTrustManager(
+                    systemTm,
+                    parsedBase.host(),
+                    parsedBase.port(),
+                    trustedCertSha256
+            );
+            clientBuilder.sslSocketFactory(trustManager.createSslSocketFactory(), trustManager);
+            clientBuilder.hostnameVerifier(trustManager.createHostnameVerifier());
         }
 
         this.okHttpClient = clientBuilder.build();

@@ -527,11 +527,11 @@
 
     <!-- Backup & CSV Import/Export -->
     <string name="action_more_options">Més opcions</string>
-    <string name="dispensa_menu_export_json">Exporta còpia de seguretat (JSON)</string>
+    <string name="dispensa_menu_export_json">Exporta còpia de seguretat (DSP)</string>
     <string name="dispensa_menu_export_csv">Exporta per a ús extern (CSV)</string>
-    <string name="dispensa_menu_import_json">Importa còpia de seguretat en aquest rebost (JSON)</string>
+    <string name="dispensa_menu_import_json">Importa còpia de seguretat en aquest rebost (DSP)</string>
     <string name="dispensa_menu_import_csv">Importa des de l\'exterior en aquest rebost (CSV)</string>
-    <string name="import_pantry_json">Importa còpia de seguretat (JSON)</string>
+    <string name="import_pantry_json">Importa còpia de seguretat (DSP)</string>
     <string name="import_pantry_csv">Importa des de l\'exterior (CSV)</string>
     <string name="csv_export_success">CSV exportat correctament</string>
     <string name="csv_import_success">S\'han importat %d productes des del CSV</string>

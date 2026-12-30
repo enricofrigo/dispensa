@@ -519,11 +519,11 @@
 
     <!-- Backup & CSV Import/Export -->
     <string name="action_more_options">Weitere Optionen</string>
-    <string name="dispensa_menu_export_json">Backup exportieren (JSON)</string>
+    <string name="dispensa_menu_export_json">Backup exportieren (DSP)</string>
     <string name="dispensa_menu_export_csv">Für externen Gebrauch exportieren (CSV)</string>
-    <string name="dispensa_menu_import_json">Backup in diese Vorratskammer importieren (JSON)</string>
+    <string name="dispensa_menu_import_json">Backup in diese Vorratskammer importieren (DSP)</string>
     <string name="dispensa_menu_import_csv">Extern in diese Vorratskammer importieren (CSV)</string>
-    <string name="import_pantry_json">Backup importieren (JSON)</string>
+    <string name="import_pantry_json">Backup importieren (DSP)</string>
     <string name="import_pantry_csv">Aus externer Datei importieren (CSV)</string>
     <string name="csv_export_success">CSV erfolgreich exportiert</string>
     <string name="csv_import_success">%d Produkte aus CSV importiert</string>

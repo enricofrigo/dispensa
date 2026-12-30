@@ -18,6 +18,9 @@ public class WebDavPairingHandler {
         data.put("remoteId", config.remoteId);
         data.put("providerId", "webdav");
         data.put("isShared", String.valueOf(config.isShared));
+        if (config.certFingerprint != null && !config.certFingerprint.trim().isEmpty()) {
+            data.put("certFingerprint", config.certFingerprint.trim());
+        }
         
         return new PairingPayload("webdav", deviceName, data);
     }
@@ -36,7 +39,8 @@ public class WebDavPairingHandler {
             payload.data.get("pantryName"),
             payload.data.get("ownerDeviceId"),
             payload.data.get("remoteId"),
-            Boolean.parseBoolean(payload.data.get("isShared"))
+            Boolean.parseBoolean(payload.data.get("isShared")),
+            payload.data.get("certFingerprint")
         );
     }
 }

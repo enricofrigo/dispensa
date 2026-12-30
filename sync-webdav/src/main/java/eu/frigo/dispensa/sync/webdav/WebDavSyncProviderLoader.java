@@ -15,6 +15,7 @@ import eu.frigo.dispensa.sync.core.provider.SyncProvider;
 import eu.frigo.dispensa.sync.core.provider.SyncProviderLoader;
 import eu.frigo.dispensa.data.AppDatabase;
 import eu.frigo.dispensa.data.sync.JoinedPantryConfig;
+import eu.frigo.dispensa.sync.webdav.client.WebDavCertificatePinStore;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClient;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClientFactory;
 import eu.frigo.dispensa.sync.webdav.worker.WebDavSyncWorker;
@@ -87,8 +88,9 @@ public class WebDavSyncProviderLoader implements SyncProviderLoader {
                                         : base + SyncManager.APP_FOLDER_NAME + "/" + syncPath;
                                 String pantryPath = standardPath;
 
-                                // Create a temporary client for this scope's credentials
-                                WebDavClient scopeClient = new WebDavClient(url, user, pass);
+                                // Create a temporary client for this scope's credentials and pinned certificate
+                                String certPin = WebDavCertificatePinStore.getPin(context, url);
+                                WebDavClient scopeClient = new WebDavClient(url, user, pass, certPin);
                                 try (okhttp3.Response checkResp = scopeClient.head(standardPath + SyncManager.MANIFEST_JSON)) {
                                     if (!checkResp.isSuccessful()) {
                                         try (okhttp3.Response legacyResp = scopeClient.head(base + syncPath + SyncManager.MANIFEST_JSON)) {

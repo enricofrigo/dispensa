@@ -527,11 +527,11 @@
 
     <!-- Backup & CSV Import/Export -->
     <string name="action_more_options">Další možnosti</string>
-    <string name="dispensa_menu_export_json">Exportovat zálohu (JSON)</string>
+    <string name="dispensa_menu_export_json">Exportovat zálohu (DSP)</string>
     <string name="dispensa_menu_export_csv">Exportovat pro externí použití (CSV)</string>
-    <string name="dispensa_menu_import_json">Importovat zálohu do této spíže (JSON)</string>
+    <string name="dispensa_menu_import_json">Importovat zálohu do této spíže (DSP)</string>
     <string name="dispensa_menu_import_csv">Importovat z externího zdroje do této spíže (CSV)</string>
-    <string name="import_pantry_json">Importovat zálohu (JSON)</string>
+    <string name="import_pantry_json">Importovat zálohu (DSP)</string>
     <string name="import_pantry_csv">Importovat z externího zdroje (CSV)</string>
     <string name="csv_export_success">CSV úspěšně exportováno</string>
     <string name="csv_import_success">Importováno %d produktů z CSV</string>

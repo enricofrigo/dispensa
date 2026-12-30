@@ -528,11 +528,11 @@
 
     <!-- Backup & CSV Import/Export -->
     <string name="action_more_options">Ещё</string>
-    <string name="dispensa_menu_export_json">Экспортировать резервную копию (JSON)</string>
+    <string name="dispensa_menu_export_json">Экспортировать резервную копию (DSP)</string>
     <string name="dispensa_menu_export_csv">Экспортировать для внешнего использования (CSV)</string>
-    <string name="dispensa_menu_import_json">Импортировать резервную копию в эту кладовую (JSON)</string>
+    <string name="dispensa_menu_import_json">Импортировать резервную копию в эту кладовую (DSP)</string>
     <string name="dispensa_menu_import_csv">Импортировать из внешнего файла в эту кладовую (CSV)</string>
-    <string name="import_pantry_json">Импортировать резервную копию (JSON)</string>
+    <string name="import_pantry_json">Импортировать резервную копию (DSP)</string>
     <string name="import_pantry_csv">Импортировать из внешнего файла (CSV)</string>
     <string name="csv_export_success">CSV успешно экспортирован</string>
     <string name="csv_import_success">Импортировано продуктов из CSV: %d</string>

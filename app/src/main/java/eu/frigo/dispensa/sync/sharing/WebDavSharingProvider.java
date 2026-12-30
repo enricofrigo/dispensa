@@ -65,7 +65,7 @@ public class WebDavSharingProvider implements SharingProvider {
     @Override
     public SharedFolderStore createStore(Context context, Dispensa dispensa, JoinedPantryConfig config) {
         if (config != null && config.url != null && !config.url.isEmpty()) {
-            WebDavClient client = WebDavClientFactory.getInstance().getClient(config.url, config.username, config.password);
+            WebDavClient client = WebDavClientFactory.getInstance().getClient(context, config.url, config.username, config.password);
             return new WebDavFolderStore(client);
         }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -73,7 +73,7 @@ public class WebDavSharingProvider implements SharingProvider {
         String user = prefs.getString(SyncManager.KEY_WEBDAV_USER, "");
         String pass = prefs.getString(SyncManager.KEY_WEBDAV_PASS, "");
 
-        WebDavClient client = WebDavClientFactory.getInstance().getClient(url, user, pass);
+        WebDavClient client = WebDavClientFactory.getInstance().getClient(context, url, user, pass);
         return new WebDavFolderStore(client);
     }
 
@@ -104,7 +104,7 @@ public class WebDavSharingProvider implements SharingProvider {
                 String user = (config != null && config.username != null) ? config.username : prefs.getString(SyncManager.KEY_WEBDAV_USER, "");
                 String pass = (config != null && config.password != null) ? config.password : prefs.getString(SyncManager.KEY_WEBDAV_PASS, "");
                 if (!url.isEmpty()) {
-                    WebDavClient client = WebDavClientFactory.getInstance().getClient(url, user, pass);
+                    WebDavClient client = WebDavClientFactory.getInstance().getClient(context, url, user, pass);
                     try (okhttp3.Response checkResp = client.head(standardPath + SyncManager.MANIFEST_JSON)) {
                         if (!checkResp.isSuccessful()) {
                             try (okhttp3.Response legacyResp = client.head(base + syncPath + SyncManager.MANIFEST_JSON)) {
