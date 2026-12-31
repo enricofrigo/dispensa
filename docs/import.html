@@ -116,6 +116,9 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .hero {
@@ -341,7 +344,10 @@
           <option value="cs">Čeština</option>
           <option value="ca">Català</option>
         </select>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Scuro</span>
+        </button>
       </div>
     </div>
   </header>
@@ -499,6 +505,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
     const I18N = {
       it: {
         nav_home: "Home",
+        theme_dark: "Scuro",
+        theme_light: "Chiaro",
         nav_sync: "Sync",
         hero_badge: "Documentazione • Import / Export",
         hero_title: "Importare ed esportare da esterno (CSV)",
@@ -544,6 +552,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       en: {
         nav_home: "Home",
+        theme_dark: "Dark",
+        theme_light: "Light",
         nav_sync: "Sync",
         hero_badge: "Documentation • Import / Export",
         hero_title: "Import & export from external files (CSV)",
@@ -589,6 +599,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       de: {
         nav_home: "Start",
+        theme_dark: "Dunkel",
+        theme_light: "Hell",
         nav_sync: "Sync",
         hero_badge: "Dokumentation • Import / Export",
         hero_title: "Aus externen Dateien importieren & exportieren (CSV)",
@@ -634,6 +646,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       el: {
         nav_home: "Αρχική",
+        theme_dark: "Σκούρο",
+        theme_light: "Φωτεινό",
         nav_sync: "Sync",
         hero_badge: "Τεκμηρίωση • Εισαγωγή / Εξαγωγή",
         hero_title: "Εισαγωγή & εξαγωγή από εξωτερικά αρχεία (CSV)",
@@ -679,6 +693,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       "pt-BR": {
         nav_home: "Início",
+        theme_dark: "Escuro",
+        theme_light: "Claro",
         nav_sync: "Sync",
         hero_badge: "Documentação • Importar / Exportar",
         hero_title: "Importar e exportar de arquivos externos (CSV)",
@@ -724,6 +740,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       ru: {
         nav_home: "Главная",
+        theme_dark: "Тёмная",
+        theme_light: "Светлая",
         nav_sync: "Sync",
         hero_badge: "Документация • Импорт / Экспорт",
         hero_title: "Импорт и экспорт из внешних файлов (CSV)",
@@ -769,6 +787,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       cs: {
         nav_home: "Domů",
+        theme_dark: "Tmavý",
+        theme_light: "Světlý",
         nav_sync: "Sync",
         hero_badge: "Dokumentace • Import / Export",
         hero_title: "Import a export z externích souborů (CSV)",
@@ -814,6 +834,8 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       },
       ca: {
         nav_home: "Inici",
+        theme_dark: "Fosc",
+        theme_light: "Clar",
         nav_sync: "Sync",
         hero_badge: "Documentació • Importar / Exportar",
         hero_title: "Importar i exportar des de fitxers externs (CSV)",
@@ -859,36 +881,69 @@ Holiday House;Coffee Beans;10/11/2027;1;Pantry;;"Whole beans; dark roast"</pre>
       }
     };
 
+    const THEME_KEY = "dispensa_theme";
+    const LANG_KEY = "dispensa_lang";
+
     const langSelect = document.getElementById("langSelect");
     const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
     const copyCsvBtn = document.getElementById("copyCsvBtn");
     const downloadCsvBtn = document.getElementById("downloadCsvBtn");
     const csvSample = document.getElementById("csvSample").textContent;
 
+    function resolveLang(lang) {
+      if (!lang) return null;
+      if (I18N[lang]) return lang;
+      const lower = lang.toLowerCase();
+      if (lower.startsWith("pt")) return "pt-BR";
+      const prefix = lower.slice(0, 2);
+      if (I18N[prefix]) return prefix;
+      return null;
+    }
+
+    function updateThemeLabel() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const dict = I18N[langSelect.value] || I18N.it;
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      themeLabel.textContent = isDark ? dict.theme_light : dict.theme_dark;
+    }
+
     function applyLang(lang) {
-      const dict = I18N[lang] || I18N.it;
-      document.documentElement.lang = lang;
+      const resolved = resolveLang(lang) || "en";
+      const dict = I18N[resolved] || I18N.it;
+      document.documentElement.lang = resolved;
+      langSelect.value = resolved;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         if (dict[key]) el.innerHTML = dict[key];
       });
-      localStorage.setItem("dispensa_docs_lang", lang);
+      updateThemeLabel();
+      try { localStorage.setItem(LANG_KEY, resolved); } catch (e) {}
     }
 
     function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
-      localStorage.setItem("dispensa_docs_theme", theme);
+      const resolved = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", resolved);
+      updateThemeLabel();
+      try { localStorage.setItem(THEME_KEY, resolved); } catch (e) {}
     }
 
-    const browserLang = (navigator.language || "it");
-    const detectedLang = I18N[browserLang] ? browserLang : (I18N[browserLang.slice(0, 2)] ? browserLang.slice(0, 2) : (browserLang.toLowerCase().startsWith("pt") ? "pt-BR" : "en"));
-    const savedLang = localStorage.getItem("dispensa_docs_lang") || detectedLang;
-    langSelect.value = I18N[savedLang] ? savedLang : "en";
-    applyLang(langSelect.value);
+    const detectedLang = resolveLang(navigator.language || "it") || "en";
+    let savedLang = null;
+    try {
+      savedLang = localStorage.getItem(LANG_KEY) || localStorage.getItem("dispensa_docs_lang");
+    } catch (e) {}
+    applyLang(resolveLang(savedLang) || detectedLang);
 
-    const savedTheme = localStorage.getItem("dispensa_docs_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    applyTheme(savedTheme);
+    let savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem(THEME_KEY) || localStorage.getItem("dispensa_docs_theme");
+    } catch (e) {}
+    const initialTheme = savedTheme === "dark" || savedTheme === "light"
+      ? savedTheme
+      : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(initialTheme);
 
     langSelect.addEventListener("change", () => applyLang(langSelect.value));
     themeToggle.addEventListener("click", () => {
