@@ -343,6 +343,8 @@
     <string name="sync_gdrive_signin_select_account">Please sign in with %1$s</string>
     <string name="sync_gdrive_same_account_account_label">Shared Google account: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">To share between different Google accounts, WebDAV is currently required.</string>
+    <string name="sync_gdrive_same_account_info_title">Shared Google account required</string>
+    <string name="sync_gdrive_same_account_info_desc">To protect your privacy and avoid asking for access to your entire Google Drive, Dispensa currently only sees files it creates. Use the same Google account (e.g. a shared household account) on all devices. Support for different Google accounts is planned; in the meantime you can also use WebDAV.</string>
     <string name="sync_owner_delete_warning">You are deleting the owner of this share. This will PERMANENTLY DELETE the entire remote sync folder and disconnect all other devices. Do you want to continue?</string>
     <string name="sync_pantry_deleted_success">Remote sharing folder deleted successfully</string>
 
@@ -559,4 +561,16 @@
     <string name="csv_row_err_missing_name">missing product name</string>
     <string name="csv_row_err_invalid_expiry">invalid expiry date \'%s\'</string>
     <string name="csv_row_err_invalid_quantity">invalid quantity \'%s\'</string>
+    <string name="shopping_transfer_title">Move to inventory</string>
+    <string name="shopping_transfer_move_button">Move %d to inventory</string>
+    <string name="shopping_transfer_dialog_title">Add expiry dates?</string>
+    <string name="shopping_transfer_dialog_message">You selected %d checked items. Do you want to enter expiry dates now or move them immediately with no expiry date?</string>
+    <string name="shopping_transfer_dates_now">Enter now</string>
+    <string name="shopping_transfer_dates_later">Later</string>
+    <string name="shopping_transfer_confirm_count">Confirm and move (%d)</string>
+    <string name="shopping_transfer_empty">No checked items to move</string>
+    <string name="shopping_transfer_done">%d items moved to inventory</string>
+    <string name="shopping_transfer_location">Location</string>
+    <string name="shopping_transfer_scan_expiry">Scan expiry date</string>
+    <string name="shopping_transfer_scan_hint">Point the camera at the expiry date</string>
 </resources>

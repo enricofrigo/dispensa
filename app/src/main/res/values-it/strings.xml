@@ -344,6 +344,8 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="sync_gdrive_signin_select_account">Accedi con l\'account %1$s</string>
     <string name="sync_gdrive_same_account_account_label">Account Google condiviso: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">Per condividere con account Google diversi, per ora è necessario usare WebDAV.</string>
+    <string name="sync_gdrive_same_account_info_title">Serve un account Google comune</string>
+    <string name="sync_gdrive_same_account_info_desc">Per tutelare la tua privacy ed evitare di chiedere l\'accesso all\'intero Google Drive, al momento Dispensa vede solo i file che crea. Usa lo stesso account Google (es. un account familiare dedicato) su tutti i dispositivi. Il supporto per account diversi è in arrivo; nel frattempo puoi anche usare WebDAV.</string>
     <string name="sync_owner_delete_warning">Stai eliminando l\'owner di questa condivisione. Questo CANCELLERÀ PERMANENTEMENTE l\'intera cartella remota e scollegherà tutti gli altri dispositivi. Vuoi continuare?</string>
     <string name="sync_pantry_deleted_success">Cartella di condivisione remota eliminata con successo</string>
 
@@ -560,4 +562,16 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="csv_row_err_missing_name">nome prodotto mancante</string>
     <string name="csv_row_err_invalid_expiry">data di scadenza non valida \'%s\'</string>
     <string name="csv_row_err_invalid_quantity">quantità non valida \'%s\'</string>
+    <string name="shopping_transfer_title">Sposta in dispensa</string>
+    <string name="shopping_transfer_move_button">Sposta %d in dispensa</string>
+    <string name="shopping_transfer_dialog_title">Inserire le date di scadenza?</string>
+    <string name="shopping_transfer_dialog_message">Hai spuntato %d articoli. Vuoi impostare le date di scadenza adesso o spostarli subito senza scadenza?</string>
+    <string name="shopping_transfer_dates_now">Inserisci ora</string>
+    <string name="shopping_transfer_dates_later">Dopo</string>
+    <string name="shopping_transfer_confirm_count">Conferma e sposta (%d)</string>
+    <string name="shopping_transfer_empty">Nessun articolo spuntato da spostare</string>
+    <string name="shopping_transfer_done">%d articoli spostati in dispensa</string>
+    <string name="shopping_transfer_location">Posizione</string>
+    <string name="shopping_transfer_scan_expiry">Scansiona scadenza</string>
+    <string name="shopping_transfer_scan_hint">Inquadra la data di scadenza</string>
 </resources>

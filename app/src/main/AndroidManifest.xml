@@ -99,6 +99,20 @@
         </activity>
 
         <activity
+            android:name=".activity.ShoppingTransferActivity"
+            android:label="@string/shopping_transfer_title"
+            android:parentActivityName=".activity.ShoppingListActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".activity.ShoppingListActivity" />
+        </activity>
+
+        <activity
+            android:name=".activity.ExpiryScanActivity"
+            android:label="@string/shopping_transfer_scan_expiry"
+            android:parentActivityName=".activity.ShoppingTransferActivity" />
+
+        <activity
             android:name=".activity.SyncWebDavConfigActivity"
             android:label="@string/sync_setup_title"
             android:parentActivityName=".activity.SettingsActivity" />

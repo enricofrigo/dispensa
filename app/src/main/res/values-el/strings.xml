@@ -345,6 +345,8 @@
     <string name="sync_gdrive_signin_select_account">Συνδέσου με τον λογαριασμό %1$s</string>
     <string name="sync_gdrive_same_account_account_label">Κοινόχρηστος λογαριασμός Google: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">Για κοινοποίηση μεταξύ διαφορετικών λογαριασμών Google, προς το παρόν απαιτείται WebDAV.</string>
+    <string name="sync_gdrive_same_account_info_title">Απαιτείται κοινός λογαριασμός Google</string>
+    <string name="sync_gdrive_same_account_info_desc">Για να προστατεύει το απόρρητό σου και να μην ζητά πρόσβαση σε ολόκληρο το Google Drive σου, το Dispensa βλέπει προς το παρόν μόνο τα αρχεία που δημιουργεί. Χρησιμοποίησε τον ίδιο λογαριασμό Google (π.χ. έναν κοινό οικογενειακό λογαριασμό) σε όλες τις συσκευές. Σχεδιάζεται υποστήριξη για διαφορετικούς λογαριασμούς· στο μεταξύ μπορείς να χρησιμοποιήσεις και WebDAV.</string>
     <string name="sync_owner_delete_warning">Διαγράφεις τον κάτοχο αυτής της κοινής χρήσης. Αυτό θα ΔΙΑΓΡΑΨΕΙ ΟΡΙΣΤΙΚΑ ολόκληρο τον απομακρυσμένο φάκελο συγχρονισμού και θα αποσυνδέσει όλες τις άλλες συσκευές. Θέλεις να συνεχίσεις;</string>
     <string name="sync_pantry_deleted_success">Ο απομακρυσμένος κοινόχρηστος φάκελος διαγράφηκε με επιτυχία</string>
 

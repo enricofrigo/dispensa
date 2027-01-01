@@ -345,6 +345,8 @@
     <string name="sync_gdrive_signin_select_account">Entre com a conta %1$s</string>
     <string name="sync_gdrive_same_account_account_label">Conta Google compartilhada: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">Para compartilhar entre contas Google diferentes, por enquanto é necessário usar WebDAV.</string>
+    <string name="sync_gdrive_same_account_info_title">Conta Google em comum necessária</string>
+    <string name="sync_gdrive_same_account_info_desc">Para proteger sua privacidade e evitar pedir acesso a todo o seu Google Drive, o Dispensa atualmente vê apenas os arquivos que ele próprio cria. Use a mesma conta Google (ex.: uma conta familiar compartilhada) em todos os dispositivos. O suporte a contas diferentes está previsto; enquanto isso, você também pode usar WebDAV.</string>
     <string name="sync_owner_delete_warning">Você está excluindo o proprietário deste compartilhamento. Isso EXCLUIRÁ PERMANENTEMENTE toda a pasta de sincronização remota e desconectará todos os outros dispositivos. Deseja continuar?</string>
     <string name="sync_pantry_deleted_success">Pasta de compartilhamento remota excluída com sucesso</string>
 

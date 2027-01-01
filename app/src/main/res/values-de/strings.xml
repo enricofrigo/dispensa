@@ -353,6 +353,8 @@
     <string name="sync_gdrive_signin_select_account">Bitte melden Sie sich mit %1$s an</string>
     <string name="sync_gdrive_same_account_account_label">Geteiltes Google-Konto: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">Zum Teilen zwischen verschiedenen Google-Konten ist derzeit WebDAV erforderlich.</string>
+    <string name="sync_gdrive_same_account_info_title">Gemeinsames Google-Konto erforderlich</string>
+    <string name="sync_gdrive_same_account_info_desc">Um Ihre Privatsphäre zu schützen und keinen Zugriff auf Ihr gesamtes Google Drive zu verlangen, sieht Dispensa derzeit nur selbst erstellte Dateien. Verwenden Sie auf allen Geräten dasselbe Google-Konto (z. B. ein gemeinsames Haushaltskonto). Die Unterstützung für verschiedene Google-Konten ist geplant; bis dahin können Sie auch WebDAV nutzen.</string>
     <string name="sync_owner_delete_warning">Sie löschen den Besitzer dieser Freigabe. Dadurch wird der gesamte Remote-Synchronisierungsordner ENDGÜLTIG gelöscht und die Verbindung zu allen anderen Geräten getrennt. Möchten Sie fortfahren?</string>
 
     <!-- Shared Pantries & Provider Config -->

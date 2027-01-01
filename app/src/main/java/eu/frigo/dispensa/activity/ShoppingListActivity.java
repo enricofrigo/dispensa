@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -39,6 +40,9 @@ public class ShoppingListActivity extends AppCompatActivity
     private List<ShoppingItem> currentItems;
     private View coordinatorLayout;
     private View cardInput;
+    private View layoutMoveChecked;
+    private MaterialButton buttonMoveChecked;
+    private int checkedCount = 0;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -52,6 +56,11 @@ public class ShoppingListActivity extends AppCompatActivity
         setContentView(R.layout.activity_shopping_list);
         coordinatorLayout = findViewById(R.id.shopping_list_coordinator);
         cardInput = findViewById(R.id.cardInput);
+        layoutMoveChecked = findViewById(R.id.layoutMoveCheckedToInventory);
+        buttonMoveChecked = findViewById(R.id.buttonMoveCheckedToInventory);
+        if (buttonMoveChecked != null) {
+            buttonMoveChecked.setOnClickListener(v -> showTransferModeDialog());
+        }
 
         Toolbar toolbar = findViewById(R.id.toolbar_shopping_list);
         toolbar.setTitle(R.string.shopping_list_title);
@@ -80,7 +89,13 @@ public class ShoppingListActivity extends AppCompatActivity
         });
         shoppingListViewModel.getAllItems().observe(this, items -> {
             this.currentItems = items;
+            int checked = 0;
             if (items != null && !items.isEmpty()) {
+                for (ShoppingItem si : items) {
+                    if (si != null && si.isChecked()) {
+                        checked++;
+                    }
+                }
                 adapter.submitList(items);
                 textViewEmpty.setVisibility(View.GONE);
                 recyclerView.setVisibility(View.VISIBLE);
@@ -89,6 +104,7 @@ public class ShoppingListActivity extends AppCompatActivity
                 textViewEmpty.setVisibility(View.VISIBLE);
                 recyclerView.setVisibility(View.GONE);
             }
+            updateMoveCheckedBar(checked);
         });
         shoppingListViewModel.getItemThumbnails().observe(this, adapter::setThumbnails);
 
@@ -162,7 +178,10 @@ public class ShoppingListActivity extends AppCompatActivity
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_clear_checked) {
+        if (item.getItemId() == R.id.action_move_checked_to_inventory) {
+            showTransferModeDialog();
+            return true;
+        } else if (item.getItemId() == R.id.action_clear_checked) {
             new AlertDialog.Builder(this)
                     .setTitle(R.string.shopping_list_clear_checked)
                     .setMessage(R.string.shopping_list_clear_confirm)
@@ -179,6 +198,55 @@ public class ShoppingListActivity extends AppCompatActivity
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void updateMoveCheckedBar(int count) {
+        this.checkedCount = count;
+        if (layoutMoveChecked == null || buttonMoveChecked == null) {
+            return;
+        }
+        if (count > 0) {
+            layoutMoveChecked.setVisibility(View.VISIBLE);
+            buttonMoveChecked.setText(getString(R.string.shopping_transfer_move_button, count));
+        } else {
+            layoutMoveChecked.setVisibility(View.GONE);
+        }
+    }
+
+    private void showTransferModeDialog() {
+        if (checkedCount <= 0) {
+            View anchorRoot = coordinatorLayout != null ? coordinatorLayout : findViewById(android.R.id.content);
+            if (anchorRoot != null) {
+                Snackbar sb = Snackbar.make(anchorRoot, R.string.shopping_transfer_empty, Snackbar.LENGTH_SHORT);
+                if (cardInput != null) {
+                    sb.setAnchorView(cardInput);
+                }
+                sb.show();
+            }
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.shopping_transfer_dialog_title)
+                .setMessage(getString(R.string.shopping_transfer_dialog_message, checkedCount))
+                .setPositiveButton(R.string.shopping_transfer_dates_now, (dialog, which) ->
+                        startActivity(new Intent(this, ShoppingTransferActivity.class)))
+                .setNeutralButton(R.string.shopping_transfer_dates_later, (dialog, which) ->
+                        shoppingListViewModel.moveCheckedToInventoryWithoutExpiry(movedCount ->
+                                runOnUiThread(() -> {
+                                    View anchorRoot = coordinatorLayout != null ? coordinatorLayout : findViewById(android.R.id.content);
+                                    if (anchorRoot != null) {
+                                        Snackbar sb = Snackbar.make(
+                                                anchorRoot,
+                                                getString(R.string.shopping_transfer_done, movedCount),
+                                                Snackbar.LENGTH_LONG);
+                                        if (cardInput != null) {
+                                            sb.setAnchorView(cardInput);
+                                        }
+                                        sb.show();
+                                    }
+                                })))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void shareShoppingList() {

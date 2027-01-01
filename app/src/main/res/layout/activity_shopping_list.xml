@@ -54,6 +54,29 @@
 
         </FrameLayout>
 
+        <FrameLayout
+            android:id="@+id/layoutMoveCheckedToInventory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:background="?attr/colorSurfaceContainerLow"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonMoveCheckedToInventory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/shopping_transfer_move_button"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_arrow_forward_24"
+                app:iconGravity="textStart" />
+
+        </FrameLayout>
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardInput"
             android:layout_width="match_parent"

@@ -348,6 +348,8 @@
     <string name="sync_gdrive_signin_select_account">Inicia la sessió amb %1$s</string>
     <string name="sync_gdrive_same_account_account_label">Compte de Google compartit: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">Per compartir entre comptes de Google diferents, actualment cal utilitzar WebDAV.</string>
+    <string name="sync_gdrive_same_account_info_title">Cal un compte de Google comú</string>
+    <string name="sync_gdrive_same_account_info_desc">Per protegir la teva privadesa i evitar demanar accés a tot el teu Google Drive, ara mateix Dispensa només veu els fitxers que crea. Fes servir el mateix compte de Google (p. ex. un compte familiar compartit) a tots els dispositius. El suport per a comptes diferents està previst; mentrestant també pots fer servir WebDAV.</string>
     <string name="sync_owner_delete_warning">Estàs suprimint el propietari d\'aquesta compartició. Això SUPRIMIRÀ PERMANENTMENT tota la carpeta de sincronització remota i desconnectarà tots els altres dispositius. Vols continuar?</string>
     <string name="sync_pantry_deleted_success">S\'ha suprimit correctament la carpeta compartida remota</string>
 

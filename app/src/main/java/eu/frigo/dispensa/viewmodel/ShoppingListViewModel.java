@@ -107,4 +107,9 @@ public class ShoppingListViewModel extends AndroidViewModel {
     public void clearChecked() {
         repository.clearCheckedShoppingItems();
     }
+
+    public void moveCheckedToInventoryWithoutExpiry(@NonNull java.util.function.Consumer<Integer> callback) {
+        repository.loadCheckedShoppingTransferItemsAsync(loadData ->
+                repository.transferShoppingItemsToInventoryAsync(loadData.items, callback));
+    }
 }

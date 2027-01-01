@@ -198,6 +198,70 @@ public class RepositoryBaselineNonRegressionTest {
     }
 
     @Test
+    public void testTransferShoppingItemsToInventory() throws Exception {
+        // Existing template product (with imageUrl) to verify lot merge + metadata inheritance
+        Product existingMilk = new Product("8001234567890", 1, 0L, "Latte Intero", "https://example.com/milk.jpg", "fridge", 0L, -1);
+        existingMilk.dispensaId = defaultDispensaId;
+        db.productDao().insert(existingMilk);
+
+        // Checked shopping item matching existing milk lot (no expiry)
+        ShoppingItem milkShop = new ShoppingItem("Latte Intero", 2, true);
+        milkShop.dispensaId = defaultDispensaId;
+        milkShop.productKey = "8001234567890";
+        milkShop.setId((int) db.shoppingItemDao().insert(milkShop));
+
+        // Checked shopping item with a specific expiry date (new product)
+        ShoppingItem breadShop = new ShoppingItem("Pane Fresco", 1, true);
+        breadShop.dispensaId = defaultDispensaId;
+        breadShop.setId((int) db.shoppingItemDao().insert(breadShop));
+
+        eu.frigo.dispensa.data.shoppinglist.ShoppingTransferItem.LoadData[] loaded =
+                new eu.frigo.dispensa.data.shoppinglist.ShoppingTransferItem.LoadData[1];
+        repository.loadCheckedShoppingTransferItemsAsync(data -> loaded[0] = data);
+        flushAsyncTasks();
+
+        Assert.assertNotNull(loaded[0]);
+        Assert.assertEquals(2, loaded[0].items.size());
+
+        // Set explicit expiry for bread and keep no expiry (0L) for milk
+        long breadExpiry = 1800000000000L;
+        for (eu.frigo.dispensa.data.shoppinglist.ShoppingTransferItem ti : loaded[0].items) {
+            if ("Latte Intero".equals(ti.name)) {
+                Assert.assertEquals("fridge", ti.storageLocationKey);
+                Assert.assertEquals("https://example.com/milk.jpg", ti.imageUrl);
+                ti.expiryDate = 0L;
+            } else if ("Pane Fresco".equals(ti.name)) {
+                ti.expiryDate = breadExpiry;
+            }
+        }
+
+        final int[] transferredCount = { -1 };
+        repository.transferShoppingItemsToInventoryAsync(loaded[0].items, count -> transferredCount[0] = count);
+        flushAsyncTasks();
+
+        Assert.assertEquals(2, transferredCount[0]);
+        Assert.assertTrue(db.shoppingItemDao().getCheckedItemsSync(defaultDispensaId).isEmpty());
+
+        List<Product> products = db.productDao().getAllProductsListStatic(defaultDispensaId);
+        Assert.assertEquals(2, products.size());
+
+        Product mergedMilk = db.productDao().getProductByLotKeySync("8001234567890", 0L, "fridge", defaultDispensaId);
+        Assert.assertNotNull(mergedMilk);
+        Assert.assertEquals(3, mergedMilk.getQuantity());
+        Assert.assertEquals("https://example.com/milk.jpg", mergedMilk.getImageUrl());
+
+        boolean foundBread = false;
+        for (Product p : products) {
+            if ("Pane Fresco".equals(p.getProductName())) {
+                foundBread = true;
+                Assert.assertEquals(Long.valueOf(breadExpiry), p.getExpiryDate());
+                Assert.assertEquals(1, p.getQuantity());
+            }
+        }
+        Assert.assertTrue(foundBread);
+    }
+
+    @Test
     public void testMultiDispensaIsolationAndDeleteDispensa() throws Exception {
         Dispensa secondDisp = new Dispensa("Ufficio", false);
         int secondDispId = (int) repository.insertDispensaSync(secondDisp, true);

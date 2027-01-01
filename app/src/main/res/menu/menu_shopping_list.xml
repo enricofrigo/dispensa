@@ -11,6 +11,10 @@
         android:title="@string/stock_target_label"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_move_checked_to_inventory"
+        android:title="@string/shopping_transfer_title"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_clear_checked"
         android:title="@string/shopping_list_clear_checked"
         app:showAsAction="never" />

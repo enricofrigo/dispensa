@@ -27,10 +27,12 @@ import eu.frigo.dispensa.data.dispensa.Dispensa;
 import eu.frigo.dispensa.data.dispensa.DispensaDao;
 import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.product.ProductDao;
+import eu.frigo.dispensa.data.product.SyntheticBarcodeGenerator;
 import eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheEntity;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItemDao;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItemThumbnailResolver;
+import eu.frigo.dispensa.data.shoppinglist.ShoppingTransferItem;
 import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
 import eu.frigo.dispensa.data.stocktarget.ProductStockTargetDao;
 import eu.frigo.dispensa.data.stocktarget.StockTargetReconciler;
@@ -1185,5 +1187,201 @@ public class Repository {
                 callback.accept(holder[0]);
             }
         });
+    }
+
+    // ---- Shopping List -> Inventory Transfer (issue #112) ----
+
+    public void loadCheckedShoppingTransferItemsAsync(
+            @NonNull Consumer<ShoppingTransferItem.LoadData> callback) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            int dispensaId = resolveEffectiveDispensaId();
+            List<ShoppingItem> checkedItems = shoppingItemDao.getCheckedItemsSync(dispensaId);
+            List<StorageLocation> locations = storageLocationDao.getAllLocationsSortedSync(dispensaId);
+            if (locations == null) {
+                locations = Collections.emptyList();
+            }
+            StorageLocation defaultLoc = storageLocationDao.getDefaultLocationSync(dispensaId);
+            String defaultLocKey = defaultLoc != null
+                    ? defaultLoc.getInternalKey()
+                    : PredefinedData.LOCATION_PANTRY;
+
+            List<Product> products = productDao.getAllProductsListStatic(dispensaId);
+            List<OpenFoodFactCacheEntity> cacheEntries = db.openFoodFactCacheDao().getAllOrderedByOldestSync();
+            Map<String, String> thumbnails = ShoppingItemThumbnailResolver.resolveThumbnails(
+                    checkedItems, products, cacheEntries);
+
+            List<ShoppingTransferItem> transferItems = new ArrayList<>();
+            if (checkedItems != null) {
+                for (ShoppingItem item : checkedItems) {
+                    if (item == null || item.getName() == null || item.getName().trim().isEmpty()) {
+                        continue;
+                    }
+                    Product template = findMatchingTemplateProduct(products, item.productKey, item.getName());
+                    String suggestedLoc = (template != null && template.getStorageLocation() != null && !template.getStorageLocation().trim().isEmpty())
+                            ? template.getStorageLocation().trim()
+                            : defaultLocKey;
+                    String imageUrl = thumbnails.get(ShoppingItemThumbnailResolver.itemKey(item));
+                    transferItems.add(new ShoppingTransferItem(
+                            item.getId(),
+                            item.syncUuid,
+                            item.getName().trim(),
+                            item.productKey,
+                            Math.max(1, item.getQuantity()),
+                            0L,
+                            suggestedLoc,
+                            imageUrl,
+                            true));
+                }
+            }
+            callback.accept(new ShoppingTransferItem.LoadData(transferItems, locations, defaultLocKey));
+        });
+    }
+
+    public void transferShoppingItemsToInventoryAsync(
+            @Nullable List<ShoppingTransferItem> items,
+            @Nullable Consumer<Integer> callback) {
+        if (items == null || items.isEmpty()) {
+            if (callback != null) {
+                callback.accept(0);
+            }
+            return;
+        }
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            final int[] transferred = {0};
+            db.runInTransaction(() -> {
+                int dispensaId = resolveEffectiveDispensaId();
+                StorageLocation defaultLoc = storageLocationDao.getDefaultLocationSync(dispensaId);
+                String defaultLocKey = defaultLoc != null
+                        ? defaultLoc.getInternalKey()
+                        : PredefinedData.LOCATION_PANTRY;
+                List<Product> existingProducts = productDao.getAllProductsListStatic(dispensaId);
+                long now = System.currentTimeMillis();
+
+                for (ShoppingTransferItem transferItem : items) {
+                    if (transferItem == null || !transferItem.selected) {
+                        continue;
+                    }
+                    String trimmedName = transferItem.name.trim();
+                    if (trimmedName.isEmpty()) {
+                        continue;
+                    }
+
+                    String barcode = (transferItem.productKey != null && !transferItem.productKey.trim().isEmpty())
+                            ? transferItem.productKey.trim()
+                            : SyntheticBarcodeGenerator.generate(trimmedName);
+
+                    Product template = findMatchingTemplateProduct(existingProducts, transferItem.productKey, trimmedName);
+                    String resolvedLocationKey = (transferItem.storageLocationKey != null && !transferItem.storageLocationKey.trim().isEmpty())
+                            ? transferItem.storageLocationKey.trim()
+                            : (template != null && template.getStorageLocation() != null && !template.getStorageLocation().trim().isEmpty()
+                                    ? template.getStorageLocation().trim()
+                                    : defaultLocKey);
+
+                    String resolvedImageUrl = (transferItem.imageUrl != null && !transferItem.imageUrl.trim().isEmpty())
+                            ? transferItem.imageUrl.trim()
+                            : (template != null ? template.getImageUrl() : null);
+
+                    Long normalizedExpiry = (transferItem.expiryDate != null && transferItem.expiryDate > 0L)
+                            ? transferItem.expiryDate
+                            : 0L;
+                    int safeQuantity = Math.max(1, transferItem.quantity);
+
+                    Product existingLot = productDao.getProductByLotKeySync(barcode, normalizedExpiry, resolvedLocationKey, dispensaId);
+                    if (existingLot != null) {
+                        existingLot.setQuantity(existingLot.getQuantity() + safeQuantity);
+                        if ((existingLot.getImageUrl() == null || existingLot.getImageUrl().trim().isEmpty())
+                                && resolvedImageUrl != null && !resolvedImageUrl.trim().isEmpty()) {
+                            existingLot.setImageUrl(resolvedImageUrl);
+                        }
+                        existingLot.lastModified = now;
+                        productDao.update(existingLot);
+                        recordSyncEvent("UPSERT_PRODUCT", existingLot);
+                    } else {
+                        Product newProduct = new Product(
+                                barcode,
+                                safeQuantity,
+                                normalizedExpiry,
+                                trimmedName,
+                                resolvedImageUrl,
+                                resolvedLocationKey,
+                                0L,
+                                -1
+                        );
+                        newProduct.dispensaId = dispensaId;
+                        newProduct.lastModified = now;
+                        long insertedId = productDao.insert(newProduct);
+                        newProduct.setId((int) insertedId);
+                        if (template != null) {
+                            List<ProductCategoryLink> templateLinks =
+                                    productCategoryLinkDao.getProductCategoryLinksByProductIdSync(template.getId());
+                            if (templateLinks != null && !templateLinks.isEmpty()) {
+                                List<ProductCategoryLink> copied = new ArrayList<>(templateLinks.size());
+                                for (ProductCategoryLink link : templateLinks) {
+                                    copied.add(new ProductCategoryLink((int) insertedId, link.categoryIdFk));
+                                }
+                                productCategoryLinkDao.insertAll(copied);
+                            }
+                        }
+                        recordSyncEvent("UPSERT_PRODUCT", newProduct);
+                    }
+
+                    // Remove corresponding shopping item atomically
+                    ShoppingItem toDelete = null;
+                    if (transferItem.shoppingItemSyncUuid != null && !transferItem.shoppingItemSyncUuid.trim().isEmpty()) {
+                        toDelete = shoppingItemDao.getItemBySyncUuidSync(transferItem.shoppingItemSyncUuid.trim(), dispensaId);
+                    }
+                    if (toDelete == null) {
+                        List<ShoppingItem> all = shoppingItemDao.getAllItemsSync(dispensaId);
+                        if (all != null) {
+                            for (ShoppingItem candidate : all) {
+                                if (candidate != null && candidate.getId() == transferItem.shoppingItemId) {
+                                    toDelete = candidate;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (toDelete != null) {
+                        toDelete.lastModified = now;
+                        shoppingItemDao.delete(toDelete);
+                        recordSyncEvent("DELETE_SHOPPING_ITEM", toDelete);
+                    }
+                    transferred[0]++;
+                }
+            });
+            if (callback != null) {
+                callback.accept(transferred[0]);
+            }
+        });
+    }
+
+    @Nullable
+    private Product findMatchingTemplateProduct(
+            @Nullable List<Product> products,
+            @Nullable String productKey,
+            @Nullable String name) {
+        if (products == null || products.isEmpty()) {
+            return null;
+        }
+        String trimmedKey = (productKey != null && !productKey.trim().isEmpty()) ? productKey.trim() : null;
+        if (trimmedKey != null) {
+            for (Product p : products) {
+                if (p == null) continue;
+                String candidateKey = ProductStockTarget.resolveProductKey(p);
+                if (trimmedKey.equals(candidateKey)) {
+                    return p;
+                }
+            }
+        }
+        String normalizedName = SyntheticBarcodeGenerator.normalizeName(name);
+        if (!normalizedName.isEmpty()) {
+            for (Product p : products) {
+                if (p == null) continue;
+                if (normalizedName.equals(SyntheticBarcodeGenerator.normalizeName(p.getProductName()))) {
+                    return p;
+                }
+            }
+        }
+        return null;
     }
 }

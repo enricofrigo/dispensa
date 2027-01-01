@@ -348,6 +348,8 @@
     <string name="sync_gdrive_signin_select_account">Přihlaste se prosím pomocí %1$s</string>
     <string name="sync_gdrive_same_account_account_label">Sdílený účet Google: %1$s</string>
     <string name="sync_gdrive_same_account_webdav_note">Pro sdílení mezi různými účty Google je aktuálně vyžadován WebDAV.</string>
+    <string name="sync_gdrive_same_account_info_title">Je vyžadován společný účet Google</string>
+    <string name="sync_gdrive_same_account_info_desc">Z důvodu ochrany soukromí a abychom nežádali přístup k celému vašemu Google Drive, Dispensa momentálně vidí pouze soubory, které sama vytvoří. Použijte stejný účet Google (např. společný rodinný účet) na všech zařízeních. Podpora různých účtů je v plánu; mezitím můžete použít také WebDAV.</string>
     <string name="sync_owner_delete_warning">Mažete vlastníka tohoto sdílení. Tím TRVALE SMAŽETE celou vzdálenou synchronizační složku a odpojíte všechna ostatní zařízení. Chcete pokračovat?</string>
     <string name="sync_pantry_deleted_success">Vzdálená sdílená složka byla úspěšně smazána</string>
 
