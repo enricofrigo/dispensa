@@ -50,6 +50,9 @@
     <string name="add_product_title">Produkt hinzufügen</string>
     <string name="exp_date">Verfallsdatum: %s</string>
     <string name="not_defined">k.A.</string>
+    <string name="no_expiry_date">Ohne Verfallsdatum</string>
+    <string name="no_expiry_date_value">Kein Verfallsdatum</string>
+    <string name="product_not_found_open_facts">Produkt nicht gefunden</string>
     <string name="notify_load_product">Produktdaten werden geladen…</string>
     <string name="err_load_product">Fehler beim Laden des zu bearbeitenden Produkts.</string>
     <string name="err_camera">Fehler beim Starten der Kamera</string>

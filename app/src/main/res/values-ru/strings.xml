@@ -50,6 +50,9 @@
     <string name="add_product_title">Добавить продукт</string>
     <string name="exp_date">Срок годности: %s</string>
     <string name="not_defined">н/д</string>
+    <string name="no_expiry_date">Без срока годности</string>
+    <string name="no_expiry_date_value">Без срока годности</string>
+    <string name="product_not_found_open_facts">Товар не найден</string>
     <string name="notify_load_product">Загрузка данных о продукте…</string>
     <string name="err_load_product">Ошибка загрузки продукта для редактирования.</string>
     <string name="err_camera">Ошибка запуска камеры</string>

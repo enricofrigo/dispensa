@@ -51,6 +51,9 @@
     <string name="add_product_title">Adicionar produto</string>
     <string name="exp_date">Validade: %s</string>
     <string name="not_defined">N/D</string>
+    <string name="no_expiry_date">Sem validade</string>
+    <string name="no_expiry_date_value">Sem data de validade</string>
+    <string name="product_not_found_open_facts">Produto não encontrado</string>
     <string name="notify_load_product">carregando dados do produto…</string>
     <string name="err_load_product">Erro ao carregar produto para edição.</string>
     <string name="err_camera">Erro ao iniciar a câmera</string>

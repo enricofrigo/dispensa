@@ -147,6 +147,10 @@ android {
                     (project.findProperty("fastlane.output.dir")
                         ?: rootProject.file("fastlane/metadata/android").absolutePath).toString()
                 )
+                it.systemProperty(
+                    "openfacts.live.test",
+                    project.findProperty("openfacts.live.test") ?: "false"
+                )
             }
         }
     }

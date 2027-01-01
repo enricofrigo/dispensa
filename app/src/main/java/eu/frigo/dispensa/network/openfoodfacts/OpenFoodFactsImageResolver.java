@@ -226,46 +226,32 @@ public final class OpenFoodFactsImageResolver {
     @NonNull
     private static ResolutionResult fetchFromOpenFoodFacts(@NonNull Context context,
                                                            @NonNull String barcode) {
-        OpenFoodFactsApiService apiService = OpenFoodFactsRetrofitClient.getApiService(context);
-        if (apiService == null) {
+        OpenFoodFactsRetrofitClient.LookupResult lookup =
+                OpenFoodFactsRetrofitClient.fetchProductWithFallbackSync(context, barcode, OFF_IMAGE_FIELDS);
+        if (lookup.status == OpenFoodFactsRetrofitClient.LookupStatus.DISABLED_OR_INVALID) {
             return new ResolutionResult(Status.DISABLED_OR_INVALID, null);
         }
-        try {
-            Response<OpenFoodFactsProductResponse> response =
-                    apiService.getProductByBarcode(barcode, OFF_IMAGE_FIELDS).execute();
-            if (!response.isSuccessful()) {
-                int code = response.code();
-                if (code == 404) {
-                    return new ResolutionResult(Status.NOT_FOUND, null);
-                }
-                if (code == 429 || code >= 500) {
-                    return new ResolutionResult(Status.TRANSIENT_ERROR, null);
-                }
-                return new ResolutionResult(Status.NOT_FOUND, null);
-            }
-            OpenFoodFactsProductResponse body = response.body();
-            if (body == null || body.getStatus() != 1 || body.getProduct() == null) {
-                return new ResolutionResult(Status.NOT_FOUND, null);
-            }
-            String remoteUrl = body.getProduct().getImageFrontUrl();
-            if (remoteUrl == null || remoteUrl.trim().isEmpty()) {
-                remoteUrl = body.getProduct().getImageUrl();
-            }
-            if (remoteUrl == null || remoteUrl.trim().isEmpty()) {
-                return new ResolutionResult(Status.NOT_FOUND, null);
-            }
-            String localPath = OpenFoodFactCacheManager.downloadAndSaveImage(context, remoteUrl.trim(), barcode);
-            if (localPath != null && !localPath.trim().isEmpty()) {
-                return new ResolutionResult(Status.DOWNLOADED, localPath);
+        if (lookup.status == OpenFoodFactsRetrofitClient.LookupStatus.TRANSIENT_ERROR) {
+            if (lookup.error != null) {
+                Log.w(TAG, "Network error fetching OpenFacts image for barcode " + barcode, lookup.error);
             }
             return new ResolutionResult(Status.TRANSIENT_ERROR, null);
-        } catch (IOException e) {
-            Log.w(TAG, "Network error fetching OpenFoodFacts image for barcode " + barcode, e);
-            return new ResolutionResult(Status.TRANSIENT_ERROR, null);
-        } catch (Exception e) {
-            Log.w(TAG, "Unexpected error fetching OpenFoodFacts image for barcode " + barcode, e);
+        }
+        if (!lookup.isFound() || lookup.product == null) {
             return new ResolutionResult(Status.NOT_FOUND, null);
         }
+        String remoteUrl = lookup.product.getImageFrontUrl();
+        if (remoteUrl == null || remoteUrl.trim().isEmpty()) {
+            remoteUrl = lookup.product.getImageUrl();
+        }
+        if (remoteUrl == null || remoteUrl.trim().isEmpty()) {
+            return new ResolutionResult(Status.NOT_FOUND, null);
+        }
+        String localPath = OpenFoodFactCacheManager.downloadAndSaveImage(context, remoteUrl.trim(), barcode);
+        if (localPath != null && !localPath.trim().isEmpty()) {
+            return new ResolutionResult(Status.DOWNLOADED, localPath);
+        }
+        return new ResolutionResult(Status.TRANSIENT_ERROR, null);
     }
 
     private static void cleanupCacheSafely(@NonNull Context context, @NonNull AppDatabase db) {

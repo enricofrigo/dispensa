@@ -109,6 +109,8 @@ public class AddProductActivity extends AppCompatActivity {
 
     private static final String DEFAULT_QUANTITY = "1";
     private TextInputEditText editTextExpiryDate;
+    private android.widget.CheckBox checkBoxNoExpiry;
+    private OpenFoodFactsRetrofitClient.CancellableLookup activeOpenFactsLookup;
     private AddProductViewModel addProductViewModel;
     private int currentProductId = -1;
     private boolean isEditMode = false;
@@ -270,6 +272,10 @@ public class AddProductActivity extends AppCompatActivity {
         buttonDecrementQuantityActivity = findViewById(R.id.buttonDecrementQuantityActivity);
         buttonIncrementQuantityActivity = findViewById(R.id.buttonIncrementQuantityActivity);
         editTextExpiryDate = findViewById(R.id.editTextExpiryDate);
+        checkBoxNoExpiry = findViewById(R.id.checkBoxNoExpiry);
+        if (checkBoxNoExpiry != null) {
+            checkBoxNoExpiry.setOnCheckedChangeListener((buttonView, isChecked) -> applyNoExpiryState(isChecked));
+        }
         previewViewScanner = findViewById(R.id.previewViewScanner);
         editTextProductName = findViewById(R.id.editTextProductName);
         imageViewProduct = findViewById(R.id.imageViewProduct);
@@ -874,9 +880,14 @@ public class AddProductActivity extends AppCompatActivity {
                 currentProductNameFromApi = productBeingEdited.product.getProductName(); // O quello che usi per l'API
 
                 if (productBeingEdited.product.getExpiryDate() != null
-                        && productBeingEdited.product.getExpiryDate() != 0) {
+                        && productBeingEdited.product.getExpiryDate() > 0) {
+                    if (checkBoxNoExpiry != null) {
+                        checkBoxNoExpiry.setChecked(false);
+                    }
                     calendar.setTimeInMillis(productBeingEdited.product.getExpiryDate());
                     updateLabel();
+                } else if (checkBoxNoExpiry != null) {
+                    checkBoxNoExpiry.setChecked(true);
                 }
 
                 if (!eu.frigo.dispensa.network.openfoodfacts.OpenFoodFactsImageResolver.isImageMissing(currentImageUrlFromApi)) {
@@ -1099,6 +1110,9 @@ public class AddProductActivity extends AppCompatActivity {
                                     lastDiscardedExpiryDate = null;
                                     isRescanning = false;
                                     runOnUiThread(() -> {
+                                        if (checkBoxNoExpiry != null && checkBoxNoExpiry.isChecked()) {
+                                            return;
+                                        }
                                         editTextExpiryDate.setText(parsedDate);
                                         // Aggiorna il calendar con la data letta dall'OCR
                                         Long ts = eu.frigo.dispensa.util.DateConverter.parseDisplayDateToTimestampMs(parsedDate);
@@ -1205,93 +1219,126 @@ public class AddProductActivity extends AppCompatActivity {
                 });
             } else {
                 runOnUiThread(() -> {
-                    OpenFoodFactsApiService OffApiService = OpenFoodFactsRetrofitClient.getApiService(getApplicationContext());
-                    if (OffApiService == null) return;
+                    if (activeOpenFactsLookup != null) {
+                        activeOpenFactsLookup.cancel();
+                    }
                     String fieldsToFetch = OpenFoodFactsRetrofitClient.getLocalizedFieldsToFetch();
-                    retrofit2.Call<OpenFoodFactsProductResponse> call = OffApiService.getProductByBarcode(barcode, fieldsToFetch);
-
-                    call.enqueue(new Callback<OpenFoodFactsProductResponse>() {
-                        @Override
-                        public void onResponse(@NonNull retrofit2.Call<OpenFoodFactsProductResponse> call,
-                                @NonNull Response<OpenFoodFactsProductResponse> response) {
-                            if (response.isSuccessful() && response.body() != null) {
-                                OpenFoodFactsProductResponse apiResponse = response.body();
-                                if (apiResponse.getStatus() == 1 && apiResponse.getProduct() != null) {
-                                    OpenFoodFactsProductResponse.ProductData productData = apiResponse.getProduct();
-                                    String productName = productData.getLocalizedProductName();
-                                    final String finalProductName = productName;
-                                    
-                                    String imageUrl = productData.getImageFrontUrl();
-                                    if (imageUrl == null || imageUrl.trim().isEmpty()) {
-                                        imageUrl = productData.getImageUrl();
-                                    }
-                                    final String finalImageUrl = imageUrl;
-                                    
-                                    List<String> fetchedCategories = productData.getCategoriesTags();
-                                    final String tagsToSave = fetchedCategories != null ? String.join(",", fetchedCategories) : "";
-
-                                    eu.frigo.dispensa.data.AppDatabase.databaseWriteExecutor.execute(() -> {
-                                        String localPath = eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheManager.downloadAndSaveImage(getApplicationContext(), finalImageUrl, barcode);
-                                        
-                                        eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheEntity newCache = new eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheEntity(
-                                                barcode, finalProductName, localPath, tagsToSave, System.currentTimeMillis()
-                                        );
-                                        db.openFoodFactCacheDao().insertCache(newCache);
-                                        
-                                        try {
-                                            int limit = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getApplicationContext()).getString(SettingsFragment.KEY_OFF_CACHE_LIMIT, "100"));
-                                            long ttl = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getApplicationContext()).getString(SettingsFragment.KEY_OFF_CACHE_TTL_DAYS, "30")) * 24L * 60L * 60L * 1000L;
-                                            eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheManager.cleanExpiredAndOverflow(getApplicationContext(), db, limit, ttl);
-                                        } catch (Exception ignored) {}
-
-                                        runOnUiThread(() -> {
-                                            currentProductNameFromApi = finalProductName;
-                                            if (finalProductName != null && !finalProductName.trim().isEmpty()) {
-                                                editTextProductName.setText(finalProductName);
-                                            } else {
-                                                editTextProductName.setText(getString(R.string.not_find));
-                                            }
-
-                                            currentImageUrlFromApi = localPath;
-                                            if (localPath != null && !localPath.trim().isEmpty()) {
-                                                Glide.with(AddProductActivity.this)
-                                                        .load(localPath)
-                                                        .placeholder(R.drawable.ic_placeholder_image)
-                                                        .error(R.drawable.ic_placeholder_image)
-                                                        .into(imageViewProduct);
-                                            } else {
-                                                imageViewProduct.setImageResource(R.drawable.ic_placeholder_image);
-                                            }
-                                            imageViewProduct.setVisibility(View.VISIBLE);
-
-                                            if (fetchedCategories != null && !fetchedCategories.isEmpty()) {
-                                                currentProductTagsSet.clear();
-                                                currentProductTagsSet.addAll(fetchedCategories);
-                                            }
-                                            updateChipGroup();
-                                            Toast.makeText(AddProductActivity.this, getString(R.string.notify_loaded_product), Toast.LENGTH_SHORT).show();
-                                        });
-                                    });
-
-                                } else {
-                                    Toast.makeText(AddProductActivity.this, "Prodotto non trovato su Open Food Facts", Toast.LENGTH_LONG).show();
-                                    clearProductApiFieldsAndData();
+                    activeOpenFactsLookup = OpenFoodFactsRetrofitClient.fetchProductWithFallback(
+                            getApplicationContext(),
+                            barcode,
+                            fieldsToFetch,
+                            lookup -> {
+                                if (isFinishing() || isDestroyed()) {
+                                    return;
                                 }
-                            } else {
-                                Toast.makeText(AddProductActivity.this, "Errore nel caricare i dati: " + response.code(), Toast.LENGTH_LONG).show();
-                                clearProductApiFieldsAndData();
-                            }
-                        }
+                                if (lookup.status == OpenFoodFactsRetrofitClient.LookupStatus.DISABLED_OR_INVALID) {
+                                    return;
+                                }
+                                if (lookup.status == OpenFoodFactsRetrofitClient.LookupStatus.TRANSIENT_ERROR) {
+                                    runOnUiThread(() -> {
+                                        if (lookup.httpCode == 404) {
+                                            Toast.makeText(AddProductActivity.this, getString(R.string.product_not_found_open_facts), Toast.LENGTH_LONG).show();
+                                        } else if (lookup.httpCode > 0) {
+                                            Toast.makeText(AddProductActivity.this, "Errore nel caricare i dati: " + lookup.httpCode, Toast.LENGTH_LONG).show();
+                                        } else {
+                                            Toast.makeText(AddProductActivity.this, getString(R.string.err_network), Toast.LENGTH_LONG).show();
+                                        }
+                                        clearProductApiFieldsAndData();
+                                    });
+                                    return;
+                                }
+                                if (!lookup.isFound() || lookup.product == null) {
+                                    runOnUiThread(() -> {
+                                        Toast.makeText(AddProductActivity.this, getString(R.string.product_not_found_open_facts), Toast.LENGTH_LONG).show();
+                                        clearProductApiFieldsAndData();
+                                    });
+                                    return;
+                                }
 
-                        @Override
-                        public void onFailure(@NonNull retrofit2.Call<OpenFoodFactsProductResponse> call, @NonNull Throwable t) {
-                            Toast.makeText(AddProductActivity.this, getString(R.string.err_network), Toast.LENGTH_LONG).show();
-                            clearProductApiFieldsAndData();
-                        }
-                    });
+                                OpenFoodFactsProductResponse.ProductData productData = lookup.product;
+                                final String finalProductName = productData.getLocalizedProductName();
+                                final boolean suggestNoExpiry = lookup.isNonFoodSource();
+
+                                String imageUrl = productData.getImageFrontUrl();
+                                if (imageUrl == null || imageUrl.trim().isEmpty()) {
+                                    imageUrl = productData.getImageUrl();
+                                }
+                                final String finalImageUrl = imageUrl;
+
+                                List<String> fetchedCategories = productData.getCategoriesTags();
+                                final String tagsToSave = fetchedCategories != null ? String.join(",", fetchedCategories) : "";
+
+                                eu.frigo.dispensa.data.AppDatabase.databaseWriteExecutor.execute(() -> {
+                                    String localPath = eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheManager.downloadAndSaveImage(getApplicationContext(), finalImageUrl, barcode);
+
+                                    eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheEntity newCache = new eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheEntity(
+                                            barcode, finalProductName, localPath, tagsToSave, System.currentTimeMillis()
+                                    );
+                                    db.openFoodFactCacheDao().insertCache(newCache);
+
+                                    try {
+                                        int limit = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getApplicationContext()).getString(SettingsFragment.KEY_OFF_CACHE_LIMIT, "100"));
+                                        long ttl = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getApplicationContext()).getString(SettingsFragment.KEY_OFF_CACHE_TTL_DAYS, "30")) * 24L * 60L * 60L * 1000L;
+                                        eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheManager.cleanExpiredAndOverflow(getApplicationContext(), db, limit, ttl);
+                                    } catch (Exception ignored) {}
+
+                                    runOnUiThread(() -> {
+                                        currentProductNameFromApi = finalProductName;
+                                        if (finalProductName != null && !finalProductName.trim().isEmpty()) {
+                                            editTextProductName.setText(finalProductName);
+                                        } else {
+                                            editTextProductName.setText(getString(R.string.not_find));
+                                        }
+
+                                        currentImageUrlFromApi = localPath;
+                                        if (localPath != null && !localPath.trim().isEmpty()) {
+                                            Glide.with(AddProductActivity.this)
+                                                    .load(localPath)
+                                                    .placeholder(R.drawable.ic_placeholder_image)
+                                                    .error(R.drawable.ic_placeholder_image)
+                                                    .into(imageViewProduct);
+                                        } else {
+                                            imageViewProduct.setImageResource(R.drawable.ic_placeholder_image);
+                                        }
+                                        imageViewProduct.setVisibility(View.VISIBLE);
+
+                                        if (fetchedCategories != null && !fetchedCategories.isEmpty()) {
+                                            currentProductTagsSet.clear();
+                                            currentProductTagsSet.addAll(fetchedCategories);
+                                        }
+                                        updateChipGroup();
+                                        if (suggestNoExpiry && checkBoxNoExpiry != null && !isEditMode) {
+                                            String existingDate = editTextExpiryDate.getText() != null
+                                                    ? editTextExpiryDate.getText().toString().trim() : "";
+                                            if (existingDate.isEmpty()) {
+                                                checkBoxNoExpiry.setChecked(true);
+                                            }
+                                        }
+                                        Toast.makeText(AddProductActivity.this, getString(R.string.notify_loaded_product), Toast.LENGTH_SHORT).show();
+                                    });
+                                });
+                            }
+                    );
                 });
             }
         });
+    }
+
+    private void applyNoExpiryState(boolean noExpiry) {
+        if (editTextExpiryDate != null) {
+            if (noExpiry) {
+                editTextExpiryDate.setText("");
+                editTextExpiryDate.setError(null);
+            }
+            editTextExpiryDate.setEnabled(!noExpiry);
+            editTextExpiryDate.setAlpha(noExpiry ? 0.5f : 1.0f);
+        }
+        if (buttonRescanExpiryDate != null) {
+            if (noExpiry) {
+                buttonRescanExpiryDate.setVisibility(GONE);
+            }
+            buttonRescanExpiryDate.setEnabled(!noExpiry);
+        }
     }
 
     private void clearProductApiFieldsAndData() {
@@ -1316,6 +1363,10 @@ public class AddProductActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (activeOpenFactsLookup != null) {
+            activeOpenFactsLookup.cancel();
+            activeOpenFactsLookup = null;
+        }
         if (cameraExecutor != null) {
             cameraExecutor.shutdown();
         }
@@ -1375,7 +1426,8 @@ public class AddProductActivity extends AppCompatActivity {
             editTextQuantity.requestFocus();
             return;
         }
-        if (expiryDate.isEmpty()) {
+        boolean noExpiry = checkBoxNoExpiry != null && checkBoxNoExpiry.isChecked();
+        if (!noExpiry && expiryDate.isEmpty()) {
             editTextExpiryDate.setError(getString(R.string.expiry_date_mandatory));
             Toast.makeText(this, getString(R.string.expiry_date_mandatory), Toast.LENGTH_SHORT).show();
             return;
@@ -1387,7 +1439,8 @@ public class AddProductActivity extends AppCompatActivity {
                 name = barcode;
             }
         }
-        Product product = new Product(barcode, quantity, DateConverter.parseDisplayDateToTimestampMs(expiryDate), name,
+        Long expiryTimestamp = noExpiry ? null : DateConverter.parseDisplayDateToTimestampMs(expiryDate);
+        Product product = new Product(barcode, quantity, expiryTimestamp, name,
                 currentImageUrlFromApi, selectedStorageInternalKey, currentOpenedDate, shelfLifeDays);
         product.setRemainingPercentage(currentRemainingPercentage);
         if (currentRemainingPercentage < 100 && (currentOpenedDate == null || currentOpenedDate <= 0L)) {

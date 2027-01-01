@@ -50,6 +50,9 @@
     <string name="add_product_title">Add product</string>
     <string name="exp_date">Expiry: %s</string>
     <string name="not_defined">N/D</string>
+    <string name="no_expiry_date">No expiry date</string>
+    <string name="no_expiry_date_value">No expiry</string>
+    <string name="product_not_found_open_facts">Product not found</string>
     <string name="notify_load_product">loading product data…</string>
     <string name="err_load_product">Error loading product to edit.</string>
     <string name="err_camera">Error starting camera</string>

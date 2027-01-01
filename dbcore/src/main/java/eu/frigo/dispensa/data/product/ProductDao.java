@@ -55,14 +55,14 @@ public interface ProductDao {
     @Query("DELETE FROM products WHERE dispensa_id NOT IN (SELECT id FROM dispense)")
     void deleteOrphans();
 
-    @Query("SELECT * FROM products ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     List<Product> getAllProductsListStatic();
-    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     List<Product> getAllProductsListStatic(int dispensaId);
 
-    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId AND quantity > 0 ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId AND quantity > 0 ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     List<Product> getActiveProductsByDispensaSync(int dispensaId);
-    @Query("SELECT * FROM products ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     LiveData<List<Product>> getAllProducts();
 
     @Query("SELECT * FROM products WHERE id = :productId")
@@ -74,7 +74,7 @@ public interface ProductDao {
     @Query("SELECT * FROM products WHERE barcode = :barcode LIMIT 1")
     Product getProductByBarcode(String barcode);
 
-    @Query("SELECT * FROM products WHERE barcode = :barcode ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE barcode = :barcode ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     List<Product> getProductsByBarcode(String barcode);
 
     @Query("SELECT * FROM products WHERE barcode IS :barcode AND expiry_date IS :expiryDate AND storage_location IS :storageLocation AND dispensa_id = :dispensaId LIMIT 1")
@@ -90,19 +90,19 @@ public interface ProductDao {
     @Query("SELECT * FROM products WHERE id = :productId")
     public LiveData<ProductWithCategoryDefinitions> getProductWithFullCategoriesById(int productId);
     @Transaction
-    @Query("SELECT * FROM products WHERE storage_location = :storageLocation AND dispensa_id = :dispensaId ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE storage_location = :storageLocation AND dispensa_id = :dispensaId ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     public LiveData<List<ProductWithCategoryDefinitions>> getProductWithFullCategoriesByLocation(String storageLocation, int dispensaId);
     @Transaction
-    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE dispensa_id = :dispensaId ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     public LiveData<List<ProductWithCategoryDefinitions>> getAllProductsWithFullCategories(int dispensaId);
     @Query("UPDATE products SET storage_location = :defaultLocationInternalKey WHERE storage_location = :deleteLocationInternalKey AND dispensa_id = :dispensaId")
     void updateProductLocation(String deleteLocationInternalKey, String defaultLocationInternalKey, int dispensaId);
     @Transaction
-    @Query("SELECT * FROM products WHERE storage_location = :locationInternalKeyFilter AND dispensa_id = :dispensaId ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE storage_location = :locationInternalKeyFilter AND dispensa_id = :dispensaId ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     LiveData<List<ProductWithCategoryDefinitions>> getProductWithFullCategoriesByLocationInternalKey(String locationInternalKeyFilter, int dispensaId);
 
     @Transaction
-    @Query("SELECT * FROM products WHERE storage_location IN (:locationInternalKeys) AND dispensa_id = :dispensaId ORDER BY expiry_date ASC")
+    @Query("SELECT * FROM products WHERE storage_location IN (:locationInternalKeys) AND dispensa_id = :dispensaId ORDER BY CASE WHEN expiry_date IS NULL OR expiry_date <= 0 THEN 1 ELSE 0 END ASC, expiry_date ASC")
     LiveData<List<ProductWithCategoryDefinitions>> getProductWithFullCategoriesByLocationInternalKeys(List<String> locationInternalKeys, int dispensaId);
 
     @Query("UPDATE products SET image_url = :imageUrl WHERE id = :productId AND (image_url IS NULL OR TRIM(image_url) = '')")

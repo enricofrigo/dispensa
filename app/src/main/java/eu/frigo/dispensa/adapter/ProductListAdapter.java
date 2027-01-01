@@ -238,7 +238,7 @@ public class ProductListAdapter extends ListAdapter<ProductWithCategoryDefinitio
                     }
                 }
             } else {
-                textViewExpiryDate.setText(String.format(itemView.getContext().getString(R.string.exp_date),itemView.getContext().getString(R.string.not_defined)));
+                textViewExpiryDate.setText(itemView.getContext().getString(R.string.no_expiry_date_value));
                 textViewExpiryDate.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_onSurfaceVariant));
                 if (cardProductItem != null) {
                     cardProductItem.setStrokeColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_outlineVariant));

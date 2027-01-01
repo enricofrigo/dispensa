@@ -51,6 +51,9 @@
     <string name="add_product_title">Afegeix un producte</string>
     <string name="exp_date">Caducitat: %s</string>
     <string name="not_defined">N/D</string>
+    <string name="no_expiry_date">Sense caducitat</string>
+    <string name="no_expiry_date_value">Sense data de caducitat</string>
+    <string name="product_not_found_open_facts">Producte no trobat</string>
     <string name="notify_load_product">S\'estan carregant les dades del producte…</string>
     <string name="err_load_product">Error en carregar el producte per editar-lo.</string>
     <string name="err_camera">Error en iniciar la càmera</string>

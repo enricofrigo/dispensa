@@ -50,6 +50,9 @@
     <string name="add_product_title">Aggiungi Prodotto</string>
     <string name="exp_date">Scad: %s</string>
     <string name="not_defined">N/D</string>
+    <string name="no_expiry_date">Senza scadenza</string>
+    <string name="no_expiry_date_value">Nessuna scadenza</string>
+    <string name="product_not_found_open_facts">Prodotto non trovato</string>
     <string name="notify_load_product">Caricamento dati prodotto…</string>
     <string name="err_load_product">Errore nel caricamento del prodotto da modificare.</string>
     <string name="err_camera">Errore nell\'avvio della fotocamera</string>
