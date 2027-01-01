@@ -178,8 +178,12 @@ public class RepositoryBaselineNonRegressionTest {
         Assert.assertEquals(5, oil.getQuantity());
 
         // Add second item and mark first as checked
-        repository.addToShoppingList("Sale Grosso", 1);
+        repository.addToShoppingList("Sale Grosso", 1, "8007778889990");
         flushAsyncTasks();
+
+        ShoppingItem salt = db.shoppingItemDao().getItemByNameSync("Sale Grosso", defaultDispensaId);
+        Assert.assertNotNull(salt);
+        Assert.assertEquals("8007778889990", salt.productKey);
 
         oil.setChecked(true);
         repository.updateShoppingItem(oil);

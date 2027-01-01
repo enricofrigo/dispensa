@@ -90,6 +90,7 @@ public class ShoppingListActivity extends AppCompatActivity
                 recyclerView.setVisibility(View.GONE);
             }
         });
+        shoppingListViewModel.getItemThumbnails().observe(this, adapter::setThumbnails);
 
         EditText editTextName = findViewById(R.id.editTextItemName);
         EditText editTextQuantity = findViewById(R.id.editTextItemQuantity);

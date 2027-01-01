@@ -1128,7 +1128,8 @@ public class MainActivity extends AppCompatActivity
         if (currentlyInList) {
             shoppingListViewModel.removeItem(productName);
         } else {
-            shoppingListViewModel.addItem(productName, product.product.getQuantity());
+            String productKey = eu.frigo.dispensa.data.stocktarget.ProductStockTarget.resolveProductKey(product.product);
+            shoppingListViewModel.addItem(productName, product.product.getQuantity(), productKey);
         }
     }
 

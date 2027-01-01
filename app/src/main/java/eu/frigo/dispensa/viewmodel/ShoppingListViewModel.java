@@ -3,10 +3,14 @@ package eu.frigo.dispensa.viewmodel;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import eu.frigo.dispensa.data.Repository;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
@@ -18,6 +22,7 @@ public class ShoppingListViewModel extends AndroidViewModel {
     private final LiveData<Integer> uncheckedCount;
     private final LiveData<List<String>> allItemNames;
     private final LiveData<String> currentDispensaName;
+    private final MediatorLiveData<Map<String, String>> itemThumbnails = new MediatorLiveData<>();
 
     public ShoppingListViewModel(@NonNull Application application) {
         super(application);
@@ -26,6 +31,18 @@ public class ShoppingListViewModel extends AndroidViewModel {
         uncheckedCount = repository.getUncheckedShoppingCount();
         allItemNames = repository.getAllShoppingItemNames();
         currentDispensaName = repository.getCurrentDispensaName();
+
+        itemThumbnails.setValue(Collections.emptyMap());
+        itemThumbnails.addSource(allItems, items -> refreshThumbnails(items));
+        itemThumbnails.addSource(repository.getAllProducts(), products -> refreshThumbnails(allItems.getValue()));
+    }
+
+    private void refreshThumbnails(@Nullable List<ShoppingItem> items) {
+        repository.resolveShoppingItemThumbnails(items, itemThumbnails::postValue);
+    }
+
+    public LiveData<Map<String, String>> getItemThumbnails() {
+        return itemThumbnails;
     }
 
     public LiveData<List<ShoppingItem>> getAllItems() {
@@ -60,6 +77,10 @@ public class ShoppingListViewModel extends AndroidViewModel {
 
     public void addItem(String productName, int quantity) {
         repository.addToShoppingList(productName, quantity);
+    }
+
+    public void addItem(String productName, int quantity, @Nullable String productKey) {
+        repository.addToShoppingList(productName, quantity, productKey);
     }
 
     public void removeItem(String productName) {

@@ -6,12 +6,17 @@ import android.content.SharedPreferences;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import eu.frigo.dispensa.data.category.CategoryDefinition;
 import eu.frigo.dispensa.data.category.CategoryDefinitionDao;
@@ -22,8 +27,10 @@ import eu.frigo.dispensa.data.dispensa.Dispensa;
 import eu.frigo.dispensa.data.dispensa.DispensaDao;
 import eu.frigo.dispensa.data.product.Product;
 import eu.frigo.dispensa.data.product.ProductDao;
+import eu.frigo.dispensa.data.openfoodfacts.OpenFoodFactCacheEntity;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItem;
 import eu.frigo.dispensa.data.shoppinglist.ShoppingItemDao;
+import eu.frigo.dispensa.data.shoppinglist.ShoppingItemThumbnailResolver;
 import eu.frigo.dispensa.data.stocktarget.ProductStockTarget;
 import eu.frigo.dispensa.data.stocktarget.ProductStockTargetDao;
 import eu.frigo.dispensa.data.stocktarget.StockTargetReconciler;
@@ -786,18 +793,28 @@ public class Repository {
     }
 
     public void addToShoppingList(String productName) {
-        addToShoppingList(productName, 1);
+        addToShoppingList(productName, 1, null);
     }
 
     public void addToShoppingList(String productName, int quantity) {
+        addToShoppingList(productName, quantity, null);
+    }
+
+    public void addToShoppingList(String productName, int quantity, @Nullable String productKey) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             db.runInTransaction(() -> {
                 int currentId = resolveEffectiveDispensaId();
+                String normalizedKey = (productKey != null && !productKey.trim().isEmpty())
+                        ? productKey.trim()
+                        : null;
                 ShoppingItem existing = shoppingItemDao.getItemByNameSync(productName, currentId);
                 long now = System.currentTimeMillis();
                 if (existing != null) {
                     if (existing.syncUuid == null || existing.syncUuid.trim().isEmpty()) {
                         existing.syncUuid = UUID.randomUUID().toString();
+                    }
+                    if (normalizedKey != null && (existing.productKey == null || existing.productKey.trim().isEmpty())) {
+                        existing.productKey = normalizedKey;
                     }
                     existing.lastModified = now;
                     existing.setQuantity(existing.getQuantity() + quantity);
@@ -806,12 +823,30 @@ public class Repository {
                 } else {
                     ShoppingItem newItem = new ShoppingItem(productName, quantity, false);
                     newItem.dispensaId = currentId;
+                    newItem.productKey = normalizedKey;
                     newItem.lastModified = now;
                     long id = shoppingItemDao.insert(newItem);
                     newItem.setId((int) id);
                     recordSyncEvent("UPSERT_SHOPPING_ITEM", newItem);
                 }
             });
+        });
+    }
+
+    public void resolveShoppingItemThumbnails(
+            @Nullable List<ShoppingItem> items,
+            @NonNull Consumer<Map<String, String>> callback) {
+        if (items == null || items.isEmpty()) {
+            callback.accept(Collections.emptyMap());
+            return;
+        }
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            int currentId = resolveEffectiveDispensaId();
+            List<Product> products = productDao.getAllProductsListStatic(currentId);
+            List<OpenFoodFactCacheEntity> cacheEntries = db.openFoodFactCacheDao().getAllOrderedByOldestSync();
+            Map<String, String> result = ShoppingItemThumbnailResolver.resolveThumbnails(
+                    items, products, cacheEntries);
+            callback.accept(result);
         });
     }
 
