@@ -567,4 +567,16 @@
     <string name="csv_row_err_missing_name">λείπει το όνομα προϊόντος</string>
     <string name="csv_row_err_invalid_quantity">μη έγκυρη ποσότητα \'%s\'</string>
     <string name="csv_row_err_invalid_expiry">μη έγκυρη ημερομηνία λήξης \'%s\'</string>
+    <string name="shopping_transfer_title">Μετακίνηση στο απόθεμα</string>
+    <string name="shopping_transfer_move_button">Μετακίνηση %d στο απόθεμα</string>
+    <string name="shopping_transfer_dialog_title">Προσθήκη ημερομηνιών λήξης;</string>
+    <string name="shopping_transfer_dialog_message">Επιλέξατε %d επιλεγμένα είδη. Θέλετε να καταχωρίσετε ημερομηνίες λήξης τώρα ή να τα μετακινήσετε αμέσως χωρίς ημερομηνία λήξης;</string>
+    <string name="shopping_transfer_dates_now">Καταχώριση τώρα</string>
+    <string name="shopping_transfer_dates_later">Αργότερα</string>
+    <string name="shopping_transfer_confirm_count">Επιβεβαίωση και μετακίνηση (%d)</string>
+    <string name="shopping_transfer_empty">Δεν υπάρχουν επιλεγμένα είδη για μετακίνηση</string>
+    <string name="shopping_transfer_done">%d είδη μετακινήθηκαν στο απόθεμα</string>
+    <string name="shopping_transfer_location">Τοποθεσία</string>
+    <string name="shopping_transfer_scan_expiry">Σάρωση ημερομηνίας λήξης</string>
+    <string name="shopping_transfer_scan_hint">Στρέψτε την κάμερα στην ημερομηνία λήξης</string>
 </resources>

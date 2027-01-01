@@ -562,4 +562,16 @@
     <string name="csv_row_err_missing_name">Produktname fehlt</string>
     <string name="csv_row_err_invalid_quantity">ungültige Menge \'%s\'</string>
     <string name="csv_row_err_invalid_expiry">ungültiges Ablaufdatum \'%s\'</string>
+    <string name="shopping_transfer_title">In den Vorrat verschieben</string>
+    <string name="shopping_transfer_move_button">%d in den Vorrat verschieben</string>
+    <string name="shopping_transfer_dialog_title">Ablaufdaten hinzufügen?</string>
+    <string name="shopping_transfer_dialog_message">Du hast %d abgehakte Artikel ausgewählt. Möchtest du die Ablaufdaten jetzt eingeben oder sie sofort ohne Ablaufdatum verschieben?</string>
+    <string name="shopping_transfer_dates_now">Jetzt eingeben</string>
+    <string name="shopping_transfer_dates_later">Später</string>
+    <string name="shopping_transfer_confirm_count">Bestätigen und verschieben (%d)</string>
+    <string name="shopping_transfer_empty">Keine abgehakten Artikel zum Verschieben</string>
+    <string name="shopping_transfer_done">%d Artikel in den Vorrat verschoben</string>
+    <string name="shopping_transfer_location">Lagerort</string>
+    <string name="shopping_transfer_scan_expiry">Ablaufdatum scannen</string>
+    <string name="shopping_transfer_scan_hint">Kamera auf das Ablaufdatum richten</string>
 </resources>

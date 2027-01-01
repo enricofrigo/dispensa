@@ -570,4 +570,16 @@
     <string name="csv_row_err_missing_name">falta el nom del producte</string>
     <string name="csv_row_err_invalid_quantity">quantitat no vàlida \'%s\'</string>
     <string name="csv_row_err_invalid_expiry">data de caducitat no vàlida \'%s\'</string>
+    <string name="shopping_transfer_title">Mou al rebost</string>
+    <string name="shopping_transfer_move_button">Mou %d al rebost</string>
+    <string name="shopping_transfer_dialog_title">Vols afegir les dates de caducitat?</string>
+    <string name="shopping_transfer_dialog_message">Has seleccionat %d articles marcats. Vols introduir les dates de caducitat ara o moure\'ls de seguida sense data de caducitat?</string>
+    <string name="shopping_transfer_dates_now">Introdueix ara</string>
+    <string name="shopping_transfer_dates_later">Més tard</string>
+    <string name="shopping_transfer_confirm_count">Confirma i mou (%d)</string>
+    <string name="shopping_transfer_empty">No hi ha articles marcats per moure</string>
+    <string name="shopping_transfer_done">%d articles moguts al rebost</string>
+    <string name="shopping_transfer_location">Ubicació</string>
+    <string name="shopping_transfer_scan_expiry">Escaneja la caducitat</string>
+    <string name="shopping_transfer_scan_hint">Enfoca la data de caducitat amb la càmera</string>
 </resources>

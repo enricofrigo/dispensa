@@ -570,4 +570,16 @@
     <string name="csv_row_err_missing_name">nome do produto ausente</string>
     <string name="csv_row_err_invalid_quantity">quantidade inválida \'%s\'</string>
     <string name="csv_row_err_invalid_expiry">data de validade inválida \'%s\'</string>
+    <string name="shopping_transfer_title">Mover para a despensa</string>
+    <string name="shopping_transfer_move_button">Mover %d para a despensa</string>
+    <string name="shopping_transfer_dialog_title">Adicionar datas de validade?</string>
+    <string name="shopping_transfer_dialog_message">Você selecionou %d itens marcados. Deseja informar as datas de validade agora ou movê-los imediatamente sem data de validade?</string>
+    <string name="shopping_transfer_dates_now">Informar agora</string>
+    <string name="shopping_transfer_dates_later">Depois</string>
+    <string name="shopping_transfer_confirm_count">Confirmar e mover (%d)</string>
+    <string name="shopping_transfer_empty">Nenhum item marcado para mover</string>
+    <string name="shopping_transfer_done">%d itens movidos para a despensa</string>
+    <string name="shopping_transfer_location">Local</string>
+    <string name="shopping_transfer_scan_expiry">Escanear validade</string>
+    <string name="shopping_transfer_scan_hint">Aponte a câmera para a data de validade</string>
 </resources>

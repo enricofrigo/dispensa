@@ -570,4 +570,16 @@
     <string name="csv_row_err_missing_name">chybí název produktu</string>
     <string name="csv_row_err_invalid_quantity">neplatné množství \'%s\'</string>
     <string name="csv_row_err_invalid_expiry">neplatné datum spotřeby \'%s\'</string>
+    <string name="shopping_transfer_title">Přesunout do spíže</string>
+    <string name="shopping_transfer_move_button">Přesunout %d do spíže</string>
+    <string name="shopping_transfer_dialog_title">Přidat data spotřeby?</string>
+    <string name="shopping_transfer_dialog_message">Vybrali jste %d zaškrtnutých položek. Chcete data spotřeby zadat nyní, nebo je hned přesunout bez data spotřeby?</string>
+    <string name="shopping_transfer_dates_now">Zadat nyní</string>
+    <string name="shopping_transfer_dates_later">Později</string>
+    <string name="shopping_transfer_confirm_count">Potvrdit a přesunout (%d)</string>
+    <string name="shopping_transfer_empty">Žádné zaškrtnuté položky k přesunutí</string>
+    <string name="shopping_transfer_done">%d položek přesunuto do spíže</string>
+    <string name="shopping_transfer_location">Umístění</string>
+    <string name="shopping_transfer_scan_expiry">Naskenovat datum spotřeby</string>
+    <string name="shopping_transfer_scan_hint">Namiřte fotoaparát na datum spotřeby</string>
 </resources>

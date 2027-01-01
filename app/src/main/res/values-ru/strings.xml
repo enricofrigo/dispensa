@@ -571,4 +571,16 @@
     <string name="csv_row_err_missing_name">отсутствует название продукта</string>
     <string name="csv_row_err_invalid_quantity">недопустимое количество \'%s\'</string>
     <string name="csv_row_err_invalid_expiry">недопустимый срок годности \'%s\'</string>
+    <string name="shopping_transfer_title">Переместить в кладовую</string>
+    <string name="shopping_transfer_move_button">Переместить %d в кладовую</string>
+    <string name="shopping_transfer_dialog_title">Добавить сроки годности?</string>
+    <string name="shopping_transfer_dialog_message">Выбрано %d отмеченных товаров. Хотите указать сроки годности сейчас или сразу переместить их без срока годности?</string>
+    <string name="shopping_transfer_dates_now">Указать сейчас</string>
+    <string name="shopping_transfer_dates_later">Позже</string>
+    <string name="shopping_transfer_confirm_count">Подтвердить и переместить (%d)</string>
+    <string name="shopping_transfer_empty">Нет отмеченных товаров для перемещения</string>
+    <string name="shopping_transfer_done">Перемещено товаров в кладовую: %d</string>
+    <string name="shopping_transfer_location">Место хранения</string>
+    <string name="shopping_transfer_scan_expiry">Сканировать срок годности</string>
+    <string name="shopping_transfer_scan_hint">Наведите камеру на дату срока годности</string>
 </resources>
