@@ -569,7 +569,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Account Google diversi?</strong> Su Google Drive la sincronizzazione collega dispositivi sullo stesso account (es. un account famiglia dedicato). Per condividere tra account diversi usa <strong>WebDAV</strong> o <strong>Cartella Locale (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Account Google diversi?</strong> Su Google Drive la sincronizzazione collega dispositivi sullo stesso account (es. un <a href=\"#gdrive-shared-account\">account famiglia dedicato</a>). Per condividere tra account diversi usa <strong>WebDAV</strong> o <strong>Cartella Locale (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Configurazione passo-passo",
           steps: [
             "Apri <span class=\"ui-path\">Impostazioni → Sincronizzazione e Condivisione → Provider di Condivisione → Google Drive</span>.",
@@ -577,6 +578,15 @@
             "Quando compare <em>Connesso come: …</em>, tocca <strong>Salva</strong>.",
             "Dalla dispensa da sincronizzare tocca <strong>Genera codice QR</strong>.",
             "Sul secondo dispositivo accedi con lo <strong>stesso account Google</strong>, scansiona il QR e inserisci il PIN."
+          ],
+          extraTitle: "Come creare un account Google condiviso dedicato (senza mescolare i dati personali)",
+          extraIntro: "Non vuoi usare il tuo account personale su entrambi i telefoni? Puoi creare un account gratuito dedicato alla casa collegato alla tua email per il recupero:",
+          extraSteps: [
+            "Crea un nuovo account su <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (es. <code>famiglia.cognome.dispensa@gmail.com</code>).",
+            "Imposta la tua <strong>email personale come email di recupero</strong> nelle impostazioni di sicurezza, così mantieni il controllo dell'account.",
+            "Aggiungilo sui telefoni Android da <span class=\"ui-path\">Impostazioni → Password e account → Aggiungi account → Google</span>.",
+            "Disattiva subito le sincronizzazioni non necessarie (<strong>Gmail, Contatti, Calendario</strong>, ecc.): i tuoi dati personali resteranno separati e Dispensa accederà solo ai file che crea su Google Drive.",
+            "Seleziona questo account dentro Dispensa quando configuri Google Drive."
           ]
         },
         pairingTitle: "Come funziona l'abbinamento (QR Code e PIN)",
@@ -672,7 +682,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Different Google accounts?</strong> Google Drive sync links devices using the same account (e.g. a dedicated family account). To share across different accounts, use <strong>WebDAV</strong> or <strong>Local Folder (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Different Google accounts?</strong> Google Drive sync links devices using the same account (e.g. a <a href=\"#gdrive-shared-account\">dedicated family account</a>). To share across different accounts, use <strong>WebDAV</strong> or <strong>Local Folder (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Step-by-step setup",
           steps: [
             "Open <span class=\"ui-path\">Settings → Sync and Sharing → Sync Providers → Google Drive</span>.",
@@ -680,6 +691,15 @@
             "Once you see <em>Connected as: …</em>, tap <strong>Save</strong>.",
             "From the pantry to sync, tap <strong>Generate QR Code</strong>.",
             "On the second device, sign in with the <strong>same Google account</strong>, scan the QR, and enter the PIN."
+          ],
+          extraTitle: "How to create a dedicated shared Google account (without mixing personal data)",
+          extraIntro: "Prefer not to use your personal account on both phones? You can create a free household account linked to your own email for recovery:",
+          extraSteps: [
+            "Create a new account at <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (e.g. <code>family.name.dispensa@gmail.com</code>).",
+            "Set your <strong>personal email as the recovery email</strong> in security settings so you stay in control of the account.",
+            "Add it on each Android phone via <span class=\"ui-path\">Settings → Passwords &amp; accounts → Add account → Google</span>.",
+            "Immediately turn off unnecessary syncs (<strong>Gmail, Contacts, Calendar</strong>, etc.): your personal data stays separate, and Dispensa only accesses files it creates on Google Drive.",
+            "Pick this account inside Dispensa when configuring Google Drive."
           ]
         },
         pairingTitle: "How pairing works (QR Code & PIN)",
@@ -775,7 +795,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Verschiedene Google-Konten?</strong> Google Drive verbindet Geräte desselben Kontos (z. B. Familienkonto). Für verschiedene Konten nutze <strong>WebDAV</strong> oder <strong>Lokaler Ordner (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Verschiedene Google-Konten?</strong> Google Drive verbindet Geräte desselben Kontos (z. B. ein <a href=\"#gdrive-shared-account\">gemeinsames Familienkonto</a>). Für verschiedene Konten nutze <strong>WebDAV</strong> oder <strong>Lokaler Ordner (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Schritt-für-Schritt-Einrichtung",
           steps: [
             "Öffne <span class=\"ui-path\">Einstellungen → Synchronisierung und Freigabe → Google Drive</span>.",
@@ -783,6 +804,15 @@
             "Sobald <em>Verbunden als: …</em> erscheint, tippe auf <strong>Speichern</strong>.",
             "Tippe bei der gewünschten Vorratskammer auf <strong>QR-Code generieren</strong>.",
             "Melde dich auf dem zweiten Gerät mit <strong>demselben Google-Konto</strong> an, scanne den QR-Code und gib die PIN ein."
+          ],
+          extraTitle: "So erstellst du ein eigenes gemeinsames Google-Konto (ohne private Daten zu mischen)",
+          extraIntro: "Möchtest du dein persönliches Konto nicht auf beiden Handys verwenden? Du kannst ein kostenloses Haushaltskonto erstellen und mit deiner E-Mail zur Wiederherstellung verknüpfen:",
+          extraSteps: [
+            "Erstelle ein neues Konto unter <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (z. B. <code>familie.name.dispensa@gmail.com</code>).",
+            "Hinterlege deine <strong>persönliche E-Mail als Wiederherstellungsadresse</strong> in den Sicherheitseinstellungen.",
+            "Füge das Konto auf beiden Android-Geräten hinzu: <span class=\"ui-path\">Einstellungen → Passwörter &amp; Konten → Konto hinzufügen → Google</span>.",
+            "Deaktiviere sofort nicht benötigte Synchronisierungen (<strong>Gmail, Kontakte, Kalender</strong> usw.): deine privaten Daten bleiben getrennt und Dispensa sieht nur selbst erstellte Dateien.",
+            "Wähle dieses Konto in Dispensa bei der Einrichtung von Google Drive aus."
           ]
         },
         pairingTitle: "So funktioniert die Kopplung (QR-Code & PIN)",
@@ -878,7 +908,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Διαφορετικοί λογαριασμοί;</strong> Χρησιμοποιήστε <strong>WebDAV</strong> ή <strong>Τοπικό Φάκελο (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Διαφορετικοί λογαριασμοί;</strong> Μπορείτε να δημιουργήσετε έναν <a href=\"#gdrive-shared-account\">κοινό οικογενειακό λογαριασμό</a> ή να χρησιμοποιήσετε <strong>WebDAV</strong> / <strong>Τοπικό Φάκελο (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Ρύθμιση βήμα προς βήμα",
           steps: [
             "Ανοίξτε <span class=\"ui-path\">Ρυθμίσεις → Συγχρονισμός και Κοινή χρήση → Google Drive</span>.",
@@ -886,6 +917,15 @@
             "Πατήστε <strong>Αποθήκευση</strong> μόλις συνδεθεί.",
             "Πατήστε <strong>Δημιουργία κωδικού QR</strong>.",
             "Στη δεύτερη συσκευή συνδεθείτε με τον <strong>ίδιο λογαριασμό Google</strong>, σαρώστε το QR και βάλτε το PIN."
+          ],
+          extraTitle: "Πώς να δημιουργήσετε έναν κοινό λογαριασμό Google (χωρίς ανάμειξη προσωπικών δεδομένων)",
+          extraIntro: "Δεν θέλετε να χρησιμοποιήσετε τον προσωπικό σας λογαριασμό και στις δύο συσκευές; Μπορείτε να δημιουργήσετε έναν δωρεάν οικογενειακό λογαριασμό συνδεδεμένο με το email ανάκτησής σας:",
+          extraSteps: [
+            "Δημιουργήστε έναν νέο λογαριασμό στο <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (π.χ. <code>family.name.dispensa@gmail.com</code>).",
+            "Ορίστε το <strong>προσωπικό σας email ως email ανάκτησης</strong> στις ρυθμίσεις ασφαλείας.",
+            "Προσθέστε τον στα τηλέφωνα Android από <span class=\"ui-path\">Ρυθμίσεις → Κωδικοί πρόσβασης &amp; λογαριασμοί → Προσθήκη λογαριασμού → Google</span>.",
+            "Απενεργοποιήστε αμέσως τον συγχρονισμό για <strong>Gmail, Επαφές, Ημερολόγιο</strong> κ.λπ. ώστε τα προσωπικά δεδομένα να παραμείνουν ξεχωριστά.",
+            "Επιλέξτε αυτόν τον λογαριασμό μέσα στο Dispensa κατά τη ρύθμιση του Google Drive."
           ]
         },
         pairingTitle: "Πώς λειτουργεί η σύζευξη (QR & PIN)",
@@ -981,7 +1021,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Contas Google diferentes?</strong> Use <strong>WebDAV</strong> ou <strong>Pasta Local (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Contas Google diferentes?</strong> Crie uma <a href=\"#gdrive-shared-account\">conta familiar dedicada</a> ou use <strong>WebDAV</strong> / <strong>Pasta Local (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Passo a passo",
           steps: [
             "Abra <span class=\"ui-path\">Configurações → Sincronização e Compartilhamento → Google Drive</span>.",
@@ -989,6 +1030,15 @@
             "Quando aparecer <em>Conectado como: …</em>, toque em <strong>Salvar</strong>.",
             "Na despensa desejada, toque em <strong>Gerar QR Code</strong>.",
             "No segundo aparelho, entre com a <strong>mesma conta Google</strong>, escaneie o QR e digite o PIN."
+          ],
+          extraTitle: "Como criar uma conta Google compartilhada dedicada (sem misturar dados pessoais)",
+          extraIntro: "Prefere não usar sua conta pessoal nos dois celulares? Você pode criar uma conta gratuita da casa vinculada ao seu e-mail de recuperação:",
+          extraSteps: [
+            "Crie uma nova conta em <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (ex.: <code>familia.sobrenome.dispensa@gmail.com</code>).",
+            "Defina seu <strong>e-mail pessoal como e-mail de recuperação</strong> nas configurações de segurança.",
+            "Adicione a conta nos celulares Android em <span class=\"ui-path\">Configurações → Senhas e contas → Adicionar conta → Google</span>.",
+            "Desative imediatamente sincronizações desnecessárias (<strong>Gmail, Contatos, Agenda</strong> etc.): seus dados pessoais ficam separados e o Dispensa acessa apenas os arquivos que cria.",
+            "Selecione essa conta no Dispensa ao configurar o Google Drive."
           ]
         },
         pairingTitle: "Como funciona o pareamento (QR e PIN)",
@@ -1084,7 +1134,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Разные аккаунты Google?</strong> Используйте <strong>WebDAV</strong> или <strong>Локальную папку (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Разные аккаунты Google?</strong> Создайте <a href=\"#gdrive-shared-account\">общий семейный аккаунт</a> или используйте <strong>WebDAV</strong> / <strong>Локальную папку (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Пошаговая настройка",
           steps: [
             "Откройте <span class=\"ui-path\">Настройки → Синхронизация и общий доступ → Google Drive</span>.",
@@ -1092,6 +1143,15 @@
             "Нажмите <strong>Сохранить</strong>.",
             "В нужной кладовой нажмите <strong>Создать QR-код</strong>.",
             "На втором устройстве войдите в <strong>тот же аккаунт Google</strong>, отсканируйте QR и введите PIN."
+          ],
+          extraTitle: "Как создать отдельный общий аккаунт Google (не смешивая личные данные)",
+          extraIntro: "Не хотите использовать личный аккаунт на обоих телефонах? Можно создать бесплатный семейный аккаунт и привязать свою почту для восстановления:",
+          extraSteps: [
+            "Создайте новый аккаунт на <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (например, <code>family.name.dispensa@gmail.com</code>).",
+            "Укажите свою <strong>личную почту как резервный адрес</strong> в настройках безопасности.",
+            "Добавьте аккаунт на оба телефона Android: <span class=\"ui-path\">Настройки → Пароли и аккаунты → Добавить аккаунт → Google</span>.",
+            "Сразу отключите лишнюю синхронизацию (<strong>Gmail, Контакты, Календарь</strong> и т. д.): личные данные останутся отдельно, а Dispensa будет видеть только файлы, которые создаёт сама.",
+            "Выберите этот аккаунт в Dispensa при настройке Google Drive."
           ]
         },
         pairingTitle: "Как работает подключение (QR и PIN)",
@@ -1187,7 +1247,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Různé účty Google?</strong> Použijte <strong>WebDAV</strong> nebo <strong>Místní složku (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Různé účty Google?</strong> Vytvořte si <a href=\"#gdrive-shared-account\">společný rodinný účet</a> nebo použijte <strong>WebDAV</strong> / <strong>Místní složku (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Postup krok za krokem",
           steps: [
             "Otevřete <span class=\"ui-path\">Nastavení → Synchronizace a sdílení → Google Drive</span>.",
@@ -1195,6 +1256,15 @@
             "Klepněte na <strong>Uložit</strong>.",
             "U vybrané spíže klepněte na <strong>Generovat QR kód</strong>.",
             "Na druhém zařízení se přihlaste ke <strong>stejnému účtu Google</strong>, naskenujte QR a zadejte PIN."
+          ],
+          extraTitle: "Jak vytvořit samostatný sdílený účet Google (bez míchání osobních dat)",
+          extraIntro: "Nechcete používat svůj osobní účet na obou telefonech? Můžete si zdarma vytvořit rodinný účet propojený s vaším e-mailem pro obnovení:",
+          extraSteps: [
+            "Vytvořte nový účet na <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (např. <code>rodina.prijmeni.dispensa@gmail.com</code>).",
+            "Nastavte svůj <strong>osobní e-mail jako e-mail pro obnovení</strong> v nastavení zabezpečení.",
+            "Přidejte účet na obou telefonech Android: <span class=\"ui-path\">Nastavení → Hesla a účty → Přidat účet → Google</span>.",
+            "Hned vypněte nepotřebnou synchronizaci (<strong>Gmail, Kontakty, Kalendář</strong> apod.): osobní data zůstanou oddělená a Dispensa přistupuje jen k souborům, které sama vytvoří.",
+            "Při nastavování Google Drive v Dispense vyberte tento účet."
           ]
         },
         pairingTitle: "Jak funguje párování (QR a PIN)",
@@ -1290,7 +1360,8 @@
           fieldsTitle: "",
           fields: [],
           calloutClass: "warn",
-          callout: "⚠️ <strong>Comptes Google diferents?</strong> Fes servir <strong>WebDAV</strong> o <strong>Carpeta local (SAF) + Syncthing</strong>.",
+          callout: "⚠️ <strong>Comptes Google diferents?</strong> Crea un <a href=\"#gdrive-shared-account\">compte familiar dedicat</a> o fes servir <strong>WebDAV</strong> / <strong>Carpeta local (SAF) + Syncthing</strong>.",
+          extraId: "gdrive-shared-account",
           stepsTitle: "Configuració pas a pas",
           steps: [
             "Obre <span class=\"ui-path\">Configuració → Sincronització i compartició → Google Drive</span>.",
@@ -1298,6 +1369,15 @@
             "Quan vegis <em>Connectat com a: …</em>, toca <strong>Desar</strong>.",
             "Al rebost que vulguis sincronitzar, toca <strong>Genera codi QR</strong>.",
             "Al segon dispositiu, inicia sessió amb el <strong>mateix compte Google</strong>, escaneja el QR i introdueix el PIN."
+          ],
+          extraTitle: "Com crear un compte Google compartit dedicat (sense barrejar dades personals)",
+          extraIntro: "Prefereixes no fer servir el teu compte personal als dos mòbils? Pots crear un compte gratuït per a casa vinculat al teu correu de recuperació:",
+          extraSteps: [
+            "Crea un compte nou a <a href=\"https://accounts.google.com/signup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/signup</a> (p. ex. <code>familia.cognom.dispensa@gmail.com</code>).",
+            "Configura el teu <strong>correu personal com a correu de recuperació</strong> a la configuració de seguretat.",
+            "Afegeix-lo als telèfons Android des de <span class=\"ui-path\">Configuració → Contrasenyes i comptes → Afegeix un compte → Google</span>.",
+            "Desactiva de seguida les sincronitzacions innecessàries (<strong>Gmail, Contactes, Calendari</strong>, etc.): les dades personals quedaran separades i Dispensa només accedirà als fitxers que crea.",
+            "Selecciona aquest compte dins de Dispensa en configurar Google Drive."
           ]
         },
         pairingTitle: "Com funciona l'enllaçament (QR i PIN)",
@@ -1344,6 +1424,13 @@
         data.steps.map((s, idx) => `<li><span class="step-num">${idx + 1}</span><div>${s}</div></li>`).join("")
       }</ol>`;
 
+      const extraHeadingId = data.extraId ? ` id="${data.extraId}"` : "";
+      const extraHtml = data.extraSteps && data.extraSteps.length
+        ? `<h3${extraHeadingId}>${data.extraTitle}</h3>${data.extraIntro ? `<p>${data.extraIntro}</p>` : ""}<ol class="steps">${
+            data.extraSteps.map((s, idx) => `<li><span class="step-num">${idx + 1}</span><div>${s}</div></li>`).join("")
+          }</ol>`
+        : "";
+
       const calloutHtml = `<div class="callout ${data.calloutClass}">${data.callout}</div>`;
 
       el.innerHTML = `
@@ -1356,6 +1443,7 @@
         ${fieldsHtml}
         ${calloutHtml}
         ${stepsHtml}
+        ${extraHtml}
       `;
     }
 
