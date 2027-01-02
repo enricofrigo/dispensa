@@ -153,6 +153,11 @@
             android:parentActivityName=".activity.ManageDevicesActivity" />
 
         <activity
+            android:name=".activity.SyncDiagnosticLogActivity"
+            android:label="@string/title_sync_diagnostic_log"
+            android:parentActivityName=".activity.SettingsActivity" />
+
+        <activity
             android:name=".activity.CategoryManagerActivity"
             android:label="@string/title_manage_categories"
             android:parentActivityName=".activity.SettingsActivity" />

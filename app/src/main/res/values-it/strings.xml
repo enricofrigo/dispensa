@@ -574,4 +574,24 @@ I prodotti in questo deposito potrebbero dover essere riassegnati.</string>
     <string name="shopping_transfer_location">Posizione</string>
     <string name="shopping_transfer_scan_expiry">Scansiona scadenza</string>
     <string name="shopping_transfer_scan_hint">Inquadra la data di scadenza</string>
+    <string name="pref_sync_diagnostic_log_title">Log diagnostico sincronizzazione</string>
+    <string name="pref_sync_diagnostic_log_summary">Visualizza attività ed errori di sync, copiali o condividili</string>
+    <string name="title_sync_diagnostic_log">Log diagnostico sync</string>
+    <string name="sync_diag_filter_all">Tutti</string>
+    <string name="sync_diag_filter_errors">Errori e avvisi</string>
+    <string name="sync_diag_copy">Copia</string>
+    <string name="sync_diag_share">Condividi</string>
+    <string name="sync_diag_clear">Svuota</string>
+    <string name="sync_diag_copied">Log copiato negli appunti</string>
+    <string name="sync_diag_cleared">Log diagnostico svuotato</string>
+    <string name="sync_diag_empty">Nessun evento diagnostico registrato</string>
+    <string name="sync_diag_privacy_note">Password e token di autorizzazione vengono oscurati automaticamente.</string>
+    <string name="sync_diag_clear_confirm_title">Svuotare il log diagnostico?</string>
+    <string name="sync_diag_clear_confirm_message">Verranno rimosse tutte le voci di log salvate localmente.</string>
+    <string name="pref_sync_debounce_title">Ritardo sync dopo modifiche</string>
+    <string name="pref_sync_debounce_0">Immediato (0 s)</string>
+    <string name="pref_sync_debounce_5">5 secondi</string>
+    <string name="pref_sync_debounce_15">15 secondi</string>
+    <string name="pref_sync_debounce_30">30 secondi</string>
+    <string name="pref_sync_debounce_60">60 secondi</string>
 </resources>

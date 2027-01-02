@@ -144,6 +144,14 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
             });
         }
 
+        Preference syncDiagLogPref = findPreference("pref_sync_diagnostic_log");
+        if (syncDiagLogPref != null) {
+            syncDiagLogPref.setOnPreferenceClickListener(preference -> {
+                startActivity(new Intent(requireContext(), eu.frigo.dispensa.activity.SyncDiagnosticLogActivity.class));
+                return true;
+            });
+        }
+
         notificationTimePreference = findPreference(getString(R.string.pref_key_exp_time));
         if (notificationTimePreference != null) {
             updateNotificationTimeSummary();
@@ -474,11 +482,13 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         Preference statusPref = findPreference(KEY_SYNC_STATUS);
         Preference logMaxAgePref = findPreference(SyncManager.KEY_LOG_MAX_AGE_DAYS);
         Preference logMaxSizePref = findPreference(SyncManager.KEY_LOG_MAX_FILE_BYTES);
+        Preference syncDebouncePref = findPreference(SyncManager.KEY_SYNC_DEBOUNCE_SECONDS);
 
         if (sharedPantriesPref != null) sharedPantriesPref.setVisible(enabled);
         if (configPref != null) configPref.setVisible(enabled);
         if (syncNowPref != null) syncNowPref.setVisible(enabled);
         if (statusPref != null) statusPref.setVisible(enabled);
+        if (syncDebouncePref != null) syncDebouncePref.setVisible(enabled);
         if (logMaxAgePref != null) logMaxAgePref.setVisible(enabled);
         if (logMaxSizePref != null) logMaxSizePref.setVisible(enabled);
     }

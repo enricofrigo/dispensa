@@ -132,6 +132,16 @@
             app:selectable="false"/>
 
         <ListPreference
+            app:key="pref_sync_debounce_seconds"
+            app:title="@string/pref_sync_debounce_title"
+            app:entries="@array/sync_debounce_entries"
+            app:entryValues="@array/sync_debounce_values"
+            app:defaultValue="15"
+            app:useSimpleSummaryProvider="true"
+            app:dependency="pref_sync_enabled"
+            app:icon="@drawable/ic_schedule_24"/>
+
+        <ListPreference
             app:key="pref_sync_log_max_age_days"
             app:title="@string/pref_sync_log_max_age_title"
             app:entries="@array/sync_log_max_age_entries"
@@ -150,6 +160,12 @@
             app:useSimpleSummaryProvider="true"
             app:dependency="pref_sync_enabled"
             app:icon="@drawable/ic_storage_24"/>
+
+        <Preference
+            app:key="pref_sync_diagnostic_log"
+            app:title="@string/pref_sync_diagnostic_log_title"
+            app:summary="@string/pref_sync_diagnostic_log_summary"
+            app:icon="@drawable/ic_bug_report_24"/>
 
     </PreferenceCategory>
 

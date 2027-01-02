@@ -22,7 +22,7 @@ public class SyncCoordinatorImpl implements SyncCoordinator {
         
         disposables.add(SyncBus.getInstance().observe()
                 .filter(event -> event instanceof SyncBus.LocalChangeDetected)
-                .subscribe(event -> triggerManualSync()));
+                .subscribe(event -> SyncScheduler.enqueueDebouncedSync(context, SyncScheduler.getConfiguredDebounceMillis(context))));
     }
 
     public static synchronized SyncCoordinatorImpl getInstance(Context context) {

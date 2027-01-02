@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import eu.frigo.dispensa.sync.core.engine.SyncHttpException;
 import eu.frigo.dispensa.sync.core.store.SharedFolderStore;
 import eu.frigo.dispensa.sync.webdav.client.WebDavClient;
 import io.reactivex.rxjava3.core.Completable;
@@ -46,7 +47,13 @@ public class WebDavFolderStore implements SharedFolderStore {
     public Single<Boolean> isAvailable() {
         return Single.fromCallable(() -> {
             try (Response response = client.propfind("")) {
-                return response.isSuccessful() || response.code() == 207 || response.code() == 404;
+                int code = response.code();
+                if (code == 401 || code == 403 || code == 429) {
+                    throw new SyncHttpException(code, "WebDAV server returned HTTP " + code + " during availability check");
+                }
+                return response.isSuccessful() || code == 207 || code == 404;
+            } catch (SyncHttpException e) {
+                throw e;
             } catch (Exception e) {
                 Log.w(TAG, "WebDAV availability check failed", e);
                 return false;
@@ -202,7 +209,7 @@ public class WebDavFolderStore implements SharedFolderStore {
 
             if (statusCode == 412) {
                 Log.w(TAG, "PUT " + path + " -> HTTP 412 (expectedEtag=" + expectedEtag + ", body=" + errorBody + ")");
-                throw new IOException("Concurrency conflict (412 Precondition Failed) on " + path);
+                throw new SyncHttpException(412, "Concurrency conflict (412 Precondition Failed) on " + path);
             }
 
             if (statusCode == 409) {
@@ -216,18 +223,19 @@ public class WebDavFolderStore implements SharedFolderStore {
                         if (retryResponse.isSuccessful()) {
                             return;
                         }
+                        int retryCode = retryResponse.code();
                         String retryBody = readSnippet(retryResponse);
-                        Log.e(TAG, "Retry PUT " + path + " failed -> HTTP " + retryResponse.code() + " (body=" + retryBody + ")");
-                        if (retryResponse.code() == 412) {
-                            throw new IOException("Concurrency conflict (412 Precondition Failed) on " + path);
+                        Log.e(TAG, "Retry PUT " + path + " failed -> HTTP " + retryCode + " (body=" + retryBody + ")");
+                        if (retryCode == 412) {
+                            throw new SyncHttpException(412, "Concurrency conflict (412 Precondition Failed) on " + path);
                         }
-                        throw new IOException("Failed to write file " + path + " after ensuring parent folder: HTTP " + retryResponse.code());
+                        throw new SyncHttpException(retryCode, "Failed to write file " + path + " after ensuring parent folder: HTTP " + retryCode);
                     }
                 }
             }
 
             Log.e(TAG, "PUT " + path + " failed -> HTTP " + statusCode + " (body=" + errorBody + ")");
-            throw new IOException("Failed to write file " + path + ": HTTP " + statusCode);
+            throw new SyncHttpException(statusCode, "Failed to write file " + path + ": HTTP " + statusCode);
         });
     }
 
@@ -247,7 +255,7 @@ public class WebDavFolderStore implements SharedFolderStore {
                 } else if (response.code() == 404) {
                     throw new FileNotFoundException("File not found on WebDAV: " + path);
                 } else {
-                    throw new IOException("Failed to read " + path + ": HTTP " + response.code());
+                    throw new SyncHttpException(response.code(), "Failed to read " + path + ": HTTP " + response.code());
                 }
             }
         });
@@ -266,7 +274,7 @@ public class WebDavFolderStore implements SharedFolderStore {
                         return true;
                     }
                     if (response.code() != 404 && response.code() != 405 && response.code() != 501) {
-                        throw new IOException("HTTP " + response.code() + " during HEAD on " + clean);
+                        throw new SyncHttpException(response.code(), "HTTP " + response.code() + " during HEAD on " + clean);
                     }
                 }
                 // Check via PROPFIND (supports both files and folders without trailing slash)
@@ -302,7 +310,7 @@ public class WebDavFolderStore implements SharedFolderStore {
                 Log.d(TAG, "PROPFIND " + path + " -> HTTP " + code + " (contentType=" + response.header("Content-Type") + ", exists=true)");
                 return true;
             }
-            throw new IOException("HTTP " + code + " during PROPFIND on " + path + " (isFolder=" + isFolder + ")");
+            throw new SyncHttpException(code, "HTTP " + code + " during PROPFIND on " + path + " (isFolder=" + isFolder + ")");
         }
     }
 
@@ -382,7 +390,7 @@ public class WebDavFolderStore implements SharedFolderStore {
                     return results;
                 }
                 if (!response.isSuccessful() && response.code() != 207) {
-                    throw new IOException("Failed to list files for " + path + ": HTTP " + response.code());
+                    throw new SyncHttpException(response.code(), "Failed to list files for " + path + ": HTTP " + response.code());
                 }
                 if (response.body() != null) {
                     String xml = response.body().string();
@@ -438,7 +446,7 @@ public class WebDavFolderStore implements SharedFolderStore {
             String path = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
             try (Response response = client.delete(path)) {
                 if (!response.isSuccessful() && response.code() != 404) {
-                    throw new IOException("Failed to delete " + path + ": HTTP " + response.code());
+                    throw new SyncHttpException(response.code(), "Failed to delete " + path + ": HTTP " + response.code());
                 }
             }
         });

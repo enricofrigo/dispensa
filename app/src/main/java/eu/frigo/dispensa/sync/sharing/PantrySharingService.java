@@ -25,6 +25,7 @@ import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.core.store.SharedFolderStore;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStore;
 import eu.frigo.dispensa.sync.core.store.SyncCursorStoreImpl;
+import eu.frigo.dispensa.sync.local.LocalSafSyncProviderLoader;
 import io.reactivex.rxjava3.core.Completable;
 
 public class PantrySharingService {
@@ -195,6 +196,7 @@ public class PantrySharingService {
                 }
             }
 
+            String removedProviderId = config != null ? config.providerId : null;
             if (config != null) {
                 db.joinedPantryConfigDao().delete(config);
             }
@@ -204,9 +206,11 @@ public class PantrySharingService {
             String syncedIdsStr = prefs.getString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, "");
             List<String> syncedIds = new ArrayList<>(Arrays.asList(syncedIdsStr.split(",")));
             syncedIds.remove(String.valueOf(dispensa.id));
-            prefs.edit()
-                    .putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, TextUtils.join(",", syncedIds))
-                    .apply();
+            syncedIds.removeAll(Arrays.asList("", null));
+            SharedPreferences.Editor editor = prefs.edit()
+                    .putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, TextUtils.join(",", syncedIds));
+            clearSafPreferenceIfUnused(db, editor, removedProviderId);
+            editor.apply();
             Log.i(TAG, "Remote pantry deleted for: " + dispensa.getName());
         });
     }
@@ -214,17 +218,41 @@ public class PantrySharingService {
     public Completable unsharePantryLocally(Context context, Dispensa dispensa) {
         return Completable.fromAction(() -> {
             AppDatabase db = AppDatabase.getDatabase(context);
+            JoinedPantryConfig existingConfig = db.joinedPantryConfigDao().getConfigByDispensaId(dispensa.id);
+            String removedProviderId = existingConfig != null ? existingConfig.providerId : null;
             db.joinedPantryConfigDao().deleteByDispensaId(dispensa.id);
 
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
             String syncedIdsStr = prefs.getString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, "");
             List<String> syncedIds = new ArrayList<>(Arrays.asList(syncedIdsStr.split(",")));
             syncedIds.remove(String.valueOf(dispensa.id));
-            prefs.edit()
-                    .putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, TextUtils.join(",", syncedIds))
-                    .apply();
+            syncedIds.removeAll(Arrays.asList("", null));
+            SharedPreferences.Editor editor = prefs.edit()
+                    .putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, TextUtils.join(",", syncedIds));
+            clearSafPreferenceIfUnused(db, editor, removedProviderId);
+            editor.apply();
             Log.i(TAG, "Pantry '" + dispensa.getName() + "' local sharing config removed.");
         });
+    }
+
+    private void clearSafPreferenceIfUnused(AppDatabase db, SharedPreferences.Editor editor, String removedProviderId) {
+        if (!"local_saf".equals(removedProviderId)) {
+            return;
+        }
+        List<JoinedPantryConfig> remaining = db.joinedPantryConfigDao().getAllConfigs();
+        boolean stillUsed = false;
+        if (remaining != null) {
+            for (JoinedPantryConfig c : remaining) {
+                if (c != null && "local_saf".equals(c.providerId)) {
+                    stillUsed = true;
+                    break;
+                }
+            }
+        }
+        if (!stillUsed) {
+            editor.remove(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI);
+            Log.i(TAG, "Cleared global Local SAF URI preference because no synced pantry uses local_saf.");
+        }
     }
 
     /**

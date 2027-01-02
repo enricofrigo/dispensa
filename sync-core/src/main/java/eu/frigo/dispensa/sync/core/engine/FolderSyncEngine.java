@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import eu.frigo.dispensa.sync.core.event.SyncBus;
 import eu.frigo.dispensa.sync.core.event.SyncEvent;
@@ -33,6 +34,8 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  */
 public class FolderSyncEngine implements SyncEngine {
     private static final String TAG = "FolderSyncEngine";
+    private static final long DEVICE_REGISTRATION_TTL_MS = 12L * 60L * 60L * 1000L;
+    private static final ConcurrentHashMap<String, Long> DEVICE_REGISTRATION_TIMESTAMPS = new ConcurrentHashMap<>();
 
     private final SharedFolderStore store;
     private final PantryDataBridge dataBridge;
@@ -100,16 +103,23 @@ public class FolderSyncEngine implements SyncEngine {
             Boolean isAvailable = store.isAvailable().blockingGet();
             if (isAvailable == null || !isAvailable) {
                 Log.w(TAG, "Storage store is currently not available: " + store.getProviderId());
+                SyncDiagnosticLog.warn(store.getProviderId(), "Storage not available");
                 return;
             }
 
             Log.d(TAG, "--- Inizio sessione sincronizzazione (" + store.getProviderId() + ") path=" + pantryPath + " ---");
 
-            // 0. Verify remote folders & manifest exist (fail if missing or deleted; throws IOException on network error)
-            verifyRemoteStructureExists();
-
-            // 0b. Fetch manifest once and run version/migration check (Big Bang V3 owner-only migration)
+            // 0. Fetch manifest once and verify remote folders exist (preserves missing-subfolder contract
+            // while avoiding a redundant HEAD check on manifest.json).
             PantryManifest manifest = fetchManifest();
+            if (manifest == null) {
+                verifyRemoteStructureExists();
+                manifest = fetchManifest();
+            } else {
+                verifyRemoteFoldersExist(manifest);
+            }
+
+            // 0b. Version/migration check (Big Bang V3 owner-only migration)
             MigrationResult migrationResult = checkVersionAndMigrate(manifest);
             if (!migrationResult.canContinue) {
                 Log.w(TAG, "Sincronizzazione interrotta per incompatibilità di versione.");
@@ -125,8 +135,8 @@ public class FolderSyncEngine implements SyncEngine {
             // 2. Push local events
             boolean pushed = pushLocalChanges();
 
-            // 2b. Update device registration
-            updateDeviceRegistration();
+            // 2b. Update device registration (throttled to avoid redundant PUT on every idle sync)
+            maybeUpdateDeviceRegistration();
 
             // 3. Reload manifest post-push only if we actually pushed or had no manifest
             if (pushed || manifest == null) {
@@ -288,6 +298,12 @@ public class FolderSyncEngine implements SyncEngine {
                 Log.d(TAG, "Manifest salvato con successo.");
                 return;
             } catch (Exception e) {
+                if (!SyncHttpException.isConflict(e)) {
+                    if (e instanceof RuntimeException && e.getCause() instanceof Exception) {
+                        throw (Exception) e.getCause();
+                    }
+                    throw e;
+                }
                 int remaining = maxAttempts - attempt;
                 if (remaining == 0) {
                     if (e instanceof RuntimeException && e.getCause() instanceof Exception) {
@@ -299,6 +315,7 @@ public class FolderSyncEngine implements SyncEngine {
                 long jitterMs = java.util.concurrent.ThreadLocalRandom.current().nextLong(50L, 150L);
                 long backoffMs = baseDelayMs + jitterMs;
                 Log.w(TAG, "Riprovo salvataggio manifest tra " + backoffMs + "ms (tentativi rimasti: " + remaining + ")", e);
+                SyncDiagnosticLog.warn(store.getProviderId(), "Manifest conflict (412), retrying in " + backoffMs + "ms");
                 try {
                     Thread.sleep(backoffMs);
                 } catch (InterruptedException ie) {
@@ -373,12 +390,31 @@ public class FolderSyncEngine implements SyncEngine {
         }
     }
 
+    static void clearDeviceRegistrationCache() {
+        DEVICE_REGISTRATION_TIMESTAMPS.clear();
+    }
+
+    private String getDeviceRegistrationCacheKey() {
+        return store.getProviderId() + "|" + pantryPath + "|" + deviceId + "|" + deviceName;
+    }
+
+    private void maybeUpdateDeviceRegistration() {
+        String key = getDeviceRegistrationCacheKey();
+        Long lastRegistered = DEVICE_REGISTRATION_TIMESTAMPS.get(key);
+        long now = System.currentTimeMillis();
+        if (lastRegistered != null && (now - lastRegistered) < DEVICE_REGISTRATION_TTL_MS) {
+            return;
+        }
+        updateDeviceRegistration();
+    }
+
     private void updateDeviceRegistration() {
         try {
             PantryDevice device = new PantryDevice(deviceId, deviceName);
             String devicePath = pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER + deviceId + ".json";
             byte[] data = gson.toJson(device).getBytes(StandardCharsets.UTF_8);
             store.writeAtomic(devicePath, data, null).blockingAwait();
+            DEVICE_REGISTRATION_TIMESTAMPS.put(getDeviceRegistrationCacheKey(), System.currentTimeMillis());
             Log.d(TAG, "Device registration aggiornata: " + deviceName);
         } catch (Exception e) {
             Log.e(TAG, "Errore aggiornamento registrazione dispositivo", e);
@@ -390,6 +426,7 @@ public class FolderSyncEngine implements SyncEngine {
         if (pending == null || pending.isEmpty()) return false;
 
         Log.d(TAG, "Push di " + pending.size() + " eventi locali...");
+        SyncDiagnosticLog.info(store.getProviderId(), "Pushing " + pending.size() + " local event(s)");
 
         List<String> uploadedFiles = new ArrayList<>();
         List<String> syncedIds = new ArrayList<>();
@@ -614,6 +651,45 @@ public class FolderSyncEngine implements SyncEngine {
             return Boolean.TRUE.equals(allExist);
         } catch (RuntimeException e) {
             throw unwrapIOException("Network or storage error verifying remote structure for " + pantryPath, e);
+        }
+    }
+
+    private void verifyRemoteFoldersExist(PantryManifest manifest) throws IOException {
+        try {
+            Boolean allFoldersExist = Single.zip(
+                    store.exists(pantryPath).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.DEFAULT_EVENTS_FOLDER).subscribeOn(Schedulers.io()),
+                    store.exists(pantryPath + SyncManager.DEFAULT_SNAPSHOTS_FOLDER).subscribeOn(Schedulers.io()),
+                    (pantry, devices, events, snapshots) ->
+                            Boolean.TRUE.equals(pantry)
+                                    && Boolean.TRUE.equals(devices)
+                                    && Boolean.TRUE.equals(events)
+                                    && Boolean.TRUE.equals(snapshots)
+            ).blockingGet();
+            if (Boolean.TRUE.equals(allFoldersExist)) {
+                return;
+            }
+        } catch (RuntimeException e) {
+            throw unwrapIOException("Network or storage error verifying remote structure for " + pantryPath, e);
+        }
+
+        if (manifest != null && manifest.createdByDevice != null && !manifest.createdByDevice.trim().isEmpty()) {
+            if (!deviceId.equals(manifest.createdByDevice.trim())) {
+                throw new RemoteStructureNotFoundException(pantryPath,
+                        "Remote pantry structure is incomplete on storage and current device is not the owner (" + manifest.createdByDevice + "): " + pantryPath);
+            }
+        }
+        if (dataBridge.isPantryOwner(dispensaId, deviceId)) {
+            Log.i(TAG, "Struttura remota mancante o incompleta per " + pantryPath + ". Ricreazione silenziosa automatica per l'owner (" + deviceId + ")...");
+            try {
+                initializeRemoteStructure().blockingAwait();
+            } catch (Exception e) {
+                throw new IOException("Failed to silently recreate remote structure for pantry: " + pantryPath, e);
+            }
+        } else {
+            throw new RemoteStructureNotFoundException(pantryPath,
+                    "Remote pantry structure is missing or deleted on storage and current device is not the owner: " + pantryPath);
         }
     }
 

@@ -582,4 +582,24 @@
     <string name="shopping_transfer_location">Local</string>
     <string name="shopping_transfer_scan_expiry">Escanear validade</string>
     <string name="shopping_transfer_scan_hint">Aponte a câmera para a data de validade</string>
+    <string name="pref_sync_diagnostic_log_title">Log de diagnóstico de sincronização</string>
+    <string name="pref_sync_diagnostic_log_summary">Veja atividades e erros de sincronização, copie ou compartilhe</string>
+    <string name="title_sync_diagnostic_log">Log de diagnóstico</string>
+    <string name="sync_diag_filter_all">Todos</string>
+    <string name="sync_diag_filter_errors">Erros e avisos</string>
+    <string name="sync_diag_copy">Copiar</string>
+    <string name="sync_diag_share">Compartilhar</string>
+    <string name="sync_diag_clear">Limpar</string>
+    <string name="sync_diag_copied">Log copiado para a área de transferência</string>
+    <string name="sync_diag_cleared">Log de diagnóstico limpo</string>
+    <string name="sync_diag_empty">Nenhum evento de diagnóstico registrado ainda</string>
+    <string name="sync_diag_privacy_note">Senhas e tokens de autorização são ocultados automaticamente.</string>
+    <string name="sync_diag_clear_confirm_title">Limpar log de diagnóstico?</string>
+    <string name="sync_diag_clear_confirm_message">Isso removerá todas as entradas de log de sincronização salvas localmente.</string>
+    <string name="pref_sync_debounce_title">Atraso de sync após alterações</string>
+    <string name="pref_sync_debounce_0">Imediato (0 s)</string>
+    <string name="pref_sync_debounce_5">5 segundos</string>
+    <string name="pref_sync_debounce_15">15 segundos</string>
+    <string name="pref_sync_debounce_30">30 segundos</string>
+    <string name="pref_sync_debounce_60">60 segundos</string>
 </resources>

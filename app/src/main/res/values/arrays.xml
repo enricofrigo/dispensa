@@ -73,4 +73,20 @@
         <item>1048576</item>
         <item>2097152</item>
     </string-array>
+
+    <string-array name="sync_debounce_entries">
+        <item>@string/pref_sync_debounce_0</item>
+        <item>@string/pref_sync_debounce_5</item>
+        <item>@string/pref_sync_debounce_15</item>
+        <item>@string/pref_sync_debounce_30</item>
+        <item>@string/pref_sync_debounce_60</item>
+    </string-array>
+
+    <string-array name="sync_debounce_values">
+        <item>0</item>
+        <item>5</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
 </resources>

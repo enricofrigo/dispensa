@@ -25,6 +25,7 @@ public class SyncManager {
     public static final String KEY_DEVICE_NAME = "pref_key_device_name";
     public static final String KEY_LOG_MAX_AGE_DAYS = "pref_sync_log_max_age_days";
     public static final String KEY_LOG_MAX_FILE_BYTES = "pref_sync_log_max_file_bytes";
+    public static final String KEY_SYNC_DEBOUNCE_SECONDS = "pref_sync_debounce_seconds";
     public static final String DEFAULT_PATH = "/";
     
     public static final String APP_FOLDER_NAME = "Dispensa";

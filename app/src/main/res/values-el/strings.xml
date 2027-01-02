@@ -579,4 +579,24 @@
     <string name="shopping_transfer_location">Τοποθεσία</string>
     <string name="shopping_transfer_scan_expiry">Σάρωση ημερομηνίας λήξης</string>
     <string name="shopping_transfer_scan_hint">Στρέψτε την κάμερα στην ημερομηνία λήξης</string>
+    <string name="pref_sync_diagnostic_log_title">Διαγνωστικό αρχείο συγχρονισμού</string>
+    <string name="pref_sync_diagnostic_log_summary">Δείτε τη δραστηριότητα και τα σφάλματα συγχρονισμού, αντιγράψτε ή κοινοποιήστε τα</string>
+    <string name="title_sync_diagnostic_log">Διαγνωστικό αρχείο sync</string>
+    <string name="sync_diag_filter_all">Όλα</string>
+    <string name="sync_diag_filter_errors">Σφάλματα &amp; προειδοποιήσεις</string>
+    <string name="sync_diag_copy">Αντιγραφή</string>
+    <string name="sync_diag_share">Κοινοποίηση</string>
+    <string name="sync_diag_clear">Εκκαθάριση</string>
+    <string name="sync_diag_copied">Το αρχείο αντιγράφηκε στο πρόχειρο</string>
+    <string name="sync_diag_cleared">Το διαγνωστικό αρχείο εκκαθαρίστηκε</string>
+    <string name="sync_diag_empty">Δεν έχουν καταγραφεί διαγνωστικά συμβάντα ακόμα</string>
+    <string name="sync_diag_privacy_note">Οι κωδικοί πρόσβασης και τα token εξουσιοδότησης αποκρύπτονται αυτόματα.</string>
+    <string name="sync_diag_clear_confirm_title">Εκκαθάριση διαγνωστικού αρχείου;</string>
+    <string name="sync_diag_clear_confirm_message">Αυτό θα διαγράψει όλες τις τοπικά αποθηκευμένες καταχωρήσεις συγχρονισμού.</string>
+    <string name="pref_sync_debounce_title">Καθυστέρηση sync μετά από αλλαγές</string>
+    <string name="pref_sync_debounce_0">Άμεσα (0 δευτ.)</string>
+    <string name="pref_sync_debounce_5">5 δευτερόλεπτα</string>
+    <string name="pref_sync_debounce_15">15 δευτερόλεπτα</string>
+    <string name="pref_sync_debounce_30">30 δευτερόλεπτα</string>
+    <string name="pref_sync_debounce_60">60 δευτερόλεπτα</string>
 </resources>

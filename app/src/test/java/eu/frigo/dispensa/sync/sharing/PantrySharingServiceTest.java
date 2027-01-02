@@ -275,5 +275,105 @@ public class PantrySharingServiceTest {
         String deviceId = InstallationIdProvider.getOrCreateInstallationId(context);
         Assert.assertTrue("Device file must exist", storage.containsKey(pantryPath + SyncManager.DEFAULT_DEVICES_FOLDER + deviceId + ".json"));
     }
+
+    @Test
+    public void testUnsharePantryLocally_ClearsSafUriWhenNoOtherSafPantryRemains() {
+        String safUri = "content://com.android.externalstorage.documents/tree/primary%3ADispensa";
+        prefs.edit()
+                .putString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, safUri)
+                .apply();
+
+        Dispensa dispensa = new Dispensa("Dispensa SAF", false);
+        dispensa.remoteId = "saf-remote-1";
+        long dispId = database.dispensaDao().insert(dispensa);
+        dispensa.id = (int) dispId;
+
+        JoinedPantryConfig config = new JoinedPantryConfig(dispensa.id, "local_saf", null, dispensa.remoteId);
+        config.url = safUri;
+        database.joinedPantryConfigDao().insert(config);
+        prefs.edit().putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, String.valueOf(dispensa.id)).apply();
+
+        PantrySharingService service = new PantrySharingService();
+        service.unsharePantryLocally(context, dispensa).blockingAwait();
+
+        Assert.assertNull(database.joinedPantryConfigDao().getConfigByDispensaId(dispensa.id));
+        Assert.assertFalse(prefs.contains(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI));
+        Assert.assertEquals("", prefs.getString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, ""));
+    }
+
+    @Test
+    public void testUnsharePantryLocally_KeepsSafUriWhenAnotherSafPantryExists() {
+        String safUri = "content://com.android.externalstorage.documents/tree/primary%3ADispensa";
+        prefs.edit()
+                .putString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, safUri)
+                .apply();
+
+        Dispensa dispA = new Dispensa("Dispensa SAF A", false);
+        dispA.remoteId = "saf-a";
+        dispA.id = (int) database.dispensaDao().insert(dispA);
+
+        Dispensa dispB = new Dispensa("Dispensa SAF B", false);
+        dispB.remoteId = "saf-b";
+        dispB.id = (int) database.dispensaDao().insert(dispB);
+
+        JoinedPantryConfig configA = new JoinedPantryConfig(dispA.id, "local_saf", null, dispA.remoteId);
+        configA.url = safUri;
+        JoinedPantryConfig configB = new JoinedPantryConfig(dispB.id, "local_saf", null, dispB.remoteId);
+        configB.url = safUri;
+        database.joinedPantryConfigDao().insert(configA);
+        database.joinedPantryConfigDao().insert(configB);
+        prefs.edit().putString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, dispA.id + "," + dispB.id).apply();
+
+        PantrySharingService service = new PantrySharingService();
+        service.unsharePantryLocally(context, dispA).blockingAwait();
+
+        Assert.assertNull(database.joinedPantryConfigDao().getConfigByDispensaId(dispA.id));
+        Assert.assertNotNull(database.joinedPantryConfigDao().getConfigByDispensaId(dispB.id));
+        Assert.assertEquals(safUri, prefs.getString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, null));
+        Assert.assertEquals(String.valueOf(dispB.id), prefs.getString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, ""));
+    }
+
+    @Test
+    public void testDeleteRemotePantry_ClearsSafUriWhenNoOtherSafPantryRemains() {
+        String safUri = "content://com.android.externalstorage.documents/tree/primary%3ADispensa";
+        prefs.edit()
+                .putString(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI, safUri)
+                .apply();
+
+        Dispensa dispensa = new Dispensa("Dispensa SAF Delete", false);
+        dispensa.remoteId = "saf-del-1";
+        dispensa.id = (int) database.dispensaDao().insert(dispensa);
+
+        Map<String, byte[]> storage = new ConcurrentHashMap<>();
+        HashSet<String> folders = new HashSet<>();
+        InMemorySharedFolderStore memoryStore = new InMemorySharedFolderStore("local_saf", storage, folders);
+
+        SharingProvider mockSafProvider = new SharingProvider() {
+            @Override public String getProviderId() { return "local_saf"; }
+            @Override public String getDisplayName(Context context) { return "Local SAF"; }
+            @Override public int getIconResId() { return 0; }
+            @Override public boolean isConfigured(Context context) { return true; }
+            @Override public Intent getConfigIntent(Context context) { return null; }
+            @Override public String getSummary(Context context) { return "SAF"; }
+            @Override public SharedFolderStore createStore(Context context, Dispensa d) { return memoryStore; }
+            @Override public String getPantryPath(Context context, Dispensa d) { return SyncManager.getSyncPath(d.remoteId); }
+            @Override public JoinedPantryConfig createJoinedConfig(Context context, Dispensa d) {
+                JoinedPantryConfig c = new JoinedPantryConfig(d.id, "local_saf", null, d.remoteId);
+                c.url = safUri;
+                return c;
+            }
+        };
+
+        PantrySharingService service = new PantrySharingService();
+        service.registerProvider(mockSafProvider);
+        service.sharePantry(context, dispensa, "local_saf").blockingAwait();
+        Assert.assertTrue(prefs.contains(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI));
+
+        service.deleteRemotePantry(context, dispensa).blockingAwait();
+
+        Assert.assertNull(database.joinedPantryConfigDao().getConfigByDispensaId(dispensa.id));
+        Assert.assertFalse(prefs.contains(LocalSafSyncProviderLoader.PREF_KEY_SAF_URI));
+        Assert.assertEquals("", prefs.getString(SyncManager.SYNC_WEBDAV_SYNCED_IDS, ""));
+    }
 }
 

@@ -574,4 +574,24 @@
     <string name="shopping_transfer_location">Lagerort</string>
     <string name="shopping_transfer_scan_expiry">Ablaufdatum scannen</string>
     <string name="shopping_transfer_scan_hint">Kamera auf das Ablaufdatum richten</string>
+    <string name="pref_sync_diagnostic_log_title">Sync-Diagnoseprotokoll</string>
+    <string name="pref_sync_diagnostic_log_summary">Sync-Aktivitäten und Fehler anzeigen, kopieren oder teilen</string>
+    <string name="title_sync_diagnostic_log">Sync-Diagnoseprotokoll</string>
+    <string name="sync_diag_filter_all">Alle</string>
+    <string name="sync_diag_filter_errors">Fehler &amp; Warnungen</string>
+    <string name="sync_diag_copy">Kopieren</string>
+    <string name="sync_diag_share">Teilen</string>
+    <string name="sync_diag_clear">Leeren</string>
+    <string name="sync_diag_copied">Protokoll in die Zwischenablage kopiert</string>
+    <string name="sync_diag_cleared">Diagnoseprotokoll geleert</string>
+    <string name="sync_diag_empty">Noch keine Diagnoseereignisse aufgezeichnet</string>
+    <string name="sync_diag_privacy_note">Passwörter und Autorisierungstoken werden automatisch geschwärzt.</string>
+    <string name="sync_diag_clear_confirm_title">Diagnoseprotokoll leeren?</string>
+    <string name="sync_diag_clear_confirm_message">Dadurch werden alle lokal gespeicherten Sync-Protokolleinträge entfernt.</string>
+    <string name="pref_sync_debounce_title">Sync-Verzögerung nach Änderungen</string>
+    <string name="pref_sync_debounce_0">Sofort (0 s)</string>
+    <string name="pref_sync_debounce_5">5 Sekunden</string>
+    <string name="pref_sync_debounce_15">15 Sekunden</string>
+    <string name="pref_sync_debounce_30">30 Sekunden</string>
+    <string name="pref_sync_debounce_60">60 Sekunden</string>
 </resources>

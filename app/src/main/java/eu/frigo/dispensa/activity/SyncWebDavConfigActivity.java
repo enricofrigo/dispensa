@@ -27,6 +27,7 @@ import eu.frigo.dispensa.R;
 import eu.frigo.dispensa.sync.SyncOnboardingHelper;
 import eu.frigo.dispensa.sync.WebDavCertTrustDialog;
 import eu.frigo.dispensa.sync.core.engine.SyncCoordinatorImpl;
+import eu.frigo.dispensa.sync.core.engine.SyncDiagnosticLog;
 import eu.frigo.dispensa.sync.core.engine.SyncManager;
 import eu.frigo.dispensa.sync.webdav.client.UntrustedCertificateException;
 import eu.frigo.dispensa.sync.webdav.client.WebDavCertInfo;
@@ -198,9 +199,14 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
         WebDavClient client = WebDavClientFactory.getInstance().getClient(this, url, user, pass);
 
         // Validazione credenziali (semplice propfind sulla root o path base)
+        SyncDiagnosticLog.init(this);
         Single.fromCallable(() -> {
             try (Response response = client.propfind("")) {
-                return response.isSuccessful() || response.code() == 207 || response.code() == 404; // 404 is ok, means path doesn't exist yet but credentials work
+                int code = response.code();
+                if (!(response.isSuccessful() || code == 207 || code == 404)) {
+                    SyncDiagnosticLog.warn("WebDavConfig", "Connection test rejected: HTTP " + code);
+                }
+                return response.isSuccessful() || code == 207 || code == 404; // 404 is ok, means path doesn't exist yet but credentials work
             }
         })
         .subscribeOn(Schedulers.io())
@@ -244,6 +250,7 @@ public class SyncWebDavConfigActivity extends AppCompatActivity {
             }
             setUILocked(false);
             Log.e("SyncConfig", "Setup failed", throwable);
+            SyncDiagnosticLog.error("WebDavConfig", "Connection test failed", throwable);
             String msg = throwable.getMessage() != null ? throwable.getMessage() : "";
             Toast.makeText(this, getString(R.string.sync_webdav_connection_error, msg), Toast.LENGTH_LONG).show();
         });

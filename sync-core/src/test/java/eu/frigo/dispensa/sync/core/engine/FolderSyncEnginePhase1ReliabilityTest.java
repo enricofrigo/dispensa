@@ -356,4 +356,95 @@ public class FolderSyncEnginePhase1ReliabilityTest {
         guestEngine.performSync(FORCE_POLICY).blockingAwait();
         Assert.assertEquals(ownerBridge.snapshotJson, guestBridge.snapshotJson);
     }
+
+    @Test
+    public void testIdleSyncSkipsRedundantStructureChecksAndDevicePut() {
+        FolderSyncEngine.clearDeviceRegistrationCache();
+        String pantryPath = "pantry-idle-reduction/";
+        TestBridge ownerBridge = new TestBridge(true);
+        SimpleCursorStore ownerCursor = new SimpleCursorStore();
+
+        AtomicInteger existsCalls = new AtomicInteger(0);
+        AtomicInteger devicePutCalls = new AtomicInteger(0);
+        SharedFolderStore countingStore = new SharedFolderStore() {
+            @Override public String getProviderId() { return baseStore.getProviderId(); }
+            @Override public Single<Boolean> isAvailable() { return baseStore.isAvailable(); }
+            @Override public Completable ensureFolder(String r) { return baseStore.ensureFolder(r); }
+            @Override public Completable writeAtomic(String r, byte[] d, @Nullable String e) {
+                if (r.contains("/devices/")) {
+                    devicePutCalls.incrementAndGet();
+                }
+                return baseStore.writeAtomic(r, d, e);
+            }
+            @Override public Single<byte[]> read(String r) { return baseStore.read(r); }
+            @Override public Single<FileContent> readWithMeta(String r) { return baseStore.readWithMeta(r); }
+            @Override public Single<Boolean> exists(String r) {
+                existsCalls.incrementAndGet();
+                return baseStore.exists(r);
+            }
+            @Override public Single<List<String>> listFiles(String r) { return baseStore.listFiles(r); }
+            @Override public Completable deleteFile(String r) { return baseStore.deleteFile(r); }
+            @Override public Completable deleteFolder(String r) { return baseStore.deleteFolder(r); }
+        };
+
+        FolderSyncEngine engine = new FolderSyncEngine(
+                countingStore, ownerBridge, ownerCursor, "owner-idle", "Owner", pantryPath, 1
+        );
+        engine.initializeRemoteStructure().blockingAwait();
+        engine.performSync(FORCE_POLICY).blockingAwait();
+
+        existsCalls.set(0);
+        devicePutCalls.set(0);
+
+        // Idle sync when manifest & snapshot already exist and device was just registered
+        engine.performSync(FORCE_POLICY).blockingAwait();
+
+        Assert.assertEquals("Idle sync must skip redundant manifest.json exists() check (4 folders + 1 snapshot)", 5, existsCalls.get());
+        Assert.assertEquals("Idle sync must skip redundant PUT devices/<id>.json", 0, devicePutCalls.get());
+    }
+
+    @Test
+    public void testUpdateManifestDoesNotRetryOnRateLimit429() {
+        String pantryPath = "pantry-429-no-retry/";
+        TestBridge ownerBridge = new TestBridge(true);
+        AtomicInteger manifestPutCalls = new AtomicInteger(0);
+        AtomicBoolean inject429 = new AtomicBoolean(false);
+
+        SharedFolderStore rateLimitedStore = new SharedFolderStore() {
+            @Override public String getProviderId() { return baseStore.getProviderId(); }
+            @Override public Single<Boolean> isAvailable() { return baseStore.isAvailable(); }
+            @Override public Completable ensureFolder(String r) { return baseStore.ensureFolder(r); }
+            @Override public Completable writeAtomic(String r, byte[] d, @Nullable String e) {
+                if (inject429.get() && r.endsWith("manifest.json")) {
+                    manifestPutCalls.incrementAndGet();
+                    return Completable.error(new SyncHttpException(429, "Too Many Requests"));
+                }
+                return baseStore.writeAtomic(r, d, e);
+            }
+            @Override public Single<byte[]> read(String r) { return baseStore.read(r); }
+            @Override public Single<FileContent> readWithMeta(String r) { return baseStore.readWithMeta(r); }
+            @Override public Single<Boolean> exists(String r) { return baseStore.exists(r); }
+            @Override public Single<List<String>> listFiles(String r) { return baseStore.listFiles(r); }
+            @Override public Completable deleteFile(String r) { return baseStore.deleteFile(r); }
+            @Override public Completable deleteFolder(String r) { return baseStore.deleteFolder(r); }
+        };
+
+        FolderSyncEngine engine = new FolderSyncEngine(
+                rateLimitedStore, ownerBridge, new SimpleCursorStore(), "owner-429", "Owner", pantryPath, 1
+        );
+        engine.initializeRemoteStructure().blockingAwait();
+        engine.performSync(FORCE_POLICY).blockingAwait();
+
+        ownerBridge.outbox.add(new PantryOutboxItem("ev-429", "UPSERT_PRODUCT", "{\"name\":\"Acqua\"}", 3000L));
+        inject429.set(true);
+
+        try {
+            engine.performSync(FORCE_POLICY).blockingAwait();
+            Assert.fail("Expected SyncHttpException 429");
+        } catch (RuntimeException expected) {
+            Assert.assertTrue(SyncHttpException.isNonRetryable(expected));
+        }
+
+        Assert.assertEquals("updateManifest must not retry on HTTP 429", 1, manifestPutCalls.get());
+    }
 }

@@ -582,4 +582,24 @@
     <string name="shopping_transfer_location">Ubicació</string>
     <string name="shopping_transfer_scan_expiry">Escaneja la caducitat</string>
     <string name="shopping_transfer_scan_hint">Enfoca la data de caducitat amb la càmera</string>
+    <string name="pref_sync_diagnostic_log_title">Registre de diagnòstic de sincronització</string>
+    <string name="pref_sync_diagnostic_log_summary">Consulta l\'activitat i els errors de sincronització, copia\'ls o comparteix-los</string>
+    <string name="title_sync_diagnostic_log">Registre de diagnòstic</string>
+    <string name="sync_diag_filter_all">Tots</string>
+    <string name="sync_diag_filter_errors">Errors i avisos</string>
+    <string name="sync_diag_copy">Copia</string>
+    <string name="sync_diag_share">Comparteix</string>
+    <string name="sync_diag_clear">Buida</string>
+    <string name="sync_diag_copied">Registre copiat al porta-retalls</string>
+    <string name="sync_diag_cleared">Registre de diagnòstic buidat</string>
+    <string name="sync_diag_empty">Encara no s\'han registrat esdeveniments de diagnòstic</string>
+    <string name="sync_diag_privacy_note">Les contrasenyes i els tokens d\'autorització s\'oculten automàticament.</string>
+    <string name="sync_diag_clear_confirm_title">Vols buidar el registre de diagnòstic?</string>
+    <string name="sync_diag_clear_confirm_message">Això eliminarà totes les entrades de registre desades localment.</string>
+    <string name="pref_sync_debounce_title">Retard de sync després de canvis</string>
+    <string name="pref_sync_debounce_0">Immediat (0 s)</string>
+    <string name="pref_sync_debounce_5">5 segons</string>
+    <string name="pref_sync_debounce_15">15 segons</string>
+    <string name="pref_sync_debounce_30">30 segons</string>
+    <string name="pref_sync_debounce_60">60 segons</string>
 </resources>
